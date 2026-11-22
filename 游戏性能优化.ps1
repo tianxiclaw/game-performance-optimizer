@@ -129,7 +129,10 @@ if (-not $isAdmin -and -not $NoElevate -and -not $EngineOnly) {
         elseif ($null -ne $v -and "$v" -ne '') { $relay += "-$k"; $relay += [string]$v }
     }
     $argList = @('-NoProfile','-ExecutionPolicy','Bypass','-STA','-File',"`"$PSCommandPath`"",'-NoElevate','-Sid',$identity.User.Value) + $relay
-    try { Start-Process powershell.exe -ArgumentList $argList -Verb RunAs } catch {}
+    # 用当前宿主提权：用户在 pwsh 下运行时继续用 pwsh，不再强制回到 5.1。
+    $hostExe = 'powershell.exe'
+    try { $hostPath = (Get-Process -Id $PID).Path; if ($hostPath) { $hostExe = $hostPath } } catch {}
+    try { Start-Process $hostExe -ArgumentList $argList -Verb RunAs } catch {}
     exit
 }
 if (-not $Sid) { $Sid = $identity.User.Value }

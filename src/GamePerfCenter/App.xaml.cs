@@ -77,6 +77,9 @@ public partial class App : Application
         // 系统“动画效果”在不少游戏机上默认关闭；它不再直接停用应用内反馈，
         // 但写进日志，方便判断“为什么没看到动效”。
         AppLog.Write($"动效配置: 应用内={(Motion.Enabled ? "开" : "关")} 减弱动效={Services.Settings.ReduceMotion} Windows动画={(Motion.SystemEnabled ? "开" : "关")} 提权={IsElevated()}");
+        // 引擎冷启动主要花在解释器启动与硬件探测上，和窗口构造互不依赖。
+        // 先拉起来，首屏导航时通常已经就绪，省掉一段空等。
+        _ = WarmEngineAsync();
         var window = new MainWindow();
         MainWindow = window;
         if (LangAudit)
@@ -100,6 +103,19 @@ public partial class App : Application
             return;
         }
         window.Activate();
+    }
+
+    /// <summary>后台预热引擎；失败由 InitializeAsync 或故障弹窗统一呈现。</summary>
+    private static async Task WarmEngineAsync()
+    {
+        try
+        {
+            await Services.Engine.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("引擎预热失败: " + ex.Message);
+        }
     }
 
     /// <summary>

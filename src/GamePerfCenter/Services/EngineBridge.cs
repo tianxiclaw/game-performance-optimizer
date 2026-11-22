@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using GamePerfCenter.Core.Infrastructure;
 
 namespace GamePerfCenter.Services;
 
@@ -42,6 +43,8 @@ public sealed class EngineBridge : IAsyncDisposable
     private int _seq;
     private bool _disposed;
     private volatile bool _stopping;
+    /// <summary>进程已启动且 ping 已确认引擎可用，才能复用给并发调用方。</summary>
+    private volatile bool _ready;
     private DateTime _startedAt;
     private string _powershellPath = "";
     private string? _lastCommand;
@@ -66,11 +69,11 @@ public sealed class EngineBridge : IAsyncDisposable
 
     public async Task StartAsync(CancellationToken ct = default)
     {
-        if (IsRunning) return;
+        if (IsRunning && _ready) return;
         await _startLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (IsRunning) return;
+            if (IsRunning && _ready) return;
             _stopping = false;
             DisposeProcess();
             ResetTail();
@@ -84,8 +87,11 @@ public sealed class EngineBridge : IAsyncDisposable
 
             var powershell = ResolvePowerShell(out var pathError);
             if (powershell is null)
-                throw FailStart(pathError ?? "找不到 Windows PowerShell");
+                throw FailStart(pathError ?? "找不到 PowerShell 宿主");
             _powershellPath = powershell;
+            AppLog.Write(PowerShellHost.IsPowerShell7(powershell)
+                ? $"引擎宿主: {powershell}（PowerShell 7）"
+                : $"引擎宿主: {powershell}（Windows PowerShell 5.1，已弃用，正在回退）");
 
             var psi = new ProcessStartInfo
             {
@@ -121,7 +127,7 @@ public sealed class EngineBridge : IAsyncDisposable
             var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
             proc.Exited += (_, _) => _ = OnProcessExitedAsync(proc);
             if (!proc.Start())
-                throw FailStart("无法启动 Windows PowerShell 进程");
+                throw FailStart("无法启动 PowerShell 进程");
             _proc = proc;
             _ = Task.Run(ReadStdoutAsync);
             _ = Task.Run(ReadStderrAsync);
@@ -131,6 +137,7 @@ public sealed class EngineBridge : IAsyncDisposable
             {
                 var version = data.TryGetProperty("engine", out var ver) ? ver.GetString() : "";
                 _lastFailure = null;
+                _ready = true;
                 LogReceived?.Invoke($"引擎已就绪 · PowerShell {version}".TrimEnd());
             }
         }
@@ -340,6 +347,7 @@ public sealed class EngineBridge : IAsyncDisposable
 
     private async Task OnProcessExitedAsync(Process proc)
     {
+        _ready = false;
         if (_stopping) return;
         // stderr 可能比 Exited 事件晚到，稍等一下再生成报告。
         try { await Task.Delay(150).ConfigureAwait(false); } catch { }
@@ -428,44 +436,12 @@ public sealed class EngineBridge : IAsyncDisposable
 
     internal static string? ResolvePowerShell(out string? error)
     {
-        var candidates = new List<string>();
-        var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
-        if (!string.IsNullOrWhiteSpace(system))
-            candidates.Add(Path.Combine(system, "WindowsPowerShell", "v1.0", "powershell.exe"));
-        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        if (!string.IsNullOrWhiteSpace(windows))
-            candidates.Add(Path.Combine(windows, "Sysnative", "WindowsPowerShell", "v1.0", "powershell.exe"));
-
-        foreach (var candidate in candidates)
-        {
-            if (File.Exists(candidate))
-            {
-                error = null;
-                return candidate;
-            }
-        }
-
-        var path = Environment.GetEnvironmentVariable("PATH") ?? "";
-        foreach (var dir in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-        {
-            try
-            {
-                var candidate = Path.Combine(dir.Trim(), "powershell.exe");
-                if (File.Exists(candidate))
-                {
-                    error = null;
-                    return candidate;
-                }
-            }
-            catch { }
-        }
-
-        error = "找不到 powershell.exe。Windows PowerShell 可能被安全软件删除、被组策略禁用，或系统组件损坏。";
-        return null;
+        return PowerShellHost.Resolve(out error);
     }
 
     private void DisposeProcess()
     {
+        _ready = false;
         var proc = _proc;
         _proc = null;
         if (proc is null) return;

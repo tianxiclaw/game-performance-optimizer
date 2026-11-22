@@ -981,8 +981,14 @@ public static class Localization
         ["尚未导出便携包"] = "No portable package exported yet",
         ["版本与更新"] = "Version & updates",
         ["WinUI 3 便携版 · 自包含运行，无需安装 .NET"] = "WinUI 3 portable · self-contained, no .NET install needed",
-        ["界面框架 WinUI 3（Windows App SDK） · 引擎 Windows PowerShell 5.1"] =
-            "UI WinUI 3 (Windows App SDK) · Engine Windows PowerShell 5.1",
+        ["界面框架 WinUI 3（Windows App SDK）"] =
+            "UI WinUI 3 (Windows App SDK)",
+        ["界面框架 WinUI 3（Windows App SDK） · 引擎 PowerShell 7"] =
+            "UI WinUI 3 (Windows App SDK) · Engine PowerShell 7",
+        ["界面框架 WinUI 3（Windows App SDK） · 引擎 Windows PowerShell 5.1（已弃用）"] =
+            "UI WinUI 3 (Windows App SDK) · Engine Windows PowerShell 5.1 (deprecated)",
+        ["界面框架 WinUI 3（Windows App SDK） · 未找到 PowerShell 引擎"] =
+            "UI WinUI 3 (Windows App SDK) · PowerShell engine not found",
         ["更新通过 GitHub Releases 发布。便携版直接解压覆盖即可，配置与备份会保留在程序目录。"] =
             "Updates ship via GitHub Releases. Unzip over the portable copy; config and backups stay in the program folder.",
         ["重置"] = "Reset",

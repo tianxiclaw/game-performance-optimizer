@@ -55,6 +55,18 @@ public sealed partial class SettingsPage : Page, IThemeAware
         ToolTipService.SetToolTip(BaseDirText, AppPaths.BaseDir);
         ToolTipService.SetToolTip(ConfigPathText, AppPaths.SettingsPath);
         VersionText.Text = $"游戏性能优化中心 v{AppPaths.Version}";
+        EngineText.Text = DescribeEngineHost();
+    }
+
+    /// <summary>设置页展示实际使用的引擎宿主，便于用户确认是否还在回退已弃用的 5.1。</summary>
+    private static string DescribeEngineHost()
+    {
+        var host = GamePerfCenter.Core.Infrastructure.PowerShellHost.Executable;
+        if (host is null) return Localization.T("界面框架 WinUI 3（Windows App SDK） · 未找到 PowerShell 引擎");
+        var name = GamePerfCenter.Core.Infrastructure.PowerShellHost.IsPowerShell7(host)
+            ? "PowerShell 7"
+            : "Windows PowerShell 5.1（已弃用）";
+        return Localization.T($"界面框架 WinUI 3（Windows App SDK） · 引擎 {name}");
     }
 
     private void LoadIntoUi()

@@ -40,7 +40,9 @@ param(
     [string]$PfxPassword,
     [string]$CertificateThumbprint,
     [string]$TimestampUrl = 'http://timestamp.digicert.com',
-    [switch]$SignAll
+    [switch]$SignAll,
+    [string]$PowerShellVersion = '7.6.10',
+    [switch]$SkipPowerShell
 )
 
 $ErrorActionPreference = 'Stop'
@@ -100,6 +102,65 @@ function Ensure-Utf8Bom([string]$Path) {
     [Array]::Copy($bytes, 0, $merged, 3, $bytes.Length)
     [IO.File]::WriteAllBytes($Path, $merged)
     return $true
+}
+
+# Windows PowerShell 5.1 已于 2026 年被微软标记为弃用，引擎随包携带 PowerShell 7 LTS。
+# 版本与 SHA256 固定在这里：构建可复现，也不会把未经验证的二进制塞进安装包。
+$script:PowerShellHashes = @{
+    'win-x64'   = '7d871531806eb1646264e4bbabd9f0c30c23355591bc756bb9909448c29ae166'
+    'win-arm64' = '1d36ecac1d8f5ac9577cfdfc426af41f3e90cbca6c52445e7db167f532b3a7ab'
+}
+
+function Get-PowerShellRuntime([string]$RuntimeKind, [string]$Version) {
+    if ($Version -ne '7.6.10') {
+        throw "只内置了 PowerShell 7.6.10 的校验值。改版本时请同步更新 `$script:PowerShellHashes。"
+    }
+    $expected = $script:PowerShellHashes[$RuntimeKind]
+    if (-not $expected) { throw "不支持为 $RuntimeKind 下载 PowerShell。" }
+
+    $cacheRoot = Join-Path (Join-Path $dist '.cache') 'pwsh'
+    $zipName = "PowerShell-$Version-$RuntimeKind.zip"
+    $zipPath = Join-Path $cacheRoot $zipName
+    $extractDir = Join-Path (Join-Path $cacheRoot $Version) $RuntimeKind
+    $pwshExe = Join-Path $extractDir 'pwsh.exe'
+    $marker = Join-Path $extractDir '.complete'
+    New-Item -ItemType Directory -Path $cacheRoot -Force | Out-Null
+
+    $needDownload = $true
+    if (Test-Path -LiteralPath $zipPath) {
+        $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath).Hash
+        if ($actual -eq $expected.ToUpperInvariant()) { $needDownload = $false }
+        else { Write-Host "    PowerShell 缓存校验失败，重新下载" -ForegroundColor Yellow }
+    }
+
+    if ($needDownload) {
+        $url = "https://github.com/PowerShell/PowerShell/releases/download/v$Version/$zipName"
+        Write-Host "    下载 $url" -ForegroundColor DarkGray
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $partial = $zipPath + '.partial'
+        if (Test-Path -LiteralPath $partial) { Remove-Item -LiteralPath $partial -Force }
+        $client = New-Object Net.WebClient
+        try { $client.DownloadFile($url, $partial) } finally { $client.Dispose() }
+        $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $partial).Hash
+        if ($actual -ne $expected.ToUpperInvariant()) {
+            Remove-Item -LiteralPath $partial -Force -ErrorAction SilentlyContinue
+            throw "PowerShell 安装包校验失败：期望 $expected，实际 $actual。"
+        }
+        if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+        Move-Item -LiteralPath $partial -Destination $zipPath -Force
+    }
+
+    # 用完成标记判断缓存是否可用：解压中断留下的半成品不能直接复用。
+    if (-not (Test-Path -LiteralPath $marker) -or -not (Test-Path -LiteralPath $pwshExe)) {
+        Write-Host "    解压 PowerShell 运行时（首次构建需要一点时间）" -ForegroundColor DarkGray
+        if (Test-Path -LiteralPath $extractDir) { Remove-Item -LiteralPath $extractDir -Recurse -Force }
+        New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $extractDir)
+        [IO.File]::WriteAllText($marker, $Version)
+    }
+    if (-not (Test-Path -LiteralPath $pwshExe)) { throw "PowerShell 解压失败：$pwshExe 不存在。" }
+    return $extractDir
 }
 
 # 版本号唯一来源：Directory.Build.props。csproj、CLI、引擎脚本、安装包都从这里取值。
@@ -239,6 +300,21 @@ if (-not $SkipWinUI) {
         if (Ensure-Utf8Bom $script.FullName) { $fixed++ }
     }
     Write-Ok "脚本均为 UTF-8 BOM（本次修正 $fixed 个）"
+
+    # 放在脚本改写之后：运行时目录属于微软签名产物，不要为统一 BOM 去改动它。
+    if (-not $SkipPowerShell) {
+        Write-Step "携带 PowerShell $PowerShellVersion ($Runtime)"
+        $pwshDir = Get-PowerShellRuntime $Runtime $PowerShellVersion
+        $pwshDest = Join-Path (Join-Path $stage 'runtime') 'pwsh'
+        if (Test-Path -LiteralPath $pwshDest) { Remove-Item -LiteralPath $pwshDest -Recurse -Force }
+        New-Item -ItemType Directory -Path $pwshDest -Force | Out-Null
+        Copy-Item -Path (Join-Path $pwshDir '*') -Destination $pwshDest -Recurse -Force
+        $sizeMb = [math]::Round(((Get-ChildItem -LiteralPath $pwshDest -Recurse -File |
+            Measure-Object -Property Length -Sum).Sum / 1MB), 0)
+        Write-Ok "runtime\pwsh（$sizeMb MB，随包分发，已由微软签名）"
+    } else {
+        Write-Host '    未携带 PowerShell 7：目标机器需要已安装 pwsh，或回退到系统 5.1。' -ForegroundColor Yellow
+    }
 
     Write-Step '生成 SHA256.txt'
     $root = (Get-Item -LiteralPath $stage).FullName

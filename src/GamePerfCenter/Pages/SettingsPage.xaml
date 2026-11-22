@@ -289,7 +289,7 @@
                                 <TextBlock x:Name="VersionText" Style="{StaticResource BodyTextStyle}" />
                                 <TextBlock Text="WinUI 3 便携版 · 自包含运行，无需安装 .NET"
                                            Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock Text="界面框架 WinUI 3（Windows App SDK） · 引擎 Windows PowerShell 5.1"
+                                <TextBlock x:Name="EngineText" Text="界面框架 WinUI 3（Windows App SDK）"
                                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8">

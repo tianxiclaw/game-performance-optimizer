@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Principal;
 using System.Text;
+using GamePerfCenter.Core.Infrastructure;
 
 namespace GamePerfCenter.Services;
 
@@ -31,6 +32,8 @@ public static class EngineDiagnostics
         var elevated = IsElevated();
 
         var powershell = EngineBridge.ResolvePowerShell(out var psError);
+        var psIs7 = PowerShellHost.IsPowerShell7(powershell);
+        var psLabel = powershell is null ? "PowerShell 引擎" : psIs7 ? "PowerShell 7" : "Windows PowerShell 5.1";
         ProbeResult? psProbe = null;
         string languageMode = "";
         string executionPolicy = "";
@@ -39,11 +42,15 @@ public static class EngineDiagnostics
             psProbe = await RunProbeAsync(powershell, PsProbeScript, TimeSpan.FromSeconds(25), ct)
                 .ConfigureAwait(false);
             if (psProbe.TimedOut)
-                checks.Add(new Check(false, "Windows PowerShell", "探测超时，PowerShell 可能被安全软件挂起"));
+                checks.Add(new Check(false, psLabel, "探测超时，PowerShell 可能被安全软件挂起"));
             else if (psProbe.ExitCode != 0)
-                checks.Add(new Check(false, "Windows PowerShell", $"执行命令失败（退出码 {psProbe.ExitCode}）：{Short(psProbe.Error)}"));
+                checks.Add(new Check(false, psLabel, $"执行命令失败（退出码 {psProbe.ExitCode}）：{Short(psProbe.Error)}"));
             else
-                checks.Add(new Check(true, "Windows PowerShell", Short(psProbe.Output)));
+                checks.Add(new Check(true, psLabel, Short(psProbe.Output)));
+
+            if (!psIs7)
+                checks.Add(new Check(false, "PowerShell 版本",
+                    "Windows PowerShell 5.1 已被微软标记为弃用，建议使用随包提供的 PowerShell 7 运行时"));
 
             languageMode = ReadValue(psProbe.Output, "LanguageMode");
             executionPolicy = ReadValue(psProbe.Output, "ExecutionPolicy");
@@ -54,7 +61,7 @@ public static class EngineDiagnostics
         }
         else
         {
-            checks.Add(new Check(false, "Windows PowerShell", psError ?? "未找到 powershell.exe"));
+            checks.Add(new Check(false, "PowerShell 引擎", psError ?? "未找到 PowerShell"));
         }
 
         var bridgeOk = File.Exists(AppPaths.BridgePath);
@@ -62,9 +69,10 @@ public static class EngineDiagnostics
         checks.Add(new Check(bridgeOk, "桥接脚本", bridgeOk ? AppPaths.BridgePath : "缺失：" + AppPaths.BridgePath));
         checks.Add(new Check(engineOk, "引擎脚本", engineOk ? $"{AppPaths.EnginePath}（{SizeText(AppPaths.EnginePath)}）" : "缺失：" + AppPaths.EnginePath));
 
-        var encodingIssue = FindScriptEncodingIssue();
+        // PowerShell 7 默认按 UTF-8 读取脚本，只有回退到 5.1 时才必须带 BOM。
+        var encodingIssue = psIs7 ? null : FindScriptEncodingIssue();
         checks.Add(new Check(encodingIssue is null, "脚本编码",
-            encodingIssue ?? "UTF-8 BOM 正常"));
+            encodingIssue ?? (psIs7 ? "UTF-8（PowerShell 7 可直接读取）" : "UTF-8 BOM 正常")));
 
         var writeOk = CanWrite(AppPaths.DataDir, out var writeError);
         checks.Add(new Check(writeOk, "数据目录可写", writeOk ? AppPaths.DataDir : writeError));
@@ -133,11 +141,11 @@ public static class EngineDiagnostics
         bool writeOk, string? encodingIssue)
     {
         if (powershell is null)
-            return "找不到 Windows PowerShell，引擎根本没有机会启动。常见原因是安全软件删除系统组件，或系统镜像经过精简。";
+            return "找不到 PowerShell 宿主（pwsh.exe / powershell.exe），引擎根本没有机会启动。便携包可能缺少 runtime\\pwsh，或系统组件被安全软件、组策略移除。";
         if (psProbe is not null && psProbe.TimedOut)
-            return "Windows PowerShell 启动后没有任何响应，通常是被安全软件挂起或系统组件损坏。";
+            return "PowerShell 启动后没有任何响应，通常是被安全软件挂起或系统组件损坏。";
         if (psProbe is not null && psProbe.ExitCode != 0)
-            return "Windows PowerShell 无法正常执行命令，可能是系统组件损坏或被安全策略拦截。";
+            return "PowerShell 无法正常执行命令，可能是系统组件损坏或被安全策略拦截。";
         if (languageMode.Contains("Constrained", StringComparison.OrdinalIgnoreCase))
             return "系统把 PowerShell 限制在 ConstrainedLanguage 模式，优化脚本无法执行完整操作。";
         if (IsRestrictivePolicy(executionPolicy))
@@ -182,6 +190,7 @@ public static class EngineDiagnostics
     {
         if (powershell is null)
         {
+            suggestions.Add("重新解压便携包，确认 runtime\\pwsh\\pwsh.exe 存在；安装版可尝试重新安装以补回 PowerShell 7 运行时。");
             suggestions.Add("在“设置 → 应用 → 可选功能”中检查 Windows PowerShell，或运行 sfc /scannow 修复系统文件。");
             suggestions.Add("暂时关闭安全软件的自定义脚本防护，再重新打开本程序。");
         }
@@ -223,7 +232,8 @@ public static class EngineDiagnostics
         sb.AppendLine($"操作系统: {os} ({arch})");
         sb.AppendLine($"管理员权限: {(elevated ? "是" : "否")}");
         sb.AppendLine($"系统区域: {System.Globalization.CultureInfo.CurrentCulture.Name} / 界面 {System.Globalization.CultureInfo.CurrentUICulture.Name}");
-        sb.AppendLine($"PowerShell: {powershell ?? "未找到"}");
+        sb.AppendLine($"PowerShell: {powershell ?? "未找到"}" +
+                      (powershell is null ? "" : PowerShellHost.IsPowerShell7(powershell) ? "（PowerShell 7）" : "（Windows PowerShell 5.1，已弃用）"));
         sb.AppendLine($"语言模式: {(string.IsNullOrEmpty(languageMode) ? "未知" : languageMode)}");
         sb.AppendLine($"执行策略: {(string.IsNullOrEmpty(executionPolicy) ? "未知" : executionPolicy.Replace(";", " · "))}");
         sb.AppendLine();

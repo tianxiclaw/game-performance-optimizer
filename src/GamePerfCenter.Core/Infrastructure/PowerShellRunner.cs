@@ -3,13 +3,13 @@ using System.Text;
 
 namespace GamePerfCenter.Core.Infrastructure;
 
-/// <summary>以隐藏窗口调用 Windows PowerShell，供网卡高级属性等仅 cmdlet 可写的场景使用。</summary>
+/// <summary>以隐藏窗口调用 PowerShell（优先 7，回退 5.1），供网卡高级属性等仅 cmdlet 可写的场景使用。</summary>
 public static class PowerShellRunner
 {
     public static string RunScript(string script, TimeSpan? timeout = null)
     {
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-        var result = Execute("powershell.exe",
+        var result = Execute(PowerShellHost.ResolveOrThrow(),
             new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded },
             timeout);
         if (result.ExitCode != 0)
@@ -21,7 +21,7 @@ public static class PowerShellRunner
     {
         var args = new List<string> { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", scriptPath };
         if (arguments is not null) args.AddRange(arguments);
-        var result = Execute("powershell.exe", args, timeout);
+        var result = Execute(PowerShellHost.ResolveOrThrow(), args, timeout);
         if (result.ExitCode != 0)
             throw new InvalidOperationException($"PowerShell 退出码 {result.ExitCode}: {result.ErrorText.Trim()}");
         return result.OutputText;

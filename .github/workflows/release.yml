@@ -81,6 +81,22 @@ jobs:
             }
           }
 
+          # 引擎随包携带 PowerShell 7 LTS：Windows PowerShell 5.1 已于 2026 年被微软标记为弃用。
+          # 版本与哈希固定，和 scripts\publish.ps1 保持一致。
+          $psVersion = '7.6.10'
+          $psHash = '7D871531806EB1646264E4BBABD9F0C30C23355591BC756BB9909448C29AE166'
+          $psZipName = "PowerShell-$psVersion-win-x64.zip"
+          $psZip = Join-Path $env:RUNNER_TEMP $psZipName
+          Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/PowerShell/PowerShell/releases/download/v$psVersion/$psZipName" -OutFile $psZip
+          $psActual = (Get-FileHash -Algorithm SHA256 -LiteralPath $psZip).Hash
+          if ($psActual -ne $psHash) { throw "PowerShell 安装包校验失败：$psActual" }
+          $psDir = Join-Path $env:RUNNER_TEMP "pwsh-$psVersion"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [IO.Compression.ZipFile]::ExtractToDirectory($psZip, $psDir)
+          $psDest = Join-Path $stage 'runtime\pwsh'
+          New-Item -ItemType Directory -Path $psDest -Force | Out-Null
+          Copy-Item -Path (Join-Path $psDir '*') -Destination $psDest -Recurse -Force
+
           $root = (Get-Item -LiteralPath $stage).FullName
           $lines = foreach ($f in (Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName)) {
             $rel = $f.FullName.Substring($root.Length + 1)
