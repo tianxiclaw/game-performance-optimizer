@@ -76,6 +76,8 @@ public sealed partial class MainWindow : Window
         App.Services.State.StatusChanged += OnStatusChanged;
         App.Services.State.Changed += OnStateChanged;
         App.Services.Engine.Crashed += OnEngineCrashed;
+        // 先把上次快照铺到界面，引擎启动期间也不至于整页空白。
+        App.Services.State.TryLoadCachedSnapshot();
         Palette.CommandInvoked += OnCommandInvoked;
         ContentFrame.Navigated += OnFrameNavigated;
 
@@ -369,7 +371,9 @@ public sealed partial class MainWindow : Window
             SetEngineState("引擎已连接");
             UpdateEngineBadge(true);
             SetStatus("正在读取硬件信息...", true);
-            await App.Services.State.EnsureSnapshotAsync(force: true);
+            // 只有首屏来自磁盘缓存时才强制刷新；否则复用概览页已经发起/完成的那次请求，
+            // 避免启动阶段连续跑两遍 snapshot。
+            await App.Services.State.EnsureSnapshotAsync(force: App.Services.State.IsFromCache);
             UpdateShellInfo();
             SetStatus("就绪", false);
         }

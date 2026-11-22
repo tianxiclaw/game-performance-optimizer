@@ -1,15 +1,16 @@
-using System.Diagnostics;
-using System.Management;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using GamePerfCenter.Models;
 
 namespace GamePerfCenter.Services;
 
-public sealed class LiveMetricsService
+public sealed class LiveMetricsService : IDisposable
 {
-    private static readonly TimeSpan GpuInterval = TimeSpan.FromSeconds(1);
+    // PDH 单次采集是微秒级，GPU 不再需要秒级节流；跟随界面 250ms 刷新，
+    // 这样显卡曲线与 CPU/内存保持同一采样节奏。
+    private static readonly TimeSpan GpuInterval = TimeSpan.FromMilliseconds(200);
     private static readonly TimeSpan GpuRetryInterval = TimeSpan.FromSeconds(15);
+    private const string GpuCounterPath = @"\GPU Engine(*)\Utilization Percentage";
     private static readonly TimeSpan NicRefreshInterval = TimeSpan.FromSeconds(10);
 
     private ulong _lastIdle, _lastKernel, _lastUser;
@@ -19,6 +20,10 @@ public sealed class LiveMetricsService
     private bool _primed;
     private double _lastGpu;
     private DateTime _lastGpuAt = DateTime.MinValue;
+    private IntPtr _gpuQuery;
+    private IntPtr _gpuCounter;
+    private bool _gpuPdhReady;
+    private DateTime _gpuRetryAt = DateTime.MinValue;
     private NetworkInterface[] _activeNics = Array.Empty<NetworkInterface>();
     private DateTime _nicsAt = DateTime.MinValue;
 
@@ -45,19 +50,19 @@ public sealed class LiveMetricsService
             var net = SampleNetwork();
             result.NetDownKbps = net.down;
             result.NetUpKbps = net.up;
+            result.Gpu = SampleGpuThrottled();
         }
-        result.Gpu = SampleGpuThrottled();
         return result;
     }
 
     /// <summary>
-    /// GPU 走 WMI，单次查询比 CPU / 内存 / 网络贵一个数量级。
-    /// 界面仍按 250ms 刷新，但 WMI 结果按 1 秒缓存，避免采样器自己吃掉一个核的十几%。
+    /// GPU 走 PDH 计数器，一次采样只读取已打开的查询句柄，成本远低于每次新建 WMI 查询。
+    /// 仍保留一个很短的节流窗口，避免调用方高频重入时重复采集。
     /// </summary>
     private double SampleGpuThrottled()
     {
         var now = DateTime.UtcNow;
-        // 查询失败后拉长重试间隔：没有GPU性能计数器的机器不必每秒撞一次 WMI。
+        // 计数器缺失后拉长重试间隔，避免在没有 GPU 性能计数器的机器上空转。
         var interval = GpuAvailable ? GpuInterval : GpuRetryInterval;
         if (now - _lastGpuAt < interval) return _lastGpu;
         _lastGpuAt = now;
@@ -149,21 +154,51 @@ public sealed class LiveMetricsService
     {
         try
         {
-            var total = 0.0;
-            using var searcher = new ManagementObjectSearcher(
-                "root\\CIMV2",
-                "SELECT Name, UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine");
-            foreach (ManagementObject obj in searcher.Get())
+            if (!EnsureGpuQuery()) return 0;
+            if (PdhCollectQueryData(_gpuQuery) != 0) { ResetGpuQuery(); return 0; }
+
+            uint size = 0;
+            uint count = 0;
+            var status = PdhGetFormattedCounterArray(_gpuCounter, PdhFmtDouble, ref size, out count, IntPtr.Zero);
+            if (status != PdhMoreData || size == 0)
             {
-                var name = obj["Name"]?.ToString() ?? "";
-                if (!name.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase)) continue;
-                var raw = obj["UtilizationPercentage"];
-                if (raw is null) continue;
-                total += Convert.ToDouble(raw);
+                // 没有 GPU 引擎实例时 PDH 会返回“无实例”，保留句柄，下一轮继续尝试。
+                GpuAvailable = false;
+                GpuError = $"PDH 0x{status:X8}";
+                return 0;
             }
-            GpuAvailable = true;
-            GpuError = null;
-            return Math.Clamp(total, 0, 100);
+
+            var buffer = Marshal.AllocHGlobal((int)size);
+            try
+            {
+                status = PdhGetFormattedCounterArray(_gpuCounter, PdhFmtDouble, ref size, out count, buffer);
+                if (status != 0)
+                {
+                    GpuAvailable = false;
+                    GpuError = $"PDH 0x{status:X8}";
+                    return 0;
+                }
+
+                var itemSize = Marshal.SizeOf<PdhFmtCounterValueItem>();
+                var total = 0.0;
+                for (var i = 0u; i < count; i++)
+                {
+                    var item = Marshal.PtrToStructure<PdhFmtCounterValueItem>(
+                        IntPtr.Add(buffer, (int)(i * itemSize)));
+                    var name = Marshal.PtrToStringUni(item.Name) ?? "";
+                    if (!name.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (item.Value.Status is not (PdhCStatusValidData or PdhCStatusNewData)) continue;
+                    total += item.Value.DoubleValue;
+                }
+
+                GpuAvailable = true;
+                GpuError = null;
+                return Math.Clamp(total, 0, 100);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
         }
         catch (Exception ex)
         {
@@ -172,6 +207,86 @@ public sealed class LiveMetricsService
             return 0;
         }
     }
+
+    /// <summary>惰性打开 PDH 查询；计数器缺失时按 15 秒间隔重试。</summary>
+    private bool EnsureGpuQuery()
+    {
+        if (_gpuPdhReady) return true;
+        if (DateTime.UtcNow < _gpuRetryAt) return false;
+        _gpuRetryAt = DateTime.UtcNow + GpuRetryInterval;
+
+        if (PdhOpenQuery(null, IntPtr.Zero, out var query) != 0)
+        {
+            GpuAvailable = false;
+            GpuError = "无法打开 PDH 查询";
+            return false;
+        }
+
+        if (PdhAddEnglishCounter(query, GpuCounterPath, IntPtr.Zero, out var counter) != 0)
+        {
+            PdhCloseQuery(query);
+            GpuAvailable = false;
+            GpuError = "缺少 GPU Engine 性能计数器";
+            return false;
+        }
+
+        _gpuQuery = query;
+        _gpuCounter = counter;
+        _gpuPdhReady = true;
+        // 先采一次基线，第一次正式读取就能得到有效增量。
+        PdhCollectQueryData(_gpuQuery);
+        return true;
+    }
+
+    private void ResetGpuQuery()
+    {
+        if (_gpuQuery != IntPtr.Zero)
+        {
+            try { PdhCloseQuery(_gpuQuery); } catch { }
+        }
+        _gpuQuery = IntPtr.Zero;
+        _gpuCounter = IntPtr.Zero;
+        _gpuPdhReady = false;
+        _gpuRetryAt = DateTime.UtcNow + GpuRetryInterval;
+    }
+
+    public void Dispose() => ResetGpuQuery();
+
+    private const uint PdhFmtDouble = 0x00000200;
+    private const uint PdhMoreData = 0x800007D2;
+    private const uint PdhCStatusValidData = 0x00000000;
+    private const uint PdhCStatusNewData = 0x00000001;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PdhFmtCounterValue
+    {
+        public uint Status;
+        public double DoubleValue;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PdhFmtCounterValueItem
+    {
+        public IntPtr Name;
+        public PdhFmtCounterValue Value;
+    }
+
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
+    private static extern uint PdhOpenQuery(string? dataSource, IntPtr userData, out IntPtr query);
+
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
+    private static extern uint PdhAddEnglishCounter(IntPtr query, string counterPath, IntPtr userData,
+        out IntPtr counter);
+
+    [DllImport("pdh.dll")]
+    private static extern uint PdhCollectQueryData(IntPtr query);
+
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
+    private static extern uint PdhGetFormattedCounterArray(IntPtr counter, uint format, ref uint bufferSize,
+        out uint itemCount, IntPtr buffer);
+
+    [DllImport("pdh.dll")]
+    private static extern uint PdhCloseQuery(IntPtr query);
 
     private static ulong ToUInt64(FILETIME ft) => ((ulong)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
 

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text;
 using System.Text.Json;
 using GamePerfCenter.Core.Models;
 using GamePerfCenter.Core.Services;
@@ -8,6 +9,8 @@ namespace GamePerfCenter.Services;
 
 public sealed class AppState
 {
+    private static readonly string SnapshotCachePath = Path.Combine(AppPaths.DataDir, "last-snapshot.json");
+
     private readonly EngineBridge _engine;
     private readonly SettingsService _settings;
     private readonly OptimizationCatalogService _catalog;
@@ -17,6 +20,8 @@ public sealed class AppState
 
     public ObservableCollection<ItemInfo> Items { get; } = new();
     public SnapshotInfo? Snapshot { get; private set; }
+    /// <summary>当前 Snapshot 来自磁盘缓存，尚未向引擎确认。启动刷新应先走 force。</summary>
+    public bool IsFromCache { get; private set; }
     /// <summary>按当前语言渲染最后一次状态；切换语言后重新读取即可得到新语言的文案。</summary>
     public string StatusText => _statusRender();
     public bool IsBusy { get; private set; }
@@ -50,6 +55,61 @@ public sealed class AppState
         StatusChanged?.Invoke();
     }
 
+    /// <summary>
+    /// 启动时先把上次快照读进来，让界面在引擎就绪前就有内容可渲染。
+    /// 版本不一致或缓存太旧时直接丢弃，等待引擎给出实时数据。
+    /// </summary>
+    public bool TryLoadCachedSnapshot()
+    {
+        try
+        {
+            if (!File.Exists(SnapshotCachePath)) return false;
+            var info = new FileInfo(SnapshotCachePath);
+            if (DateTime.UtcNow - info.LastWriteTimeUtc > TimeSpan.FromDays(7)) return false;
+
+            var json = File.ReadAllText(SnapshotCachePath, Encoding.UTF8);
+            var snap = JsonSerializer.Deserialize<SnapshotInfo>(json, JsonOptions);
+            if (snap is null || snap.Items.Count == 0) return false;
+            if (!string.IsNullOrEmpty(snap.Version) && snap.Version != AppPaths.Version) return false;
+
+            Snapshot = snap;
+            MergeItems(snap.Items);
+            IsFromCache = true;
+            LastError = null;
+            LastRefresh = info.LastWriteTime;
+            SetStatus("已显示上次状态，正在刷新...");
+            Changed?.Invoke();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("读取上次快照失败: " + ex.Message);
+            return false;
+        }
+    }
+
+    private static void SaveSnapshotCache(SnapshotInfo snap)
+    {
+        try
+        {
+            Directory.CreateDirectory(AppPaths.DataDir);
+            var json = JsonSerializer.Serialize(snap, JsonOptions);
+            var temp = SnapshotCachePath + ".tmp";
+            File.WriteAllText(temp, json, new UTF8Encoding(false));
+            File.Move(temp, SnapshotCachePath, true);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("保存快照缓存失败: " + ex.Message);
+        }
+    }
+
+    private static void ClearSnapshotCache()
+    {
+        try { if (File.Exists(SnapshotCachePath)) File.Delete(SnapshotCachePath); }
+        catch (Exception ex) { AppLog.Write("清理快照缓存失败: " + ex.Message); }
+    }
+
     public async Task EnsureSnapshotAsync(bool force = false, CancellationToken ct = default)
     {
         if (Snapshot is not null && !force) return;
@@ -80,10 +140,13 @@ public sealed class AppState
             if (snap is null) throw new EngineException("状态数据为空");
             Snapshot = snap;
             MergeItems(snap.Items);
+            IsFromCache = false;
             LastRefresh = DateTime.Now;
             LastError = null;
             SetStatusFormat("已加载 {0} 个优化项 · {1}", snap.Items.Count, snap.Machine);
             AppLog.Write($"快照完成: {snap.Items.Count} 项, {snap.Machine}");
+            // 落盘只影响下次启动的首屏，失败不影响本次流程。
+            _ = Task.Run(() => SaveSnapshotCache(snap));
         }
         catch (Exception ex)
         {
@@ -163,7 +226,10 @@ public sealed class AppState
             else SetStatusFormat("应用完成: 成功 {0} 项, 失败 {1} 项", result.Ok, result.Fail);
             if (!dryRun)
             {
+                // 状态即将变化，先丢掉旧缓存，避免应用后异常退出、下次启动显示过期结论。
                 Snapshot = null;
+                IsFromCache = false;
+                ClearSnapshotCache();
                 _ = EnsureSnapshotAsync(true);
             }
             return result;

@@ -208,6 +208,96 @@ function Get-NicOffValue($p) {
     } catch { return $null }
 }
 
+# ── 网卡驱动注册表 ────────────────────────────────────────
+# ★ v5.2: Get-NetAdapter / Get-NetAdapterAdvancedProperty 首次调用都要加载 NetAdapter
+#   模块（约 0.9 秒）。网卡清单与高级属性本来就在驱动类键里，直接读注册表可完全绕开它。
+$NCK = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}'
+$script:NIC_REG_BY_GUID = @{}
+$script:NIC_REG_BY_PNP  = @{}
+$script:NIC_REG_BY_DESC = @{}
+$script:NIC_REG_SCANNED = $false
+
+function Initialize-TxNicRegMap {
+    if ($script:NIC_REG_SCANNED) { return }
+    $script:NIC_REG_SCANNED = $true
+    foreach ($s in @(Get-ChildItem $NCK -EA 0)) {
+        if ($s.PSChildName -notmatch '^\d{4}$') { continue }
+        $p = $null
+        try { $p = Get-ItemProperty $s.PSPath -EA 0 } catch {}
+        if (!$p) { continue }
+        if ($p.NetCfgInstanceId) { $script:NIC_REG_BY_GUID[(NGUID $p.NetCfgInstanceId)] = $s.PSPath }
+        if ($p.DeviceInstanceID) { $script:NIC_REG_BY_PNP[(NGUID $p.DeviceInstanceID)] = $s.PSPath }
+        if ($p.DriverDesc) { $script:NIC_REG_BY_DESC[([string]$p.DriverDesc).ToLowerInvariant()] = $s.PSPath }
+    }
+}
+
+function Resolve-TxNicRegKey([string]$name) {
+    $nic = @($AN | Where-Object { [string]$_.Name -eq $name } | Select-Object -First 1)
+    if (-not $nic) { return $null }
+    $nic = $nic[0]
+    Initialize-TxNicRegMap
+    $k = $script:NIC_REG_BY_GUID[(NGUID $nic.InterfaceGuid)]
+    if (-not $k) { $k = $script:NIC_REG_BY_PNP[(NGUID $nic.PnPDeviceID)] }
+    if (-not $k -and $nic.InterfaceDescription) {
+        $k = $script:NIC_REG_BY_DESC[([string]$nic.InterfaceDescription).ToLowerInvariant()]
+    }
+    return $k
+}
+
+# 按 Get-NetAdapterAdvancedProperty 的字段形状读取 Ndi\Params + Enum, 供优化项/状态查询复用。
+function Get-TxNicAdvFromRegistry([string]$regKey) {
+    $out = @()
+    if (-not $regKey) { return @() }
+    $params = Join-Path $regKey 'Ndi\Params'
+    if (-not (Test-Path -LiteralPath $params)) { return @() }
+    $cur = $null
+    try { $cur = Get-ItemProperty -LiteralPath $regKey -EA 0 } catch {}
+    foreach ($k in @(Get-ChildItem -LiteralPath $params -EA 0)) {
+        $kw = [string]$k.PSChildName
+        $kv = $null
+        try { $kv = Get-ItemProperty -LiteralPath $k.PSPath -EA 0 } catch {}
+        $dn = ''
+        if ($kv) {
+            foreach ($n in @('ParamDesc', 'DisplayName')) {
+                if ($n -in $kv.PSObject.Properties.Name -and $kv.$n) {
+                    $t = [string]$kv.$n
+                    if ($t -and $t -notmatch '^@') { $dn = $t; break }
+                }
+            }
+        }
+        $vals = @(); $disps = @()
+        $enumPath = Join-Path $k.PSPath 'Enum'
+        if (Test-Path -LiteralPath $enumPath) {
+            $e = $null
+            try { $e = Get-ItemProperty -LiteralPath $enumPath -EA 0 } catch {}
+            if ($e) {
+                # 保持注册表原始顺序: 标准值列表与显示值必须一一对应
+                foreach ($pr in @($e.PSObject.Properties)) {
+                    if ($pr.Name -like 'PS*') { continue }
+                    $vals += [string]$pr.Name
+                    $disps += [string]$pr.Value
+                }
+            }
+        }
+        $curVal = $null
+        if ($cur -and ($kw -in $cur.PSObject.Properties.Name)) { $curVal = $cur.$kw }
+        $dispVal = $null
+        if ($null -ne $curVal) {
+            $idx = [array]::IndexOf([string[]]$vals, [string]$curVal)
+            if ($idx -ge 0 -and $idx -lt $disps.Count) { $dispVal = $disps[$idx] } else { $dispVal = [string]$curVal }
+        }
+        $out += [PSCustomObject]@{
+            RegistryKeyword     = $kw
+            RegistryValue       = $curVal
+            DisplayValue        = $dispVal
+            DisplayName         = $dn
+            ValidRegistryValues = $vals
+            ValidDisplayValues  = $disps
+        }
+    }
+    return @($out)
+}
+
 # ── C# P/Invoke ──────────────────────────────────────────
 $CS = $false; $CSFailed = $false
 $CSC = @'
@@ -239,25 +329,44 @@ public struct DS_DEVMODE {
     public int   dmPanningWidth, dmPanningHeight;
 }
 
-[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)]
-public struct DS_DISPDEV {
-    public int cb;
-    [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)]  public string DeviceName;
-    [MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)] public string DeviceString;
-    public int StateFlags;
-    [MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)] public string DeviceID;
-    [MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)] public string DeviceKey;
-}
-
 public static class DS {
     public const int DM_DISPLAYFREQUENCY   = 0x400000;
     public const int ENUM_CURRENT_SETTINGS = -1;
     public const int CDS_UPDATEREGISTRY    = 0x01;   // ★ 持久化(原 CDS_FULLSCREEN=0x04 是全屏独占语义)
     public const int CDS_TEST              = 0x02;
-    public const int DISPLAY_DEVICE_ATTACHED_TO_DESKTOP = 0x01;
     [DllImport("user32.dll",CharSet=CharSet.Auto)] public static extern int  EnumDisplaySettings(string n, int m, ref DS_DEVMODE d);
     [DllImport("user32.dll",CharSet=CharSet.Auto)] public static extern int  ChangeDisplaySettingsEx(string n, ref DS_DEVMODE d, IntPtr h, int f, IntPtr l);
-    [DllImport("user32.dll",CharSet=CharSet.Auto)] public static extern bool EnumDisplayDevices(string n, uint d, ref DS_DISPDEV dd, uint f);
+}
+
+// ★ v5.2: 用 EnumDisplayMonitors 取真实设备名 (\\.\DISPLAY1), 避免加载 System.Windows.Forms。
+//   EnumDisplayDevices 在部分环境会返回失败, 这个接口更稳。
+public static class DS_MON {
+    private delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdc, IntPtr lprc, IntPtr data);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int left, top, right, bottom; }
+    [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+    private struct MONITORINFOEX {
+        public int cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public int dwFlags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string szDevice;
+    }
+    [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc proc, IntPtr data);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern bool GetMonitorInfo(IntPtr hMon, ref MONITORINFOEX info);
+    public static string[] List() {
+        var list = new System.Collections.Generic.List<string>();
+        MonitorEnumProc proc = (h, hdc, rc, d) => {
+            var mi = new MONITORINFOEX();
+            mi.cbSize = Marshal.SizeOf(typeof(MONITORINFOEX));
+            if (GetMonitorInfo(h, ref mi) && !string.IsNullOrEmpty(mi.szDevice)) {
+                list.Add(mi.szDevice + "|" + (mi.dwFlags & 1));
+            }
+            return true;
+        };
+        EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, proc, IntPtr.Zero);
+        return list.ToArray();
+    }
 }
 '@
 function ECS {
@@ -284,6 +393,17 @@ $script:PNP_ALL_CACHE = $null
 $script:PNP_ALL_READY = $false
 function Get-TxPnpAll {
     if ($script:PNP_ALL_READY) { return $script:PNP_ALL_CACHE }
+    # ★ v5.2: Win32_PnPEntity 单次固定约 1 秒（加 WQL 过滤也不变），不再阻塞启动。
+    #   启动阶段用后台 runspace 发起查询，这里只收已经完成的；未完成返回 $null，
+    #   调用方（显卡/笔记本判断）本来就有注册表、WMI、机箱类型等其它数据源。
+    if ($script:TX_JOBS -and $script:TX_JOBS.ContainsKey('pnp')) {
+        $j = $script:TX_JOBS['pnp']
+        if (-not $j.H.IsCompleted) { return $null }
+        $script:PNP_ALL_READY = $true
+        $r = Wait-TxJob 'pnp'
+        if ($r -and $r.Ok) { $script:PNP_ALL_CACHE = @($r.V) } else { $script:PNP_ALL_CACHE = @() }
+        return $script:PNP_ALL_CACHE
+    }
     $script:PNP_ALL_READY = $true
     # 只取用得到的属性, 全量对象序列化约 1.5 秒, 投影后约 0.8 秒
     try { $script:PNP_ALL_CACHE = @(Get-CimInstance Win32_PnPEntity -Property PNPClass,Status,Name,DeviceID -EA 0) }
@@ -291,7 +411,9 @@ function Get-TxPnpAll {
     return $script:PNP_ALL_CACHE
 }
 function Get-TxPnpClass([string]$class) {
-    $all = @(Get-TxPnpAll)
+    $all = Get-TxPnpAll
+    if ($null -eq $all) { return @() }   # 后台查询尚未完成, 本次先跳过
+    $all = @($all)
     if ($all.Count -gt 0) {
         return @($all | Where-Object { [string]$_.PNPClass -eq $class })
     }
@@ -307,6 +429,13 @@ function Get-TxPnpClass([string]$class) {
         })
     } catch { return @() }
 }
+
+# ★ v5.2 网卡高级属性缓存
+#   Get-NetAdapterAdvancedProperty 首次调用要加载 NetAdapter 模块（约 0.9 秒），
+#   后续每张网卡约 80ms。启动时直接读驱动注册表，主线程直接复用。
+$script:NIC_ADV_CACHE = @{}
+$script:NIC_REG_CACHE = @{}
+
 $script:BATT_WMI_CACHE = $null
 $script:BATT_WMI_READY = $false
 function Get-TxBatteryWmi {
@@ -345,7 +474,7 @@ function Get-TxChassis {
 #   等待结果为 $null 时由主线程回退到原来的同步查询。
 # ══════════════════════════════════════════════════════════
 $script:TX_JOBS = @{}
-function Start-TxJob([string]$name, [scriptblock]$body) {
+function Start-TxJob([string]$name, [scriptblock]$body, $arg = $null) {
     $rs = $null; $ps = $null
     try {
         $rs = [runspacefactory]::CreateRunspace()
@@ -353,6 +482,7 @@ function Start-TxJob([string]$name, [scriptblock]$body) {
         $ps = [powershell]::Create()
         $ps.Runspace = $rs
         [void]$ps.AddScript($body.ToString())
+        if ($null -ne $arg) { [void]$ps.AddArgument($arg) }
         $h = $ps.BeginInvoke()
         $script:TX_JOBS[$name] = [PSCustomObject]@{ PS = $ps; RS = $rs; H = $h }
     } catch {
@@ -614,31 +744,19 @@ function Get-GpuInventory {
 #   同时注册表里没有 CurrentHorizontalResolution 等字段, 不能依赖它。
 # ══════════════════════════════════════════════════════════
 function Get-DisplayDevices {
+    # ★ v5.2: 不再加载 System.Windows.Forms (冷启动约 150ms)。
+    #   EnumDisplayMonitors 直接返回 \\.\DISPLAYn 与主显示器标志, 正是本函数需要的。
+    ECS
     $out = @()
     try {
-        Add-Type -AssemblyName System.Windows.Forms -EA 0
-        foreach ($s in [System.Windows.Forms.Screen]::AllScreens) {
-            if ($s.DeviceName) {
-                $lbl = '扩展显示器'
-                if ($s.Primary) { $lbl = '主显示器' }
-                $out += [PSCustomObject]@{ Name = $s.DeviceName; Desc = $lbl }
-            }
-        }
-    } catch {}
-    if ($out.Count -gt 0) { return $out }
-
-    ECS
-    try {
-        $cbSize = [Runtime.InteropServices.Marshal]::SizeOf([type][DS_DISPDEV])
-        $i = 0
-        while ($i -lt 16) {
-            $dd = New-Object DS_DISPDEV
-            $dd.cb = $cbSize
-            if (-not [DS]::EnumDisplayDevices($null, [uint32]$i, [ref]$dd, [uint32]0)) { break }
-            if ($dd.DeviceName -and (($dd.StateFlags -band [DS]::DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) -ne 0)) {
-                $out += [PSCustomObject]@{ Name = $dd.DeviceName; Desc = $dd.DeviceString }
-            }
-            $i++
+        foreach ($m in @([DS_MON]::List())) {
+            if (-not $m) { continue }
+            $p = ([string]$m).Split('|')
+            $nm = $p[0]
+            if (-not $nm) { continue }
+            $lbl = '扩展显示器'
+            if ($p.Count -gt 1 -and [int]$p[1] -eq 1) { $lbl = '主显示器' }
+            $out += [PSCustomObject]@{ Name = $nm; Desc = $lbl }
         }
     } catch {}
     return $out
@@ -689,20 +807,39 @@ $DCR = "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08
 #   每个 job 返回 @{ Ok; V }, 失败时 Ok=$false, 主线程回退到原来的同步查询。
 Start-TxJob 'nic' {
     try {
-        $v = @(Get-NetAdapter -Physical -EA 0 |
-            Where-Object { $_.Status -ne 'Not Present' } |
-            Sort-Object @{E={$_.Status -eq 'Up'};Descending=$true}, @{E={$_.InterfaceType -eq 71};Descending=$true}, Name |
+        # ★ v5.2: 直接查 root\StandardCimv2 的 MSFT_NetAdapter（约 150ms），
+        #   不再 Import-Module NetAdapter（约 0.9s）。HardwareInterface 等价于 -Physical，
+        #   InterfaceOperationalStatus=6 等价于 Status='Not Present'。
+        $stMap = @{ 1='Up'; 2='Down'; 3='Testing'; 4='Unknown'; 5='Dormant'; 6='Not Present'; 7='LowerLayerDown' }
+        $v = @(Get-CimInstance -Namespace 'root/StandardCimv2' -ClassName 'MSFT_NetAdapter' -EA 0 |
+            Where-Object { $_.HardwareInterface -and [int]$_.InterfaceOperationalStatus -ne 6 } |
             ForEach-Object {
+                $code = [int]$_.InterfaceOperationalStatus
+                $st = 'Unknown'
+                if ($stMap.ContainsKey($code)) { $st = $stMap[$code] }
+                $media = 'Unspecified'
+                if ([int]$_.NdisPhysicalMedium -eq 9) { $media = 'Native 802.11' }
+                elseif ([int]$_.NdisPhysicalMedium -eq 14) { $media = '802.3' }
+                $sp = [uint64]$_.ReceiveLinkSpeed
+                $link = '0 bps'
+                if ($sp -ge 1000000000) { $link = ('{0:0.#} Gbps' -f ($sp / 1000000000.0)) }
+                elseif ($sp -gt 0) { $link = ('{0:0.#} Mbps' -f ($sp / 1000000.0)) }
+                $mac = ''
+                if ($_.NetworkAddresses) { $mac = [string](@($_.NetworkAddresses)[0]) }
+                if ($mac.Length -eq 12) { $mac = ($mac -replace '(..)(?!$)', '$1-') }
                 [PSCustomObject]@{
-                    Name = [string]$_.Name; Status = [string]$_.Status
+                    Name = [string]$_.Name
+                    Status = $st
                     InterfaceType = [int]$_.InterfaceType
-                    PhysicalMediaType = [string]$_.PhysicalMediaType
-                    LinkSpeed = [string]$_.LinkSpeed
+                    PhysicalMediaType = $media
+                    LinkSpeed = $link
                     InterfaceDescription = [string]$_.InterfaceDescription
                     InterfaceGuid = [string]$_.InterfaceGuid
-                    MacAddress = [string]$_.MacAddress
+                    MacAddress = $mac
+                    PnPDeviceID = [string]$_.PnPDeviceID
                 }
-            })
+            } |
+            Sort-Object @{E={$_.Status -eq 'Up'};Descending=$true}, @{E={$_.InterfaceType -eq 71};Descending=$true}, Name)
         [PSCustomObject]@{ Ok = $true; V = $v }
     } catch { [PSCustomObject]@{ Ok = $false; V = @() } }
 }
@@ -735,13 +872,27 @@ Start-TxJob 'chassis' {
         [PSCustomObject]@{ Ok = $true; V = $v }
     } catch { [PSCustomObject]@{ Ok = $false; V = @() } }
 }
+# ★ v5.2: Get-AppxPackage 冷启动约 0.7 秒 (主要耗在加载 Appx 模块)。
+#   改用注册表里的包清单判断, 机器范围 + 启动者用户范围两条路径, 约 60ms。
+$appxUserPath = "$HKU_BASE\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"
+$appxAllPath  = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Applications'
 Start-TxJob 'appx' {
+    param($paths)
     try {
-        $hit = [bool](Get-AppxPackage 'Microsoft.XboxGamingOverlay' -EA 0)
-        if (-not $hit) { try { $hit = [bool](Get-AppxPackage 'Microsoft.XboxGamingOverlay' -AllUsers -EA 0) } catch {} }
+        $hit = $false
+        foreach ($p in @($paths)) {
+            if ($hit) { break }
+            try {
+                if ($p -and (Test-Path -LiteralPath $p)) {
+                    $hit = [bool](Get-ChildItem -LiteralPath $p -EA 0 |
+                        Where-Object { $_.PSChildName -like 'Microsoft.XboxGamingOverlay_*' } |
+                        Select-Object -First 1)
+                }
+            } catch {}
+        }
         [PSCustomObject]@{ Ok = $true; V = $hit }
     } catch { [PSCustomObject]@{ Ok = $false; V = $false } }
-}
+} @($appxUserPath, $appxAllPath)
 Start-TxJob 'sysinfo' {
     try {
         $os = $null; $cpu = $null; $mods = @(); $cs = $null; $dg = $null
@@ -795,9 +946,27 @@ if ($r -and $r.Ok) {
 $NN = @($AN | ForEach-Object { $_.Name })
 $HAS_WIFI = [bool](@($AN | Where-Object { $_.InterfaceType -eq 71 -or $_.PhysicalMediaType -match '802.11|Native 802.11|Wireless' }).Count -gt 0)
 
+# 网卡高级属性: 直接读驱动注册表 (与 Get-NetAdapterAdvancedProperty 同源),
+# 一次读完整个会话复用, 不必为首次调用加载 NetAdapter 模块。
+try {
+    foreach ($nic in $AN) {
+        $nm = [string]$nic.Name
+        $rk = Resolve-TxNicRegKey $nm
+        if ($rk) {
+            $script:NIC_REG_CACHE[$nm] = $rk
+            if (-not $script:NIC_ADV_CACHE.ContainsKey($nm)) {
+                $script:NIC_ADV_CACHE[$nm] = @(Get-TxNicAdvFromRegistry $rk)
+            }
+        }
+    }
+} catch { Log "网卡高级属性读取失败: $($_.Exception.Message)" 'Yellow' }
+
 # 收网: PnP / 显卡 / 电池 / 机箱 / GameBar / 系统信息 (失败则保持未就绪, 由原函数同步回退)
-$r = Wait-TxJob 'pnp'
-if ($r -and $r.Ok) { $script:PNP_ALL_CACHE = @($r.V); $script:PNP_ALL_READY = $true }
+# ★ v5.2: PnP 查询约 1 秒, 不阻塞启动。只收已经跑完的, 否则留给后面按需收网。
+if ($script:TX_JOBS.ContainsKey('pnp') -and $script:TX_JOBS['pnp'].H.IsCompleted) {
+    $r = Wait-TxJob 'pnp'
+    if ($r -and $r.Ok) { $script:PNP_ALL_CACHE = @($r.V); $script:PNP_ALL_READY = $true }
+}
 $r = Wait-TxJob 'video'
 if ($r -and $r.Ok) { $script:VIDEO_WMI_CACHE = @($r.V); $script:VIDEO_WMI_READY = $true }
 $r = Wait-TxJob 'batt'
@@ -805,9 +974,13 @@ if ($r -and $r.Ok) { $script:BATT_WMI_CACHE = @($r.V); $script:BATT_WMI_READY = 
 $r = Wait-TxJob 'chassis'
 if ($r -and $r.Ok) { $script:CHASSIS_CACHE = @($r.V); $script:CHASSIS_READY = $true }
 $r = Wait-TxJob 'appx'
-if ($r -and $r.Ok) { $GBI = [bool]$r.V }
-if (!$GBI) { try { if (Get-AppxPackage 'Microsoft.XboxGamingOverlay' -EA 0) { $GBI = $true } } catch {} }
-if (!$GBI) { try { if (Get-AppxPackage 'Microsoft.XboxGamingOverlay' -AllUsers -EA 0) { $GBI = $true } } catch {} }
+if ($r -and $r.Ok) {
+    $GBI = [bool]$r.V
+} else {
+    # 注册表清单不可读时才走 Appx 模块的慢路径
+    try { if (Get-AppxPackage 'Microsoft.XboxGamingOverlay' -EA 0) { $GBI = $true } } catch {}
+    if (!$GBI) { try { if (Get-AppxPackage 'Microsoft.XboxGamingOverlay' -AllUsers -EA 0) { $GBI = $true } } catch {} }
+}
 $r = Wait-TxJob 'sysinfo'
 if ($r -and $r.Ok -and $r.V) { $script:SYSINFO_CACHE = $r.V }
 
@@ -829,16 +1002,10 @@ $HAS_IGPU = [bool](@($GREAL | Where-Object { $_.Integrated }).Count -gt 0)
 $HD  = $HAS_DGPU
 if ($BASIC) { Log "检测到 Microsoft 基本显示适配器: 显卡厂商驱动可能未安装, 显卡相关优化将自动隐藏" 'Yellow' }
 
-# 笔记本判断: 三源交叉验证 (PnP / 电池缓存已就绪)
+# 笔记本判断: 三源交叉验证
+# ★ v5.2: 先看已并行预取的 Win32_Battery / 机箱类型, PnP 只作最后兜底。
+#   这样启动阶段不必等 1 秒级的 PnP 查询, 结果也保持一致。
 $IL = $false
-try {
-    # 使用缓存; 同时排除中文"AC 适配器", 避免把电源适配器当成电池
-    $acpiBatt = @(Get-TxPnpClass 'Battery' | Where-Object {
-        $_.Status -eq 'OK' -and
-        $_.Name -notmatch '(?i)AC Adapter|AC 适配器|UPS|Back-UPS|HID'
-    })
-    if ($acpiBatt.Count -gt 0) { $IL = $true }
-} catch {}
 if (-not $IL) {
     # ★ v4.8: 台式机接 UPS 时 Win32_Battery 也会返回电池, 需排除, 否则会误判为笔记本
     try {
@@ -855,6 +1022,16 @@ if (-not $IL) {
             $hit = @($chassis | ForEach-Object { @($_.ChassisTypes) } | Where-Object { $ctList -contains [int]$_ })
             if ($hit.Count -gt 0) { $IL = $true }
         }
+    } catch {}
+}
+if (-not $IL) {
+    # 前两源未命中时才查 PnP; 同时排除中文"AC 适配器", 避免把电源适配器当成电池
+    try {
+        $acpiBatt = @(Get-TxPnpClass 'Battery' | Where-Object {
+            $_.Status -eq 'OK' -and
+            $_.Name -notmatch '(?i)AC Adapter|AC 适配器|UPS|Back-UPS|HID'
+        })
+        if ($acpiBatt.Count -gt 0) { $IL = $true }
     } catch {}
 }
 $IN = $false
@@ -889,11 +1066,17 @@ $GRD = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'
 # ── v5.0 网卡高级属性缓存 ────────────────────────────────
 # Get-NetAdapterAdvancedProperty 单次约 60-90ms, 状态刷新时同一网卡会被查多次。
 # 缓存后, 生成优化项 / QI 状态 / 诊断页面共用同一份结果。
-$script:NIC_ADV_CACHE = @{}
 function Get-TxNicAdvAll([string]$a) {
     if ($script:NIC_ADV_CACHE.ContainsKey($a)) { return $script:NIC_ADV_CACHE[$a] }
     $p = @()
-    try { $p = @(Get-NetAdapterAdvancedProperty -Name $a -EA 0) } catch {}
+    # 优先读驱动注册表; 解析不到时才回退到 NetAdapter 模块
+    try {
+        $rk = Resolve-TxNicRegKey $a
+        if ($rk) { $p = @(Get-TxNicAdvFromRegistry $rk) }
+        else { $p = @(Get-NetAdapterAdvancedProperty -Name $a -EA 0) }
+    } catch {
+        try { $p = @(Get-NetAdapterAdvancedProperty -Name $a -EA 0) } catch {}
+    }
     $script:NIC_ADV_CACHE[$a] = $p
     return $p
 }
@@ -1073,32 +1256,40 @@ function SNAP($a, $k, $v) {
     # 写入后让该网卡的属性缓存失效, 下一次状态查询拿到新值
     if ($script:NIC_ADV_CACHE.ContainsKey($a)) { [void]$script:NIC_ADV_CACHE.Remove($a) }
 }
-$NCK = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}'
-$script:NIC_REG_CACHE = @{}
 function GNPR($a) {
     # v5.0: 网卡名 -> 注册表子键的解析结果缓存, 避免每次状态查询都扫一遍类键
     if ($script:NIC_REG_CACHE.ContainsKey($a)) { return $script:NIC_REG_CACHE[$a] }
-    $found = $null
-    # ★ v4.8: Get-NetAdapter 的 InterfaceGuid 本身已带 {大括号},
-    #   原代码再包一层会变成 {{...}}, 与注册表值永远不相等 -> 日志里的"无法定位网卡注册表子键"
-    try {
-        $nic = Get-NetAdapter -Name $a -EA 0 | Select-Object -First 1
-        if ($nic) {
-            $g   = NGUID $nic.InterfaceGuid
-            $d   = [string]$nic.InterfaceDescription
-            $pnp = NGUID $nic.PnPDeviceID
-            foreach ($s in (Get-ChildItem $NCK -EA 0)) {
-                if ($s.PSChildName -notmatch '^\d{4}$') { continue }
-                $p = Get-ItemProperty $s.PSPath -EA 0
-                if (!$p) { continue }
-                if (($g -and (NGUID $p.NetCfgInstanceId) -eq $g) -or
-                    ($pnp -and (NGUID $p.DeviceInstanceID) -eq $pnp) -or
-                    ($d -and $p.DriverDesc -eq $d)) { $found = $s.PSPath; break }
-                # 兼容 "Remote NDIS Compatible Device #2" 这类带编号后缀的描述
-                if ($d -and $p.DriverDesc -and $d.StartsWith([string]$p.DriverDesc, [StringComparison]::OrdinalIgnoreCase)) { $found = $s.PSPath; break }
+    # ★ v5.2: 先用启动时缓存的网卡信息 + 类键映射解析, 不加载 NetAdapter 模块
+    $found = Resolve-TxNicRegKey $a
+    if (-not $found) {
+        # 兜底: 网卡是启动后热插拔的, 列表里没有, 再用 Get-NetAdapter 定位
+        # ★ v4.8: Get-NetAdapter 的 InterfaceGuid 本身已带 {大括号},
+        #   原代码再包一层会变成 {{...}}, 与注册表值永远不相等 -> 日志里的"无法定位网卡注册表子键"
+        try {
+            $nic = Get-NetAdapter -Name $a -EA 0 | Select-Object -First 1
+            if ($nic) {
+                Initialize-TxNicRegMap
+                $g   = NGUID $nic.InterfaceGuid
+                $d   = [string]$nic.InterfaceDescription
+                $pnp = NGUID $nic.PnPDeviceID
+                $found = $script:NIC_REG_BY_GUID[$g]
+                if (-not $found -and $pnp) { $found = $script:NIC_REG_BY_PNP[$pnp] }
+                if (-not $found -and $d) { $found = $script:NIC_REG_BY_DESC[$d.ToLowerInvariant()] }
+                if (-not $found) {
+                    foreach ($s in (Get-ChildItem $NCK -EA 0)) {
+                        if ($s.PSChildName -notmatch '^\d{4}$') { continue }
+                        $p = Get-ItemProperty $s.PSPath -EA 0
+                        if (!$p) { continue }
+                        if (($g -and (NGUID $p.NetCfgInstanceId) -eq $g) -or
+                            ($pnp -and (NGUID $p.DeviceInstanceID) -eq $pnp) -or
+                            ($d -and $p.DriverDesc -eq $d)) { $found = $s.PSPath; break }
+                        # 兼容 "Remote NDIS Compatible Device #2" 这类带编号后缀的描述
+                        if ($d -and $p.DriverDesc -and $d.StartsWith([string]$p.DriverDesc, [StringComparison]::OrdinalIgnoreCase)) { $found = $s.PSPath; break }
+                    }
+                }
             }
-        }
-    } catch {}
+        } catch {}
+    }
     $script:NIC_REG_CACHE[$a] = $found
     return $found
 }
@@ -4006,26 +4197,30 @@ function Export-TxDiagnosticBundle {
 
 # ── 优化项目录导出 (v6.2: 供 C# Core / CLI 读取完整定义) ──
 # 检测与硬件分支仍由 PowerShell 维护，执行/备份/还原由 Core 统一完成。
+function Get-TxCatalogData {
+    [PSCustomObject]@{
+        Version = $script:AppVersion
+        Time    = (Get-Date).ToString('s')
+        Context = [PSCustomObject]@{
+            Machine         = $(if ($CI) { "$($CI.Manufacturer) $($CI.Model)".Trim() } else { 'Unknown' })
+            IsLaptop        = [bool]$IL
+            HasDedicatedGpu = [bool]$HAS_DGPU
+            HasIntegratedGpu= [bool]$HAS_IGPU
+            HasWifi         = [bool]$HAS_WIFI
+            IsIntel         = [bool]$II
+            IsCombo         = [bool]$CMB
+            OsBuild         = [Environment]::OSVersion.Version.Build
+            UserSid         = $Sid
+            IntelKey        = $ISK
+            GpuPreferencesPath = $URP
+        }
+        Items   = @($script:O)
+    }
+}
+
 if ($Catalog) {
     try {
-        $catalogData = [PSCustomObject]@{
-            Version = $script:AppVersion
-            Time    = (Get-Date).ToString('s')
-            Context = [PSCustomObject]@{
-                Machine         = $(if ($CI) { "$($CI.Manufacturer) $($CI.Model)".Trim() } else { 'Unknown' })
-                IsLaptop        = [bool]$IL
-                HasDedicatedGpu = [bool]$HAS_DGPU
-                HasIntegratedGpu= [bool]$HAS_IGPU
-                HasWifi         = [bool]$HAS_WIFI
-                IsIntel         = [bool]$II
-                IsCombo         = [bool]$CMB
-                OsBuild         = [Environment]::OSVersion.Version.Build
-                UserSid         = $Sid
-                IntelKey        = $ISK
-                GpuPreferencesPath = $URP
-            }
-            Items   = @($O)
-        }
+        $catalogData = Get-TxCatalogData
         $json = $catalogData | ConvertTo-Json -Depth 12
         if ($CatalogOut) {
             $dir = Split-Path -Parent $CatalogOut

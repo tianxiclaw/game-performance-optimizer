@@ -97,6 +97,7 @@ public sealed partial class MainWindow
     private async void ExitFromTray()
     {
         try { _tray?.Dispose(); } catch { }
+        try { App.Services.Metrics.Dispose(); } catch { }
         try { await App.Services.Engine.DisposeAsync(); } catch { }
         Environment.Exit(0);
     }
@@ -104,6 +105,7 @@ public sealed partial class MainWindow
     private async void OnClosed(object sender, WindowEventArgs args)
     {
         try { _tray?.Dispose(); } catch { }
+        try { App.Services.Metrics.Dispose(); } catch { }
         try { await App.Services.Engine.DisposeAsync(); } catch { }
     }
 }

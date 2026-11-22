@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Animation;
 using GamePerfCenter.Models;
 using GamePerfCenter.Services;
 using GamePerfCenter.Helpers;
@@ -14,7 +13,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
     private readonly NumberRoll _cpuRoll;
     private readonly NumberRoll _gpuRoll;
     private readonly NumberRoll _ramRoll;
-    private Storyboard? _pulse;
+    private int _pulsePhase;
     private MainWindow? _shell;
     /// <summary>主按钮当前是“一键应用”还是“查看待优化项”，由推荐项数量决定。</summary>
     private bool _applyMode;
@@ -141,41 +140,31 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        StartLivePulse();
         RefreshUi();
         SubscribeMetrics();
         if (_shell?.LatestMetrics is { } latest) OnMetrics(latest);
         _ = EnsureDataAsync();
     }
 
-    /// <summary>LIVE 呼吸点：只表达采样在运行，不承载信息。</summary>
-    private void StartLivePulse()
+    /// <summary>
+    /// LIVE 呼吸点：跟随采样节拍更新透明度，不启动常驻动画。
+    /// 常驻动画会让窗口以 60fps 持续出帧，仅这一颗 6px 圆点就要多花约 9% 单核 CPU。
+    /// </summary>
+    private void TickPulse()
     {
-        if (_pulse is not null || !Motion.Enabled) return;
-        try
+        if (!Motion.Enabled)
         {
-            var animation = new DoubleAnimation
-            {
-                From = 1,
-                To = 0.3,
-                Duration = new Duration(TimeSpan.FromMilliseconds(1100)),
-                RepeatBehavior = RepeatBehavior.Forever,
-                AutoReverse = true
-            };
-            Storyboard.SetTarget(animation, LivePulseDot);
-            Storyboard.SetTargetProperty(animation, "Opacity");
-            _pulse = new Storyboard();
-            _pulse.Children.Add(animation);
-            _pulse.Begin();
+            if (LivePulseDot.Opacity != 1) LivePulseDot.Opacity = 1;
+            return;
         }
-        catch { }
+        _pulsePhase = (_pulsePhase + 1) % 8;
+        var angle = 2 * Math.PI * _pulsePhase / 8;
+        LivePulseDot.Opacity = 0.55 + 0.45 * (0.5 + 0.5 * Math.Cos(angle));
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         UnsubscribeMetrics();
-        _pulse?.Stop();
-        _pulse = null;
         LivePulseDot.Opacity = 1;
     }
 
@@ -397,8 +386,9 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
 
     private void OnMetrics(LiveMetrics m)
     {
+        TickPulse();
         _cpuRoll.To(m.Cpu);
-        CpuBar.Value = m.Cpu;
+        CpuBarScale.ScaleX = GaugeScale(m.Cpu);
 
         var gpuAvailable = App.Services.Metrics.GpuAvailable;
         if (gpuAvailable) _gpuRoll.To(m.Gpu);
@@ -408,10 +398,10 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
             _gpuWasAvailable = gpuAvailable;
             GpuRingLabel.Text = Localization.T(gpuAvailable ? "显卡 3D 负载" : "GPU 数据不可用");
         }
-        GpuBar.Value = gpuAvailable ? m.Gpu : 0;
+        GpuBarScale.ScaleX = GaugeScale(gpuAvailable ? m.Gpu : 0);
 
         _ramRoll.To(m.RamPercent, "0");
-        RamBar.Value = m.RamPercent;
+        RamBarScale.ScaleX = GaugeScale(m.RamPercent);
         RamHint.Text = Localization.F("{0} / {1} GB 已用", m.RamUsedGb.ToString("0.0"), m.RamTotalGb.ToString("0.0"));
 
         NetValue.Text = "↓ " + FormatRate(m.NetDownKbps);
@@ -423,6 +413,8 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
             LiveStamp.Text = stamp;
         }
     }
+
+    private static double GaugeScale(double value) => Math.Clamp(value, 0, 100) / 100.0;
 
     private static string FormatRate(double kbps)
     {

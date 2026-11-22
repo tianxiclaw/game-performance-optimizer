@@ -94,6 +94,20 @@ try {
         throw '引擎初始化未完成：优化项目录为空，可能被系统策略或安全软件中断'
     }
     Write-EngineLog 'BOOT' "引擎加载完成"
+
+    # 目录已经在内存里构建完成，顺手落盘；C# Core 应用优化项时直接复用，
+    # 不必再起一个 PowerShell 进程重新探测硬件（可省 3-4 秒）。
+    try {
+        $catalogJson = (Get-TxCatalogData) | ConvertTo-Json -Depth 12
+        if (-not (Test-Path -LiteralPath $script:DataDir)) {
+            New-Item -ItemType Directory -Path $script:DataDir -Force | Out-Null
+        }
+        [IO.File]::WriteAllText((Join-Path $script:DataDir 'catalog.json'), $catalogJson,
+            (New-Object System.Text.UTF8Encoding($false)))
+        Write-EngineLog 'BOOT' '优化项目录已缓存'
+    } catch {
+        Write-EngineLog 'WARN' "优化项目录缓存失败: $($_.Exception.Message)"
+    }
 } catch {
     Write-EngineLog 'FATAL' "引擎加载失败: $($_ | Out-String)"
     @{ id = 'boot'; ok = $false; error = "引擎加载失败: $($_.Exception.Message)" } | ConvertTo-Json -Compress | Write-Output

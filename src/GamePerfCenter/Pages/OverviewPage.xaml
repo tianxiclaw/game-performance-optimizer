@@ -249,9 +249,15 @@
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
                                     </Grid>
-                                    <ProgressBar x:Name="CpuBar" Minimum="0" Maximum="100" Height="3"
-                                                 Foreground="{ThemeResource AccentGradientBrush}"
-                                                 Background="{ThemeResource Surface2Brush}" />
+                                    <Grid Height="3">
+                                        <Border Background="{ThemeResource Surface2Brush}" CornerRadius="1.5" />
+                                        <Rectangle x:Name="CpuBar" Fill="{ThemeResource AccentGradientBrush}"
+                                                   RadiusX="1.5" RadiusY="1.5" RenderTransformOrigin="0,0">
+                                            <Rectangle.RenderTransform>
+                                                <ScaleTransform x:Name="CpuBarScale" ScaleX="0" />
+                                            </Rectangle.RenderTransform>
+                                        </Rectangle>
+                                    </Grid>
                                     <TextBlock Text="处理器占用" Style="{StaticResource CaptionTextStyle}" />
                                 </StackPanel>
 
@@ -265,9 +271,15 @@
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
                                     </Grid>
-                                    <ProgressBar x:Name="GpuBar" Minimum="0" Maximum="100" Height="3"
-                                                 Foreground="{ThemeResource AccentGradientBrush}"
-                                                 Background="{ThemeResource Surface2Brush}" />
+                                    <Grid Height="3">
+                                        <Border Background="{ThemeResource Surface2Brush}" CornerRadius="1.5" />
+                                        <Rectangle x:Name="GpuBar" Fill="{ThemeResource AccentGradientBrush}"
+                                                   RadiusX="1.5" RadiusY="1.5" RenderTransformOrigin="0,0">
+                                            <Rectangle.RenderTransform>
+                                                <ScaleTransform x:Name="GpuBarScale" ScaleX="0" />
+                                            </Rectangle.RenderTransform>
+                                        </Rectangle>
+                                    </Grid>
                                     <TextBlock x:Name="GpuRingLabel" Text="显卡 3D 负载"
                                                Style="{StaticResource CaptionTextStyle}" />
                                 </StackPanel>
@@ -282,9 +294,15 @@
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
                                     </Grid>
-                                    <ProgressBar x:Name="RamBar" Minimum="0" Maximum="100" Height="3"
-                                                 Foreground="{ThemeResource AccentGradientBrush}"
-                                                 Background="{ThemeResource Surface2Brush}" />
+                                    <Grid Height="3">
+                                        <Border Background="{ThemeResource Surface2Brush}" CornerRadius="1.5" />
+                                        <Rectangle x:Name="RamBar" Fill="{ThemeResource AccentGradientBrush}"
+                                                   RadiusX="1.5" RadiusY="1.5" RenderTransformOrigin="0,0">
+                                            <Rectangle.RenderTransform>
+                                                <ScaleTransform x:Name="RamBarScale" ScaleX="0" />
+                                            </Rectangle.RenderTransform>
+                                        </Rectangle>
+                                    </Grid>
                                     <TextBlock x:Name="RamHint" Text="读取中..."
                                                Style="{StaticResource CaptionTextStyle}" />
                                 </StackPanel>

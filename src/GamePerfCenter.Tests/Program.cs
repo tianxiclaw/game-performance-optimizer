@@ -93,6 +93,33 @@ Equal("Catalog 解析 Kind", "reg", catalog.Items[0].Kind);
 Equal("Catalog 解析 TargetUInt32", 1u, catalog.Items[0].TargetUInt32);
 Equal("Catalog 解析上下文", "TEST-PC", catalog.Context.Machine);
 
+// OptimizationCatalogService: 磁盘缓存优先，引擎未更新时不应重新生成
+var cacheRoot = Path.Combine(Path.GetTempPath(), "gpc_catalog_cache_" + Guid.NewGuid().ToString("N"));
+try
+{
+    Directory.CreateDirectory(Path.Combine(cacheRoot, "data"));
+    var fakeEngine = Path.Combine(cacheRoot, "optimize.ps1");
+    File.WriteAllText(fakeEngine, "# 不生成目录的假引擎", new UTF8Encoding(false));
+    var cacheFile = Path.Combine(cacheRoot, "data", "catalog.json");
+    File.WriteAllText(cacheFile, catalogJson, new UTF8Encoding(false));
+
+    var catalogService = new OptimizationCatalogService(cacheRoot, fakeEngine);
+    var cachedCatalog = catalogService.Load();
+    Equal("Catalog 命中磁盘缓存", 1, cachedCatalog.Items.Count);
+    Equal("Catalog 缓存上下文", "TEST-PC", cachedCatalog.Context.Machine);
+
+    // 引擎比缓存新时必须失效，落到真实生成流程（假引擎没有产物，应当失败）。
+    File.SetLastWriteTimeUtc(fakeEngine, DateTime.UtcNow.AddMinutes(1));
+    var invalidated = false;
+    try { catalogService.Load(); }
+    catch { invalidated = true; }
+    Check("Catalog 引擎更新后缓存失效", invalidated);
+}
+finally
+{
+    try { Directory.Delete(cacheRoot, true); } catch { }
+}
+
 // OptimizationExecutionService: 备份写入与还原解析
 var tempRoot = Path.Combine(Path.GetTempPath(), "gpc_tests_" + Guid.NewGuid().ToString("N"));
 var backupDir = Path.Combine(tempRoot, "backups");

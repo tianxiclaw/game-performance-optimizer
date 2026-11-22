@@ -201,6 +201,7 @@ public sealed class NumberRoll
     private string _format = "0";
     private string _suffix = "";
     private long _started;
+    private bool _initialized;
 
     public NumberRoll(TextBlock target)
     {
@@ -216,14 +217,19 @@ public sealed class NumberRoll
     {
         if (!Motion.Enabled)
         {
+            _initialized = true;
             _from = _to = value;
+            _format = format;
+            _suffix = suffix;
             _target.Text = value.ToString(format) + suffix;
             return;
         }
 
-        // 采样噪声级别的变化不值得重新起一段动画；未在滚动时仍照常刷新终值。
-        if (_timer.IsRunning && Math.Abs(value - _to) < 0.05) return;
+        // 采样噪声级别的变化不值得重新起一段动画；未在滚动时也直接跳过，
+        // 避免 250ms 一次的刷新反复创建 300ms 动画。首次赋值仍保留 0→当前值 的滚动。
+        if (_initialized && Math.Abs(value - _to) < 0.05 && format == _format && suffix == _suffix) return;
 
+        _initialized = true;
         _from = _to;
         _to = value;
         _format = format;
@@ -232,12 +238,13 @@ public sealed class NumberRoll
         if (!_timer.IsRunning) _timer.Start();
     }
 
-    /// <summary>非数值状态（例如“—”），直接改写文本并让下次滚动从 0 开始。</summary>
+    /// <summary>非数值状态（例如“—”），直接改写文本并让下次滚动从当前值开始。</summary>
     public void SetLiteral(string text)
     {
         _timer.Stop();
+        _initialized = false;
         _from = _to = 0;
-        _target.Text = text;
+        if (_target.Text != text) _target.Text = text;
     }
 
     private void Step()
@@ -246,11 +253,14 @@ public sealed class NumberRoll
         var t = Math.Clamp(elapsed / DurationMs, 0d, 1d);
         var eased = 1 - Math.Pow(1 - t, 3);
         var current = _from + (_to - _from) * eased;
-        _target.Text = current.ToString(_format) + _suffix;
+        // 整数格式下相邻帧常常落在同一显示值，重复赋值会让文本重新排版。
+        var text = current.ToString(_format) + _suffix;
+        if (_target.Text != text) _target.Text = text;
 
         if (t < 1) return;
         _timer.Stop();
         _from = _to;
-        _target.Text = _to.ToString(_format) + _suffix;
+        var final = _to.ToString(_format) + _suffix;
+        if (_target.Text != final) _target.Text = final;
     }
 }

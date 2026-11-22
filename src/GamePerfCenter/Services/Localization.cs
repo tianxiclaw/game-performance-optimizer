@@ -404,6 +404,7 @@ public static class Localization
         ["正在重连..."] = "Reconnecting...",
         ["正在连接优化引擎..."] = "Connecting to engine...",
         ["正在读取硬件信息..."] = "Reading hardware info...",
+        ["已显示上次状态，正在刷新..."] = "Showing the last snapshot; refreshing...",
         ["正在刷新硬件与优化项..."] = "Refreshing hardware and optimizations...",
         ["就绪"] = "Ready",
         ["刷新完成"] = "Refresh complete",

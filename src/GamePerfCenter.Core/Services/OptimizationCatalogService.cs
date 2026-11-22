@@ -17,7 +17,10 @@ public sealed class OptimizationCatalogService
         NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
     };
 
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(30);
+
     private readonly string _enginePath;
+    private readonly string _cachePath;
     private readonly object _lock = new();
     private OptimizationCatalog? _cache;
     private DateTime _cacheAt = DateTime.MinValue;
@@ -27,6 +30,9 @@ public sealed class OptimizationCatalogService
     {
         var dir = baseDirectory ?? AppContext.BaseDirectory;
         _enginePath = enginePath ?? LocateEngine(dir);
+        // 引擎桥启动时已构建完整目录并写到这里；Core 直接复用，
+        // 避免每次应用优化项都再起一个 PowerShell 进程重新探测硬件。
+        _cachePath = Path.Combine(dir, "data", "catalog.json");
     }
 
     private static string LocateEngine(string startDirectory)
@@ -59,6 +65,14 @@ public sealed class OptimizationCatalogService
                 DateTime.UtcNow - _cacheAt < TimeSpan.FromMinutes(5))
                 return _cache;
 
+            if (!force && TryLoadCache(writeAt, out var cached))
+            {
+                _cache = cached;
+                _cacheAt = DateTime.UtcNow;
+                _engineWriteAt = writeAt;
+                return cached;
+            }
+
             var temp = Path.Combine(Path.GetTempPath(), $"gpc_catalog_{Guid.NewGuid():N}.json");
             try
             {
@@ -73,6 +87,7 @@ public sealed class OptimizationCatalogService
                 var json = File.ReadAllText(temp, Encoding.UTF8);
                 var catalog = JsonSerializer.Deserialize<OptimizationCatalog>(json, JsonOptions)
                               ?? throw new InvalidOperationException("优化项目录为空");
+                TryWriteCache(json);
                 _cache = catalog;
                 _cacheAt = DateTime.UtcNow;
                 _engineWriteAt = writeAt;
@@ -82,6 +97,44 @@ public sealed class OptimizationCatalogService
             {
                 try { if (File.Exists(temp)) File.Delete(temp); } catch { }
             }
+        }
+    }
+
+    private bool TryLoadCache(DateTime engineWriteAt, out OptimizationCatalog catalog)
+    {
+        catalog = null!;
+        try
+        {
+            if (!File.Exists(_cachePath)) return false;
+            var info = new FileInfo(_cachePath);
+            if (info.LastWriteTimeUtc < engineWriteAt) return false;
+            if (DateTime.UtcNow - info.LastWriteTimeUtc > CacheTtl) return false;
+
+            var json = File.ReadAllText(_cachePath, Encoding.UTF8);
+            var parsed = JsonSerializer.Deserialize<OptimizationCatalog>(json, JsonOptions);
+            if (parsed is null || parsed.Items.Count == 0) return false;
+            catalog = parsed;
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void TryWriteCache(string json)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(_cachePath);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            var temp = _cachePath + ".tmp";
+            File.WriteAllText(temp, json, new UTF8Encoding(false));
+            File.Move(temp, _cachePath, true);
+        }
+        catch
+        {
+            // 缓存只是加速手段，写不进去就退回每次现算。
         }
     }
 
