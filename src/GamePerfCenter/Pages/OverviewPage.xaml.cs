@@ -562,6 +562,15 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
             {
                 var msg = Localization.F("成功 {0} 项 · 失败 {1} 项", result.Ok, result.Fail);
                 if (!string.IsNullOrWhiteSpace(result.Backup)) msg += "\n" + Localization.F("备份：{0}", result.Backup);
+                if (result.Verifications.Count > 0)
+                {
+                    var verified = result.Verifications.Count(v => v.Ok);
+                    msg += "\n" + Localization.F("回读校验：{0}/{1} 项一致",
+                        verified, result.Verifications.Count);
+                    if (result.Verifications.FirstOrDefault(v => !v.Ok) is { } mismatch)
+                        msg += "\n" + Localization.F("回读不一致：{0}（期望 {1}，实际 {2}）",
+                            mismatch.Name ?? mismatch.Id ?? "", mismatch.Expected ?? "", mismatch.Actual ?? "");
+                }
                 ShowAction(result.Fail == 0 ? "优化已应用" : "部分项目失败", msg,
                     result.Fail == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
                 await App.Services.State.EnsureSnapshotAsync(force: true);

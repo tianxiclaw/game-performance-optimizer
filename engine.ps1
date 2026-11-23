@@ -4116,6 +4116,7 @@ function Export-TxDiagnosticBundle {
         # 系统信息
         $sys = New-Object System.Collections.ArrayList
         [void]$sys.Add("时间: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
+        [void]$sys.Add("应用版本: $script:AppVersion")
         [void]$sys.Add("计算机: $env:COMPUTERNAME · 用户: $env:USERNAME")
         [void]$sys.Add("管理员: $isAdmin · PowerShell: $($PSVersionTable.PSVersion)")
         try {
@@ -4177,7 +4178,11 @@ function Export-TxDiagnosticBundle {
             @{ Src = (Join-Path $SD 'gui-settings.json'); Name = 'gui-settings.json' },
             @{ Src = (Join-Path $SD 'profiles.json'); Name = 'profiles.json' },
             @{ Src = (Join-Path $TX_DATA 'driver-history.json'); Name = 'driver-history.json' },
-            @{ Src = (Join-Path $TX_DATA 'games.json'); Name = 'games.json' }
+            @{ Src = (Join-Path $TX_DATA 'games.json'); Name = 'games.json' },
+            @{ Src = (Join-Path $TX_DATA 'winui.log'); Name = 'winui.log' },
+            @{ Src = (Join-Path $TX_DATA 'winui.log.1'); Name = 'winui.log.1' },
+            @{ Src = (Join-Path $TX_DATA 'crash.log'); Name = 'crash.log' },
+            @{ Src = (Join-Path $SD 'backups\state_last_apply.json'); Name = 'state_last_apply.json' }
         )
         foreach ($c in $copies) {
             try { if (Test-Path -LiteralPath $c.Src) { Copy-Item -LiteralPath $c.Src -Destination (Join-Path $tmp $c.Name) -Force } } catch {}

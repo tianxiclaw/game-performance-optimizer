@@ -61,7 +61,10 @@ public sealed partial class MainWindow
             AppLog.Write($"窗口尺寸: dpi={dpi} work={work.Width}x{work.Height} -> {width}x{height}");
             AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
         }
-        catch { }
+        catch (Exception ex)
+        {
+            AppLog.Write("窗口尺寸计算失败: " + ex.Message);
+        }
     }
 
     private void ApplyTheme()

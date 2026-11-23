@@ -250,10 +250,22 @@ public sealed class ApplyResult
     public int Fail { get; set; }
     public List<PreviewItem> Preview { get; set; } = new();
     public List<ApplyError> Errors { get; set; } = new();
+    public List<VerificationItem> Verifications { get; set; } = new();
     public string? Backup { get; set; }
     public string? RegDir { get; set; }
     public JsonElement RestorePoint { get; set; }
     public bool DryRun { get; set; }
+}
+
+/// <summary>回读证据：写入后读到的实际值与期望值。</summary>
+public sealed class VerificationItem
+{
+    public string? Id { get; set; }
+    public string? Name { get; set; }
+    public string? Kind { get; set; }
+    public bool Ok { get; set; }
+    public string? Expected { get; set; }
+    public string? Actual { get; set; }
 }
 
 public sealed class PreviewItem

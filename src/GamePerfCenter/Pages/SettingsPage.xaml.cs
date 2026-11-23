@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using GamePerfCenter.Core.Services;
 using GamePerfCenter.Helpers;
 using GamePerfCenter.Services;
 using Microsoft.UI.Xaml;
@@ -10,6 +11,7 @@ namespace GamePerfCenter.Pages;
 
 public sealed partial class SettingsPage : Page, IThemeAware
 {
+    private readonly PerformanceGuardService _guard = new();
     private bool _loading;
     private bool _exporting;
     private string? _lastExportDir;
@@ -55,7 +57,11 @@ public sealed partial class SettingsPage : Page, IThemeAware
         ToolTipService.SetToolTip(BaseDirText, AppPaths.BaseDir);
         ToolTipService.SetToolTip(ConfigPathText, AppPaths.SettingsPath);
         VersionText.Text = $"游戏性能优化中心 v{AppPaths.Version}";
+        ElevationText.Text = Localization.T(App.RuntimeElevated
+            ? "权限：管理员"
+            : "权限：标准用户（只读模式，应用优化需要管理员权限）");
         EngineText.Text = DescribeEngineHost();
+        RefreshGuardStatus();
         _lastExportDir = App.Services.Settings.LastExportDir;
         // 记住上次导出目录，回到本页时直接把位置说清楚；“打开导出位置”始终可点。
         if (!string.IsNullOrWhiteSpace(_lastExportDir) && Directory.Exists(_lastExportDir))
@@ -74,6 +80,119 @@ public sealed partial class SettingsPage : Page, IThemeAware
             ? "PowerShell 7"
             : "Windows PowerShell 5.1（已弃用）";
         return Localization.T($"界面框架 WinUI 3（Windows App SDK） · 引擎 {name}");
+    }
+
+    private void RefreshGuardStatus()
+    {
+        var status = _guard.Detect();
+        GuardStateText.Text = Localization.T(status.State switch
+        {
+            PerformanceGuardState.Enabled => status.Running ? "已启用 · 守护运行中" : "已启用 · 守护未运行",
+            PerformanceGuardState.Disabled => "已停用 · 不会随开机启动",
+            _ => "未安装"
+        });
+
+        var detail = status.LastHeartbeat is { } beat
+            ? Localization.F("最近心跳：{0}", beat.ToString("yyyy/M/d HH:mm"))
+            : Localization.T("暂无心跳记录");
+        if (!status.ScriptPresent)
+            detail += "\n" + Localization.T("缺少守护脚本，启用后会在登录时报错。");
+        else if (status.State == PerformanceGuardState.Enabled && !status.Running)
+            detail += "\n" + Localization.T("开机启动项仍在，但当前会话没有运行守护进程；注销或重新登录后会启动。");
+        if (!string.IsNullOrWhiteSpace(status.LastLine))
+            detail += "\n" + Localization.F("日志：{0}", status.LastLine);
+        GuardDetailText.Text = detail;
+        ToolTipService.SetToolTip(GuardDetailText, status.LogPath);
+
+        GuardEnableButton.IsEnabled = status.State != PerformanceGuardState.Enabled;
+        GuardDisableButton.IsEnabled = status.State == PerformanceGuardState.Enabled;
+        GuardStopButton.IsEnabled = status.Running;
+        GuardRemoveButton.IsEnabled = status.State != PerformanceGuardState.NotInstalled;
+    }
+
+    private void GuardEnable_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_guard.Enable(out var error))
+        {
+            ShowInfo("启用守护失败", error, InfoBarSeverity.Error);
+            return;
+        }
+        RefreshGuardStatus();
+        ShowInfo("已启用性能模式守护",
+            _guard.IsRunning() ? "守护进程已在运行。" : "下次登录时自动运行；当前会话如需立即生效，请重新登录。",
+            InfoBarSeverity.Success);
+    }
+
+    private void GuardDisable_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_guard.Disable(out var error))
+        {
+            ShowInfo("停用守护失败", error, InfoBarSeverity.Error);
+            return;
+        }
+        RefreshGuardStatus();
+        ShowInfo("已停用性能模式守护",
+            "开机启动项已撤销；当前会话里已在运行的守护进程会在注销后结束。",
+            InfoBarSeverity.Success);
+    }
+
+    private async void GuardStop_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Localization.T("结束守护进程"),
+            Content = new TextBlock
+            {
+                Text = Localization.T("将结束当前登录会话里运行 pcm-mode-lock.ps1 的 PowerShell 进程。开机启动项不会被移除。"),
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 22
+            },
+            PrimaryButtonText = Localization.T("结束进程"),
+            CloseButtonText = Localization.T("取消"),
+            DefaultButton = ContentDialogButton.Close
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        var count = _guard.StopRunning(out var error);
+        RefreshGuardStatus();
+        if (!string.IsNullOrEmpty(error))
+        {
+            ShowInfo("结束进程失败", error, InfoBarSeverity.Error);
+            return;
+        }
+        if (count == 0)
+            ShowInfo("没有找到运行中的守护进程", "守护进程可能已经退出。", InfoBarSeverity.Informational);
+        else
+            ShowInfo("已结束守护进程", Localization.F("已结束 {0} 个守护进程。", count), InfoBarSeverity.Success);
+    }
+
+    private async void GuardRemove_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Localization.T("移除性能模式守护"),
+            Content = new TextBlock
+            {
+                Text = Localization.T("启动项快捷方式会被放入回收站；脚本与日志保留，可随时重新启用。"),
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 22
+            },
+            PrimaryButtonText = Localization.T("移入回收站"),
+            CloseButtonText = Localization.T("取消"),
+            DefaultButton = ContentDialogButton.Close
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        if (!_guard.Remove(out var error))
+        {
+            ShowInfo("移除失败", error, InfoBarSeverity.Error);
+            return;
+        }
+        RefreshGuardStatus();
+        ShowInfo("已移除启动项", "快捷方式已移入回收站；脚本与日志保留，可随时重新启用。",
+            InfoBarSeverity.Success);
     }
 
     private void LoadIntoUi()
@@ -113,6 +232,11 @@ public sealed partial class SettingsPage : Page, IThemeAware
             TraySwitch.IsOn = settings.MinimizeToTray;
             DriverNotifySwitch.IsOn = settings.NotifyDriver;
             ReduceMotionSwitch.IsOn = settings.ReduceMotion;
+            var keep = BackupPolicy.NormalizeKeep(settings.BackupKeep);
+            foreach (var option in BackupKeepBox.Items.OfType<ComboBoxItem>())
+            {
+                if (option.Tag is string tag && tag == keep.ToString()) { BackupKeepBox.SelectedItem = option; break; }
+            }
             MotionStateText.Text = Motion.Describe(settings.ReduceMotion);
             HighContrastText.Text = highContrast
                 ? "已开启：界面改用 Windows 系统色，窗口材质停用。"
@@ -122,6 +246,19 @@ public sealed partial class SettingsPage : Page, IThemeAware
         {
             _loading = false;
         }
+    }
+
+    private void BackupKeep_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        if (BackupKeepBox.SelectedItem is not ComboBoxItem option ||
+            option.Tag is not string tag || !int.TryParse(tag, out var keep)) return;
+        keep = BackupPolicy.NormalizeKeep(keep);
+        if (App.Services.Settings.BackupKeep == keep) return;
+        App.Services.Settings.BackupKeep = keep;
+        Save();
+        ShowInfo("已保存备份保留数量", Localization.F("清理旧备份时将保留最近 {0} 份。", keep),
+            InfoBarSeverity.Success);
     }
 
     private void Theme_Checked(object sender, RoutedEventArgs e)
@@ -351,20 +488,99 @@ public sealed partial class SettingsPage : Page, IThemeAware
         }
     }
 
-    private void CheckUpdate_Click(object sender, RoutedEventArgs e)
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
     {
+        CheckUpdateButton.IsEnabled = false;
+        ShowInfo("正在检查更新", "正在查询 GitHub Releases...", InfoBarSeverity.Informational);
         try
         {
-            Process.Start(new ProcessStartInfo
+            var result = await UpdateService.CheckAsync(App.Services.Http, AppPaths.Version);
+            if (result.Release is not { } release)
             {
-                FileName = "https://github.com/tianxiclaw/game-performance-optimizer/releases/latest",
-                UseShellExecute = true
-            });
-            ShowInfo("已打开更新页面", "请在浏览器中查看最新版本说明。", InfoBarSeverity.Informational);
+                ShowInfo("检查更新失败", "GitHub Releases 没有返回发布信息。", InfoBarSeverity.Warning);
+                return;
+            }
+
+            if (!result.HasUpdate)
+            {
+                ShowInfo("已是最新版本",
+                    Localization.F("当前 v{0} 已经是最新发布版本。", AppPaths.Version),
+                    InfoBarSeverity.Success);
+                return;
+            }
+
+            InfoBarPresenter.SetOpen(PageInfo, false);
+            await ShowUpdateDialogAsync(release);
         }
         catch (Exception ex)
         {
-            ShowInfo("无法打开更新页面", ex.Message, InfoBarSeverity.Error);
+            ShowInfo("检查更新失败", Localization.F("无法访问 GitHub Releases：{0}", ex.Message),
+                InfoBarSeverity.Error);
+        }
+        finally
+        {
+            CheckUpdateButton.IsEnabled = true;
+        }
+    }
+
+    /// <summary>发现新版本时展示版本号与发布说明，只提供下载入口，不在应用内自动安装。</summary>
+    private async Task ShowUpdateDialogAsync(ReleaseInfo release)
+    {
+        var panel = new StackPanel { Spacing = 10 };
+        panel.Children.Add(new TextBlock
+        {
+            Text = Localization.F("当前版本 v{0}，最新版本 v{1}。", AppPaths.Version, release.Tag),
+            TextWrapping = TextWrapping.Wrap
+        });
+        if (release.PublishedAt is { } published)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = Localization.F("发布于 {0}", published.ToLocalTime().ToString("yyyy/M/d")),
+                Opacity = 0.7
+            });
+        }
+        panel.Children.Add(new TextBlock
+        {
+            Text = Localization.T("更新说明"),
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Margin = new Thickness(0, 6, 0, 0)
+        });
+        panel.Children.Add(new ScrollViewer
+        {
+            MaxHeight = 260,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Content = new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(release.Notes) ? Localization.T("无更新说明。") : release.Notes,
+                TextWrapping = TextWrapping.Wrap,
+                IsTextSelectionEnabled = true
+            }
+        });
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Localization.F("发现新版本 {0}", release.Tag),
+            Content = panel,
+            PrimaryButtonText = Localization.T("打开下载页"),
+            CloseButtonText = Localization.T("稍后"),
+            DefaultButton = ContentDialogButton.Primary
+        };
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = string.IsNullOrWhiteSpace(release.Url) ? UpdateService.LatestReleasePageUrl : release.Url,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                ShowInfo("无法打开下载页", ex.Message, InfoBarSeverity.Error);
+            }
         }
     }
 

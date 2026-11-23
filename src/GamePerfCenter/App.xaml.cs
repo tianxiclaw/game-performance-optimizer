@@ -16,6 +16,8 @@ public partial class App : Application
     public static bool Preview { get; private set; }
     public static bool LangAudit { get; private set; }
     public static bool Shot { get; private set; }
+    /// <summary>本次进程是否以管理员令牌运行；标准用户下界面可浏览，应用优化会被拒绝。</summary>
+    public static bool RuntimeElevated { get; private set; }
 
     // 单实例：同一时间只允许一个主界面，避免两份引擎同时写备份与配置。
     // QA 模式（自测 / 预览 / 截图 / 语言检查）不参与，便于与正在运行的主程序并存。
@@ -54,10 +56,12 @@ public partial class App : Application
         Preview = cmd.Any(a => a.Equals("--preview", StringComparison.OrdinalIgnoreCase));
         LangAudit = cmd.Any(a => a.Equals("--lang-audit", StringComparison.OrdinalIgnoreCase));
         Shot = cmd.Any(a => a.Equals("--shot", StringComparison.OrdinalIgnoreCase));
-        if (!IsElevated() && !noElevate && !SelfTest && !Preview && !LangAudit && !Shot && !Debugger.IsAttached)
+        RuntimeElevated = IsElevated();
+        if (!RuntimeElevated && !noElevate && !SelfTest && !Preview && !LangAudit && !Shot && !Debugger.IsAttached)
         {
-            RelaunchElevated();
-            return;
+            // 用户取消 UAC 时不再直接退出：以标准用户进入只读模式，
+            // 浏览、诊断与备份查看仍可用，应用优化时再提示需要管理员权限。
+            TryRelaunchElevated();
         }
 
         // 提权之后再抢单实例锁：非提权进程只是转发启动参数后退出，不应占用锁。
@@ -474,12 +478,13 @@ public partial class App : Application
         }
     }
 
-    private static void RelaunchElevated()
+    /// <summary>尝试以管理员身份重新启动；失败（例如用户取消 UAC）时返回 false。</summary>
+    private static bool TryRelaunchElevated()
     {
         try
         {
             var exe = Environment.ProcessPath;
-            if (string.IsNullOrEmpty(exe)) return;
+            if (string.IsNullOrEmpty(exe)) return false;
             var psi = new ProcessStartInfo
             {
                 FileName = exe,
@@ -488,11 +493,13 @@ public partial class App : Application
                 WorkingDirectory = AppPaths.BaseDir
             };
             Process.Start(psi);
+            Environment.Exit(0);
+            return true;
         }
         catch (Exception ex)
         {
-            AppLog.Write("提权失败: " + ex.Message);
+            AppLog.Write("提权失败，继续以只读模式启动: " + ex.Message);
+            return false;
         }
-        Environment.Exit(0);
     }
 }

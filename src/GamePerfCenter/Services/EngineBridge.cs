@@ -353,7 +353,8 @@ public sealed class EngineBridge : IAsyncDisposable
         try { await Task.Delay(150).ConfigureAwait(false); } catch { }
 
         int? exitCode = null;
-        try { if (proc.HasExited) exitCode = proc.ExitCode; } catch { }
+        try { if (proc.HasExited) exitCode = proc.ExitCode; }
+        catch (Exception ex) { AppLog.Write("读取引擎退出码失败: " + ex.Message); }
 
         var stderr = string.Join(Environment.NewLine, _stderrTail);
         var stdout = string.Join(Environment.NewLine, _stdoutTail);

@@ -91,7 +91,7 @@
 ## 常见问题
 
 **提示“Windows 已保护你的电脑”？**
-便携版暂未使用商业代码签名证书，首次运行可能出现 SmartScreen 提示。确认文件来自本仓库 Release、并核对包内 `SHA256.txt` 后，点“更多信息” → “仍要运行”。
+便携版暂未使用商业代码签名证书，首次运行可能出现 SmartScreen 提示。确认文件来自本仓库 Release、并核对包内 `SHA256.txt` 后，点“更多信息” → “仍要运行”。发布脚本已支持 `-Sign`，配置证书后会在打包前强制校验签名有效性。
 
 **杀毒软件报警？**
 脚本需要写注册表和电源方案，行为上跟优化工具类似，可能被启发式规则拦截。全部源码都在仓库里，可以逐行查看；也可以只使用只读诊断功能先验证。
@@ -231,6 +231,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1
 需要换位置时用 `-OutputDir` 指定；不指定时始终是 `release`。
 
 版本号采用年份 + 年内改动序号：2026 年第 1 次改动为 `26.1`，之后依次为 `26.2`、`26.3`，跨年后从 `27.1` 重新计数。修复 Bug、完善体验的更新沿用当前版本号，不单独递增；只有新增功能或需要区分归档时才升版本。
+
+### 代码签名（可选）
+
+有证书时在发布命令后加 `-Sign`，并在打包前完成签名与回读校验：
+
+```powershell
+# PFX 文件
+scripts\publish.ps1 -Sign -PfxPath C:\keys\codesign.pfx -PfxPassword ******
+
+# 已安装到证书存储时按指纹选择
+scripts\publish.ps1 -Sign -CertificateThumbprint 0123456789ABCDEF0123456789ABCDEF01234567
+```
+
+默认只签 `GamePerfCenter.exe`；加 `-SignAll` 会签名发布目录下所有 exe/dll。时间戳服务器默认 `http://timestamp.digicert.com`，可用 `-TimestampUrl` 替换。每个签名完成后脚本都会调用 `Get-AuthenticodeSignature` 校验，只有状态为 `Valid` 才继续打包；证书链不受信任、时间戳失败或摘要算法不符都会直接终止发布。便携目录同步完成后还会再校验一次，确保复制到 `dist\build` 的文件仍带有效签名。
+
+没有证书时不要加 `-Sign`，脚本会提示未签名并继续构建。此时发布包依赖包内 `SHA256.txt` 与仓库 Release 页核对来源。
 
 仓库建议放在短路径下（例如 `D:\GamePerfCenter`）。构建产物与脚本都按仓库相对路径解析，移动仓库后重新构建即可，不需要改脚本。
 

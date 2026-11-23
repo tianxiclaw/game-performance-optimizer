@@ -21,6 +21,8 @@ public sealed class SettingsService
     public bool ReduceMotion { get; set; }
     /// <summary>上一次便携包的导出目录；为空时“打开导出位置”回退到桌面。</summary>
     public string LastExportDir { get; set; } = "";
+    /// <summary>清理旧备份时保留的份数（5/10/20/30）。</summary>
+    public int BackupKeep { get; set; } = GamePerfCenter.Core.Services.BackupPolicy.DefaultKeep;
 
     /// <summary>命令面板的最近使用记录，最多 8 条，只存命令 Id。</summary>
     public List<string> CommandRecents { get; private set; } = new();
@@ -55,6 +57,8 @@ public sealed class SettingsService
             NotifyDriver = GetBool(nameof(NotifyDriver), true);
             ReduceMotion = GetBool(nameof(ReduceMotion), false);
             LastExportDir = GetString(nameof(LastExportDir), "");
+            BackupKeep = GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(
+                GetInt(nameof(BackupKeep), GamePerfCenter.Core.Services.BackupPolicy.DefaultKeep));
 
             CommandRecents = new List<string>();
             if (_root[nameof(CommandRecents)] is JsonArray array)
@@ -67,7 +71,10 @@ public sealed class SettingsService
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            AppLog.Write("读取设置失败: " + ex.Message);
+        }
     }
 
     public bool Save()
@@ -85,6 +92,7 @@ public sealed class SettingsService
             _root[nameof(NotifyDriver)] = NotifyDriver;
             _root[nameof(ReduceMotion)] = ReduceMotion;
             _root[nameof(LastExportDir)] = LastExportDir;
+            _root[nameof(BackupKeep)] = GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(BackupKeep);
             var recents = new JsonArray();
             foreach (var id in CommandRecents) recents.Add(id);
             _root[nameof(CommandRecents)] = recents;
@@ -94,7 +102,16 @@ public sealed class SettingsService
             File.WriteAllText(AppPaths.SettingsPath, json, new UTF8Encoding(true));
             return true;
         }
-        catch { return false; }
+        catch (Exception ex)
+        {
+            AppLog.Write("保存设置失败: " + ex.Message);
+            return false;
+        }
+    }
+
+    private int GetInt(string key, int fallback)
+    {
+        try { return _root[key]?.GetValue<int>() ?? fallback; } catch { return fallback; }
     }
 
     private string GetString(string key, string fallback)

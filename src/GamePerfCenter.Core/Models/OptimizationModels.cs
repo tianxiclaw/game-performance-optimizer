@@ -122,12 +122,24 @@ public sealed class OptimizationError
     public string? Stage { get; set; }
 }
 
+/// <summary>写入后的回读证据：实际值是否符合期望值。</summary>
+public sealed class OptimizationVerification
+{
+    public string? Id { get; set; }
+    public string? Name { get; set; }
+    public string? Kind { get; set; }
+    public bool Ok { get; set; }
+    public string? Expected { get; set; }
+    public string? Actual { get; set; }
+}
+
 public sealed class OptimizationApplyResult
 {
     public int Ok { get; set; }
     public int Fail { get; set; }
     public List<OptimizationPreview> Preview { get; set; } = new();
     public List<OptimizationError> Errors { get; set; } = new();
+    public List<OptimizationVerification> Verifications { get; set; } = new();
     public string? Backup { get; set; }
     public string? RegDir { get; set; }
     public bool RestorePointCreated { get; set; }

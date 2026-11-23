@@ -19,7 +19,7 @@
                              Subtitle="怎么安全回退：每次应用前都记录原值，可选择任意时间点恢复。">
             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <Button Content="打开备份目录" Style="{StaticResource GhostButtonStyle}" Click="OpenFolder_Click" />
-                <Button Content="清理旧备份" Style="{StaticResource GhostButtonStyle}" Click="Cleanup_Click"
+                <Button x:Name="CleanupButton" Content="清理旧备份" Style="{StaticResource GhostButtonStyle}" Click="Cleanup_Click"
                         ToolTipService.ToolTip="删除最早的备份，保留最近 10 份" />
                 <Button Content="创建还原点" Style="{StaticResource SubtleButtonStyle}" Click="RestorePoint_Click"
                         ToolTipService.ToolTip="调用系统还原点功能，耗时较长" />

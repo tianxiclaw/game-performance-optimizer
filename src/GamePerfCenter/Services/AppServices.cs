@@ -6,6 +6,8 @@ public sealed class AppServices
 {
     public SettingsService Settings { get; } = new();
     public EngineBridge Engine { get; } = new();
+    // 仅用于更新检查等少量网络请求；超时短，失败由调用方提示。
+    public HttpClient Http { get; } = new() { Timeout = TimeSpan.FromSeconds(15) };
     public AppState State { get; }
     public DriverService Drivers { get; } = new();
     public DriverInventoryService DriverInventory { get; } = new();

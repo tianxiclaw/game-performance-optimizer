@@ -41,6 +41,63 @@ Check("CompareVersion 1.2 < 1.10", DriverUtils.CompareVersion("1.2", "1.10") < 0
 Check("CompareVersion 1.2.0 == 1.2", DriverUtils.CompareVersion("1.2.0", "1.2") == 0);
 Check("CompareVersion 空值按 0 处理", DriverUtils.CompareVersion(null, "0.0.1") < 0);
 
+// UpdateService: 版本更新判定与 Releases 解析
+Check("IsNewer 26.5 < 26.6", UpdateService.IsNewer("26.5", "v26.6"));
+Check("IsNewer 26.5 == v26.5", !UpdateService.IsNewer("26.5", "v26.5"));
+Check("IsNewer 26.5.2 > 26.5", !UpdateService.IsNewer("26.5.2", "26.5"));
+Check("IsNewer 26.5 < 26.5.1", UpdateService.IsNewer("26.5", "26.5.1"));
+Check("IsNewer 空最新版本不误报", !UpdateService.IsNewer("26.5", ""));
+var release = UpdateService.ParseRelease("""
+{"tag_name":"v26.6","name":"26.6","html_url":"https://example.test/r","body":"notes","published_at":"2026-12-01T08:00:00Z"}
+""");
+Check("ParseRelease 读取标签与地址",
+    release is { Tag: "v26.6", Url: "https://example.test/r", Notes: "notes" });
+Check("ParseRelease 解析发布时间", release?.PublishedAt?.Year == 2026);
+Check("ParseRelease 错误响应返回空", UpdateService.ParseRelease("""{"message":"Not Found"}""") is null);
+Check("ParseRelease 非法 JSON 返回空", UpdateService.ParseRelease("{not json") is null);
+
+// BackupPolicy: 保留份数只接受预设值
+Equal("BackupPolicy 默认保留 10 份", 10, BackupPolicy.DefaultKeep);
+Equal("BackupPolicy 接受 20", 20, BackupPolicy.NormalizeKeep(20));
+Equal("BackupPolicy 非法值回退默认", 10, BackupPolicy.NormalizeKeep(12));
+Equal("BackupPolicy 负数回退默认", 10, BackupPolicy.NormalizeKeep(-5));
+
+// PerformanceGuardService: 启动项状态、启停与日志心跳
+var guardRoot = Path.Combine(Path.GetTempPath(), "gpc-guard-" + Guid.NewGuid().ToString("N"));
+var guardStartup = Path.Combine(guardRoot, "Startup");
+var guardTools = Path.Combine(guardRoot, "Tools");
+Directory.CreateDirectory(guardStartup);
+Directory.CreateDirectory(guardTools);
+var guard = new PerformanceGuardService(guardStartup, guardTools,
+    @"Local\GamePerfCenterPcmModeLockTest_" + Guid.NewGuid().ToString("N"));
+
+var guardInitial = guard.Detect();
+Equal("Guard 初始未安装", PerformanceGuardState.NotInstalled, guardInitial.State);
+Check("Guard 未运行", !guardInitial.Running);
+Check("Guard 无心跳", guardInitial.LastHeartbeat is null);
+Check("Guard 无脚本时启用失败",
+    !guard.Enable(out var guardError) && guardError.Contains("守护脚本", StringComparison.Ordinal));
+
+File.WriteAllText(guard.ScriptPath, "# guard");
+File.WriteAllText(guard.DisabledShortcutPath, "lnk");
+Check("Guard 启用恢复启动项",
+    guard.Enable(out _) && File.Exists(guard.ShortcutPath) && !File.Exists(guard.DisabledShortcutPath));
+Equal("Guard 启用后状态", PerformanceGuardState.Enabled, guard.Detect().State);
+
+File.WriteAllText(guard.LogPath, "2026-11-23 22:36:47  geek mode applied (heartbeat)\r\n");
+var guardEnabled = guard.Detect();
+Check("Guard 读取最近心跳", guardEnabled.LastHeartbeat is not null);
+Check("Guard 读取日志末行", guardEnabled.LastLine?.Contains("heartbeat") == true);
+Check("Guard 标记脚本存在", guardEnabled.ScriptPresent);
+
+Check("Guard 停用启动项",
+    guard.Disable(out _) && File.Exists(guard.DisabledShortcutPath) && !File.Exists(guard.ShortcutPath));
+Equal("Guard 停用后状态", PerformanceGuardState.Disabled, guard.Detect().State);
+Check("Guard 移除启动项",
+    guard.Remove(out _) && !File.Exists(guard.ShortcutPath) && !File.Exists(guard.DisabledShortcutPath));
+Equal("Guard 移除后状态", PerformanceGuardState.NotInstalled, guard.Detect().State);
+try { Directory.Delete(guardRoot, true); } catch { }
+
 // DriverUtils: pnputil 版本串拆分
 var split = DriverUtils.SplitDriverVersion("03/14/2024 31.0.101.5333");
 Equal("SplitDriverVersion 日期", "2024/3/14", split.Date);
@@ -221,6 +278,39 @@ finally
     try { Directory.Delete(blockedRoot, true); } catch { }
 }
 
+// OptimizationExecutionService: 写入后回读校验带证据
+var verifyRoot = Path.Combine(Path.GetTempPath(), "gpc_verify_" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(verifyRoot);
+try
+{
+    const string verifyKey = @"Software\GamePerfCenter.Tests\Verify";
+    using (var key = Registry.CurrentUser.CreateSubKey(verifyKey))
+        key?.SetValue("Flag", 0, RegistryValueKind.DWord);
+
+    var verifyService = new OptimizationExecutionService(verifyRoot,
+        Path.Combine(verifyRoot, "backups"), "S-1-5-21-TEST");
+    var verifyItem = new OptimizationItem
+    {
+        Id = "t_verify", Kind = "reg", Name = "回读校验",
+        P = @"HKCU:\" + verifyKey, V = "Flag", VT = "DWord",
+        TargetValue = JsonSerializer.SerializeToElement(1)
+    };
+    var applied = verifyService.Apply(new OptimizationContext(), new[] { verifyItem },
+        new OptimizationApplyOptions { NoBackup = true, NoRegSnapshot = true });
+    Equal("回读校验成功计数", 1, applied.Ok);
+    Equal("回读校验证据数量", 1, applied.Verifications.Count);
+    Check("回读校验证据一致",
+        applied.Verifications.Count == 1 && applied.Verifications[0].Ok
+        && applied.Verifications[0].Actual == "1",
+        applied.Verifications.FirstOrDefault()?.Actual);
+    using (var key = Registry.CurrentUser.OpenSubKey(verifyKey))
+        Equal("回读校验写入生效", 1, key?.GetValue("Flag"));
+}
+finally
+{
+    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\GamePerfCenter.Tests\Verify", false); } catch { }
+    try { Directory.Delete(verifyRoot, true); } catch { }
+}
 // TextMatch: 优化项与游戏库共用的筛选规则
 Check("TagMatches 空筛选视为全部", TextMatch.TagMatches("", "GPU") && TextMatch.TagMatches(null, "GPU"));
 Check("TagMatches 不区分大小写", TextMatch.TagMatches("gpu", "GPU"));
@@ -245,6 +335,9 @@ if (repoRoot is not null)
     Check("引擎 Kind 均有 Core 处理器", missingKinds.Length == 0,
         string.Join(",", missingKinds));
     Check("引擎 Kind 数量", engineKinds.Count >= 15, $"count={engineKinds.Count}");
+    Check("诊断包包含界面日志与最近应用结果",
+        engineText.Contains("winui.log") && engineText.Contains("crash.log")
+        && engineText.Contains("state_last_apply.json"));
 
     // 主链路（预演/应用/备份列表/还原）只允许走 Core。
     // 这里做源码级守卫，防止以后又把 PowerShell 回退加回来。
@@ -295,6 +388,56 @@ if (repoRoot is not null)
     }
     Check("代码中文文案均有英文词条", missingCode.Count == 0,
         string.Join(" | ", missingCode.Distinct().Take(5)));
+
+    // 架构守卫：InfoBar 的 IsOpen 只能经由 InfoBarPresenter 修改。
+    // 直接赋值会绕过“先收起再展开”的布局重建，导致提示条再次压住标题。
+    var directInfoWrites = new List<string>();
+    foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
+                 "*.cs", SearchOption.AllDirectories))
+    {
+        if (IsBuildPath(file)) continue;
+        var lines = File.ReadAllLines(file);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (!Regex.IsMatch(lines[i], @"\.IsOpen\s*=")) continue;
+            if (Path.GetFileName(file) == "InfoBarPresenter.cs") continue;
+            if (lines[i].Contains("QaBypassCloseInfo")) continue;
+            directInfoWrites.Add($"{Path.GetFileName(file)}:{i + 1}");
+        }
+    }
+    Check("InfoBar IsOpen 只由 InfoBarPresenter 修改", directInfoWrites.Count == 0,
+        string.Join(",", directInfoWrites.Take(5)));
+
+    var defaultOpen = new List<string>();
+    foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
+                 "*.xaml", SearchOption.AllDirectories))
+    {
+        if (IsBuildPath(file)) continue;
+        if (Regex.IsMatch(File.ReadAllText(file), @"IsOpen=""True""")) defaultOpen.Add(Path.GetFileName(file));
+    }
+    Check("InfoBar 不在 XAML 中默认展开", defaultOpen.Count == 0, string.Join(",", defaultOpen));
+
+    // 可访问性守卫：只有图标、没有文字的按钮必须补 AutomationProperties.Name，
+    // 否则读屏软件只能读出“按钮”。
+    var iconButtons = new List<string>();
+    foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
+                 "*.xaml", SearchOption.AllDirectories))
+    {
+        if (IsBuildPath(file)) continue;
+        var text = File.ReadAllText(file);
+        foreach (Match m in Regex.Matches(text, @"(?s)<Button\b(?<attrs>[^>]*)>(?<inner>.*?)</Button>"))
+        {
+            var inner = m.Groups["inner"].Value;
+            if (!Regex.IsMatch(inner, @"<(?:FontIcon|SymbolIcon|PathIcon)\b")) continue;
+            if (inner.Contains("Text=\"")) continue;
+            var attrs = m.Groups["attrs"].Value;
+            if (Regex.IsMatch(attrs, @"AutomationProperties\.Name=""[^""]+""")) continue;
+            var name = Regex.Match(attrs, @"x:Name=""([^""]+)""");
+            iconButtons.Add($"{Path.GetFileName(file)}:{(name.Success ? name.Groups[1].Value : "button")}");
+        }
+    }
+    Check("图标按钮都有可访问性名称", iconButtons.Count == 0,
+        string.Join(" | ", iconButtons.Take(8)));
 
     var propsText = File.ReadAllText(Path.Combine(repoRoot, "Directory.Build.props"));
     var appVersion = Regex.Match(propsText, @"<AppVersion>\s*([^<]+?)\s*</AppVersion>")

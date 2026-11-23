@@ -11,7 +11,8 @@ namespace GamePerfCenter.Pages;
 
 public sealed partial class BackupPage : Page, IThemeAware
 {
-    private const int KeepBackups = 10;
+    private static int KeepBackups =>
+        GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(App.Services.Settings.BackupKeep);
     private readonly ObservableCollection<BackupInfo> _backups = new();
     private bool _loaded;
 
@@ -37,6 +38,8 @@ public sealed partial class BackupPage : Page, IThemeAware
             _backups.Clear();
             foreach (var backup in list) _backups.Add(backup);
             EmptyHint.Visibility = _backups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ToolTipService.SetToolTip(CleanupButton,
+                Localization.F("删除最早的备份，保留最近 {0} 份", KeepBackups));
             UpdateLastApply();
         }
         catch (Exception ex)
@@ -60,6 +63,9 @@ public sealed partial class BackupPage : Page, IThemeAware
         var errors = last.Errors?.Count ?? 0;
         LastApplySummary.Text = $"本次处理 {last.Items?.Count ?? 0} 项，失败 {errors} 项"
                                 + (string.IsNullOrEmpty(last.Result) ? "" : $" · {last.Result}");
+        // 失败原因（含回读不一致的期望/实际值）直接显示，避免用户只能翻日志。
+        var firstError = last.Errors?.FirstOrDefault(e => !string.IsNullOrWhiteSpace(e.Message));
+        if (firstError is not null) LastApplySummary.Text += "\n" + firstError.Message;
         LastBackupName.Text = "备份文件：" + (string.IsNullOrEmpty(last.Backup) ? "未生成" : Path.GetFileName(last.Backup));
     }
 

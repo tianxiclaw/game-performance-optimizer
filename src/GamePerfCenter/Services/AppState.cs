@@ -198,6 +198,12 @@ public sealed class AppState
         CancellationToken ct = default)
     {
         var list = ids.Distinct().ToArray();
+        // 标准用户模式只允许预览；写入注册表/服务前给出明确原因，而不是让底层命令零散报错。
+        if (!dryRun && !App.RuntimeElevated)
+        {
+            throw new InvalidOperationException(Localization.T(
+                "当前以标准用户运行，应用优化需要管理员权限。请关闭应用后右键选择“以管理员身份运行”。"));
+        }
         SetBusy(true, dryRun ? "正在生成变更预览..." : null);
         if (!dryRun) SetStatusFormat("正在应用 {0} 项优化...", list.Length);
         try
@@ -266,6 +272,15 @@ public sealed class AppState
             Name = e.Name,
             Message = e.Message,
             Stage = e.Stage
+        }).ToList(),
+        Verifications = source.Verifications.Select(v => new VerificationItem
+        {
+            Id = v.Id,
+            Name = v.Name,
+            Kind = v.Kind,
+            Ok = v.Ok,
+            Expected = v.Expected,
+            Actual = v.Actual
         }).ToList()
     };
 

@@ -178,7 +178,25 @@ public sealed class OptimizationExecutionService
             try
             {
                 var record = Execute(item, context, write: true);
+                // 先记录原值，再回读。即使回读不一致，备份也必须覆盖这次写入。
                 records.Add(record);
+
+                var verification = Verify(item, context);
+                result.Verifications.Add(verification);
+                if (!verification.Ok)
+                {
+                    CoreDiagnostics.Log(
+                        $"回读校验不一致 {item.Id}: 期望 {verification.Expected}，实际 {verification.Actual}");
+                    result.Errors.Add(new OptimizationError
+                    {
+                        Id = item.Id, Name = item.Name,
+                        Message = $"回读校验不一致：期望 {verification.Expected}，实际 {verification.Actual}",
+                        Stage = "verify"
+                    });
+                    result.Fail++;
+                    continue;
+                }
+
                 appliedItems.Add(item);
                 result.Ok++;
             }
@@ -196,7 +214,8 @@ public sealed class OptimizationExecutionService
         result.Records = records;
 
         if (appliedItems.Count > 0 &&
-            !WritePendingState(appliedItems, result.Errors.Where(e => e.Stage == "apply").ToList(),
+            !WritePendingState(appliedItems, result.Errors
+                    .Where(e => e.Stage is "apply" or "verify").ToList(),
                 result.Backup))
         {
             result.Errors.Add(new OptimizationError
@@ -542,7 +561,7 @@ public sealed class OptimizationExecutionService
                     if (write)
                     {
                         try { PowerShellRunner.Execute("sc.exe", new[] { "stop", service }, TimeSpan.FromSeconds(20)); }
-                        catch { }
+                        catch (Exception ex) { CoreDiagnostics.Log($"停止服务失败 {service}: {ex.Message}"); }
                     }
                 }
 
@@ -978,6 +997,39 @@ public sealed class OptimizationExecutionService
     // ───────────────────────────────────────────────────────
     // 状态判定 / 预览文本
     // ───────────────────────────────────────────────────────
+    /// <summary>
+    /// 写入后重新执行一次只读探测，用同一套状态判定核对实际值。
+    /// 覆盖所有 Kind，避免为注册表/服务/电源各写一份回读逻辑而漏项。
+    /// </summary>
+    private OptimizationVerification Verify(OptimizationItem item, OptimizationContext context)
+    {
+        var verification = new OptimizationVerification
+        {
+            Id = item.Id, Name = item.Name, Kind = item.Kind, Expected = ExpectedText(item)
+        };
+        try
+        {
+            var actual = Execute(item, context, write: false);
+            verification.Ok = IsSatisfied(item, actual);
+            verification.Actual = CurrentText(item, actual);
+        }
+        catch (Exception ex)
+        {
+            verification.Ok = false;
+            verification.Actual = "回读失败: " + ex.Message;
+        }
+        return verification;
+    }
+
+    private static string ExpectedText(OptimizationItem item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.TargetLabel)) return item.TargetLabel!;
+        if (!string.IsNullOrWhiteSpace(item.TargetText)) return item.TargetText!;
+        if (item.TargetUInt32 is { } number) return number.ToString(CultureInfo.InvariantCulture);
+        if (item.MR is { } refresh) return $"{refresh}Hz";
+        return item.Kind ?? "";
+    }
+
     private static bool IsSatisfied(OptimizationItem item, OptimizationBackupRecord record)
     {
         var kind = item.Kind ?? "";
@@ -1221,8 +1273,9 @@ public sealed class OptimizationExecutionService
             var kind = key.GetValueKind(name);
             return new RegistryValueSnapshot(true, value, kind);
         }
-        catch
+        catch (Exception ex)
         {
+            CoreDiagnostics.Log($"读取注册表值失败 {path}\\{name}: {ex.Message}");
             return default;
         }
     }
@@ -1275,7 +1328,11 @@ public sealed class OptimizationExecutionService
             using var key = location.Open(writable: false);
             return key is not null;
         }
-        catch { return false; }
+        catch (Exception ex)
+        {
+            CoreDiagnostics.Log($"探测注册表路径失败 {path}: {ex.Message}");
+            return false;
+        }
     }
 
     private static RegistryValueKind ParseKind(string type) => type.ToLowerInvariant() switch

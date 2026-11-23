@@ -74,6 +74,16 @@ function Resolve-SignTool {
     throw '找不到 signtool.exe，请安装 Windows SDK 或把 signtool 加入 PATH。'
 }
 
+function Assert-Signature([string]$File) {
+    if (-not (Test-Path -LiteralPath $File)) { throw "签名校验失败：文件不存在 $File" }
+    $signature = Get-AuthenticodeSignature -LiteralPath $File
+    if ($signature.Status -ne 'Valid') {
+        throw ("签名校验失败：$File（状态 $($signature.Status)）。" +
+               "$($signature.StatusMessage) 如果证书链不受信任或时间戳不可用，先修复证书再发布。")
+    }
+    Write-Ok "签名有效 $(Split-Path -Leaf $File) · $($signature.SignerCertificate.Subject)"
+}
+
 function Invoke-SignTool([string]$SignTool, [string]$File) {
     $arguments = @('sign', '/fd', 'SHA256', '/td', 'SHA256', '/tr', $TimestampUrl)
     if ($PfxPath) {
@@ -85,7 +95,8 @@ function Invoke-SignTool([string]$SignTool, [string]$File) {
     $arguments += $File
     & $SignTool @arguments | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "签名失败：$File" }
-    Write-Ok "已签名 $(Split-Path -Leaf $File)"
+    # 签名工具返回 0 不等于签名可用：证书链、时间戳或摘要算法都可能出问题，必须回读校验。
+    Assert-Signature $File
 }
 
 # Windows PowerShell 5.1 在没有 BOM 时按系统 ANSI 代码页读取 .ps1。
@@ -289,6 +300,14 @@ if (-not $SkipWinUI) {
 
     Copy-Item -LiteralPath (Join-Path $repo 'README.md') -Destination $stage -Force
     Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination $stage -Force
+
+    if ($Sign) {
+        # 复制不会丢失 PE 内嵌签名，但必须在打包前确认最终目录里的文件确实可信。
+        Write-Step '校验便携目录签名'
+        Assert-Signature (Join-Path $stage 'GamePerfCenter.exe')
+        $coreDll = Join-Path $stage 'GamePerfCenter.Core.dll'
+        if ($SignAll -and (Test-Path -LiteralPath $coreDll)) { Assert-Signature $coreDll }
+    }
 
     Write-Step '统一引擎脚本版本号'
     $patched = Set-StagedAppVersion $stage

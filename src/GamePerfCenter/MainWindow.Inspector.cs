@@ -31,6 +31,14 @@ public sealed partial class MainWindow
 
     private void InspectorClose_Click(object sender, RoutedEventArgs e) => SetInspectorOpen(false);
 
+    /// <summary>键盘用户：焦点在控制台内时按 Esc 收起，焦点回到原来的开关按钮。</summary>
+    private void InspectorPanel_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Escape) return;
+        SetInspectorOpen(false);
+        e.Handled = true;
+    }
+
     private void SetInspectorOpen(bool open)
     {
         if (_inspectorOpen == open) return;
@@ -48,10 +56,13 @@ public sealed partial class MainWindow
             InspectorSlide.X = 24;
             InspectorPanel.Opacity = 0;
             AnimateInspector(0, 1);
+            // 键盘打开时把焦点带进面板，Tab 才能继续在面板内部移动。
+            InspectorCloseButton.Focus(FocusState.Programmatic);
         }
         else
         {
             AnimateInspector(24, 0, collapse: true);
+            InspectorToggleButton.Focus(FocusState.Programmatic);
         }
     }
 

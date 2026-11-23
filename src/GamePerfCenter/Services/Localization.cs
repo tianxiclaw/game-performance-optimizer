@@ -521,6 +521,16 @@ public static class Localization
         ["把该时间点记录的原值写回系统"] = "Write the original values from this backup back to the system",
         ["清理旧备份"] = "Clean up old backups",
         ["删除最早的备份，保留最近 10 份"] = "Delete the oldest backups, keeping the latest 10",
+        ["删除最早的备份，保留最近 {0} 份"] = "Delete the oldest backups, keeping the latest {0}",
+        ["备份保留数量"] = "Backups to keep",
+        ["清理旧备份时保留最近几份；不会自动删除"] =
+            "How many backups cleanup keeps; nothing is deleted automatically",
+        ["5 份"] = "5",
+        ["10 份"] = "10",
+        ["20 份"] = "20",
+        ["30 份"] = "30",
+        ["已保存备份保留数量"] = "Backup retention saved",
+        ["清理旧备份时将保留最近 {0} 份。"] = "Cleanup will keep the latest {0} backups.",
         ["删除"] = "Delete",
         ["删除这份备份，删除后无法恢复"] = "Delete this backup permanently",
         ["无需清理"] = "Nothing to clean up",
@@ -749,6 +759,8 @@ public static class Localization
         ["将应用 {0} 项优化。\n\n应用前会自动生成原值备份与 .reg 快照，可在「备份还原」中撤销。"] =
             "Will apply {0} optimization(s).\n\nOriginal values and a .reg snapshot are backed up before applying; undo in Backups.",
         ["成功 {0} 项 · 失败 {1} 项"] = "{0} succeeded · {1} failed",
+        ["回读校验：{0}/{1} 项一致"] = "Readback check: {0}/{1} match",
+        ["回读不一致：{0}（期望 {1}，实际 {2}）"] = "Readback mismatch: {0} (expected {1}, actual {2})",
         ["已应用 {0} 项 · 失败 {1} 项"] = "{0} applied · {1} failed",
         ["优化已应用"] = "Optimizations applied",
         ["部分项目失败"] = "Some items failed",
@@ -983,6 +995,11 @@ public static class Localization
         ["上次导出位置"] = "Last export location",
         ["版本与更新"] = "Version & updates",
         ["WinUI 3 便携版 · 自包含运行，无需安装 .NET"] = "WinUI 3 portable · self-contained, no .NET install needed",
+        ["权限：管理员"] = "Privileges: Administrator",
+        ["权限：标准用户（只读模式，应用优化需要管理员权限）"] =
+            "Privileges: Standard user (read-only; applying optimizations requires administrator)",
+        ["当前以标准用户运行，应用优化需要管理员权限。请关闭应用后右键选择“以管理员身份运行”。"] =
+            "Running as a standard user; applying optimizations requires administrator rights. Close the app and choose \"Run as administrator\".",
         ["界面框架 WinUI 3（Windows App SDK）"] =
             "UI WinUI 3 (Windows App SDK)",
         ["界面框架 WinUI 3（Windows App SDK） · 引擎 PowerShell 7"] =
@@ -1002,12 +1019,80 @@ public static class Localization
         ["导出便携包"] = "Export portable package",
         ["打开导出位置"] = "Open export location",
         ["检查更新"] = "Check for updates",
+        ["正在检查更新"] = "Checking for updates",
+        ["正在查询 GitHub Releases..."] = "Querying GitHub Releases...",
+        ["已是最新版本"] = "Up to date",
+        ["当前 v{0} 已经是最新发布版本。"] = "v{0} is the latest release.",
+        ["检查更新失败"] = "Update check failed",
+        ["GitHub Releases 没有返回发布信息。"] = "GitHub Releases did not return release information.",
+        ["无法访问 GitHub Releases：{0}"] = "Could not reach GitHub Releases: {0}",
+        ["发现新版本 {0}"] = "New version {0}",
+        ["当前版本 v{0}，最新版本 v{1}。"] = "Current v{0}, latest v{1}.",
+        ["发布于 {0}"] = "Published {0}",
+        ["更新说明"] = "Release notes",
+        ["无更新说明。"] = "No release notes.",
+        ["打开下载页"] = "Open download page",
+        ["稍后"] = "Later",
+        ["无法打开下载页"] = "Could not open the download page",
         ["恢复默认设置"] = "Restore defaults",
         ["纯本地渐变背景，不依赖系统合成层"] = "Local gradient background; no system composition",
         ["使用 Windows 11 云母背景"] = "Windows 11 Mica background",
         ["Mica Alt：比云母更深的底色，文字与卡片对比更稳"] = "Mica Alt: deeper base with steadier text and card contrast",
         ["使用系统亚克力与高光层模拟液态玻璃"] = "System acrylic plus highlight layers simulate liquid glass",
         ["打开 Windows 辅助功能中的对比度设置"] = "Open Windows contrast settings",
+
+        // 性能模式守护
+        ["性能模式守护"] = "Performance mode guard",
+        ["插电时自动把联想 ITS 切回极客模式；守护本身不需要管理员权限。"] =
+            "Returns Lenovo ITS to Geek mode on AC power; the guard itself needs no administrator rights.",
+        ["正在读取..."] = "Reading...",
+        ["启用"] = "Enable",
+        ["停用"] = "Disable",
+        ["结束守护进程"] = "Stop guard process",
+        ["移除启动项"] = "Remove startup item",
+        ["恢复开机启动项"] = "Restore the startup shortcut",
+        ["撤销开机启动项，不结束当前会话的守护进程"] =
+            "Remove the startup shortcut without stopping the guard in this session",
+        ["结束当前会话里运行守护脚本的 PowerShell 进程"] =
+            "End the PowerShell process running the guard script in this session",
+        ["把启动项移入回收站，脚本与日志保留"] =
+            "Move the startup shortcut to the Recycle Bin; keep script and log",
+        ["已启用 · 守护运行中"] = "Enabled · guard running",
+        ["已启用 · 守护未运行"] = "Enabled · guard not running",
+        ["已停用 · 不会随开机启动"] = "Disabled · will not start at sign-in",
+        ["未安装"] = "Not installed",
+        ["最近心跳：{0}"] = "Last heartbeat: {0}",
+        ["暂无心跳记录"] = "No heartbeat yet",
+        ["缺少守护脚本，启用后会在登录时报错。"] =
+            "Guard script is missing; enabling it will fail at sign-in.",
+        ["开机启动项仍在，但当前会话没有运行守护进程；注销或重新登录后会启动。"] =
+            "The startup shortcut exists but the guard is not running; it starts after signing out or back in.",
+        ["日志：{0}"] = "Log: {0}",
+        ["启用守护失败"] = "Could not enable the guard",
+        ["已启用性能模式守护"] = "Performance mode guard enabled",
+        ["守护进程已在运行。"] = "The guard process is already running.",
+        ["下次登录时自动运行；当前会话如需立即生效，请重新登录。"] =
+            "It will start at next sign-in; sign in again if you need it immediately in this session.",
+        ["停用守护失败"] = "Could not disable the guard",
+        ["已停用性能模式守护"] = "Performance mode guard disabled",
+        ["开机启动项已撤销；当前会话里已在运行的守护进程会在注销后结束。"] =
+            "The startup shortcut was removed; a guard already running in this session ends when you sign out.",
+        ["将结束当前登录会话里运行 pcm-mode-lock.ps1 的 PowerShell 进程。开机启动项不会被移除。"] =
+            "This ends the PowerShell process running pcm-mode-lock.ps1. The startup shortcut stays.",
+        ["结束进程"] = "End process",
+        ["结束进程失败"] = "Could not end the process",
+        ["没有找到运行中的守护进程"] = "No running guard process found",
+        ["守护进程可能已经退出。"] = "The guard process may have already exited.",
+        ["已结束守护进程"] = "Guard process ended",
+        ["已结束 {0} 个守护进程。"] = "Ended {0} guard process(es).",
+        ["移除性能模式守护"] = "Remove performance mode guard",
+        ["启动项快捷方式会被放入回收站；脚本与日志保留，可随时重新启用。"] =
+            "The startup shortcut goes to the Recycle Bin; script and log stay so you can re-enable it.",
+        ["移入回收站"] = "Move to Recycle Bin",
+        ["移除失败"] = "Removal failed",
+        ["已移除启动项"] = "Startup item removed",
+        ["快捷方式已移入回收站；脚本与日志保留，可随时重新启用。"] =
+            "The shortcut is in the Recycle Bin; script and log stay so you can re-enable it.",
 
         // 启动项
         ["个自启项"] = "startup items",

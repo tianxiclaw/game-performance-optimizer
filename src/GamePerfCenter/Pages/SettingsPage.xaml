@@ -275,6 +275,57 @@
                                 <Button Content="打开数据目录" Style="{StaticResource GhostButtonStyle}" Click="OpenData_Click" />
                                 <Button Content="打开备份目录" Style="{StaticResource GhostButtonStyle}" Click="OpenBackup_Click" />
                             </StackPanel>
+
+                            <Border Style="{StaticResource SettingsRowStyle}">
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="备份保留数量" Style="{StaticResource BodyTextStyle}" />
+                                        <TextBlock Text="清理旧备份时保留最近几份；不会自动删除"
+                                                   Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="BackupKeepBox" Grid.Column="1" MinWidth="92"
+                                              VerticalAlignment="Center"
+                                              AutomationProperties.Name="备份保留数量"
+                                              SelectionChanged="BackupKeep_SelectionChanged">
+                                        <ComboBoxItem Content="5 份" Tag="5" />
+                                        <ComboBoxItem Content="10 份" Tag="10" />
+                                        <ComboBoxItem Content="20 份" Tag="20" />
+                                        <ComboBoxItem Content="30 份" Tag="30" />
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                </controls:TechPanel>
+
+                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="性能模式守护" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="插电时自动把联想 ITS 切回极客模式；守护本身不需要管理员权限。"
+                                       Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                            <StackPanel Spacing="3">
+                                <TextBlock x:Name="GuardStateText" Text="正在读取..."
+                                           Style="{StaticResource BodyTextStyle}" />
+                                <TextBlock x:Name="GuardDetailText" Style="{StaticResource CaptionTextStyle}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="GuardEnableButton" Content="启用"
+                                        Style="{StaticResource SubtleButtonStyle}" Click="GuardEnable_Click"
+                                        ToolTipService.ToolTip="恢复开机启动项" />
+                                <Button x:Name="GuardDisableButton" Content="停用"
+                                        Style="{StaticResource GhostButtonStyle}" Click="GuardDisable_Click"
+                                        ToolTipService.ToolTip="撤销开机启动项，不结束当前会话的守护进程" />
+                                <Button x:Name="GuardStopButton" Content="结束守护进程"
+                                        Style="{StaticResource GhostButtonStyle}" Click="GuardStop_Click"
+                                        ToolTipService.ToolTip="结束当前会话里运行守护脚本的 PowerShell 进程" />
+                                <Button x:Name="GuardRemoveButton" Content="移除启动项"
+                                        Style="{StaticResource DangerButtonStyle}" Click="GuardRemove_Click"
+                                        ToolTipService.ToolTip="把启动项移入回收站，脚本与日志保留" />
+                            </StackPanel>
                         </StackPanel>
                 </controls:TechPanel>
 
@@ -299,13 +350,15 @@
                             <TextBlock Text="版本与更新" Style="{StaticResource SectionTitleStyle}" />
                             <StackPanel Spacing="4">
                                 <TextBlock x:Name="VersionText" Style="{StaticResource BodyTextStyle}" />
+                                <TextBlock x:Name="ElevationText" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 <TextBlock Text="WinUI 3 便携版 · 自包含运行，无需安装 .NET"
                                            Style="{StaticResource CaptionTextStyle}" />
                                 <TextBlock x:Name="EngineText" Text="界面框架 WinUI 3（Windows App SDK）"
                                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="检查更新" Style="{StaticResource AccentButtonStyle}" Click="CheckUpdate_Click" />
+                                <Button x:Name="CheckUpdateButton" Content="检查更新"
+                                        Style="{StaticResource AccentButtonStyle}" Click="CheckUpdate_Click" />
                                 <Button Content="打开项目主页" Style="{StaticResource GhostButtonStyle}" Click="OpenRepo_Click" />
                             </StackPanel>
                             <Border Background="{ThemeResource Surface2Brush}" CornerRadius="10" Padding="12,10">
