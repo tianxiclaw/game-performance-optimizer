@@ -1094,6 +1094,32 @@ public static class Localization
         ["快捷方式已移入回收站；脚本与日志保留，可随时重新启用。"] =
             "The shortcut is in the Recycle Bin; script and log stay so you can re-enable it.",
 
+        // 首页守护卡片
+        ["管理"] = "Manage",
+        ["查看心跳与日志，结束进程或移除启动项"] =
+            "View heartbeat and log; end the process or remove the startup item",
+        ["守护运行中"] = "Guard running",
+        ["已启用，等待启动"] = "Enabled, waiting to start",
+        ["已停用 · 当前会话仍在运行"] = "Disabled · still running in this session",
+        ["已停用"] = "Disabled",
+        ["未启用"] = "Not enabled",
+        ["插电时自动保持性能模式，无需管理员权限"] =
+            "Keeps performance mode on AC power; no administrator rights needed",
+        ["{0} · 心跳 {1}"] = "{0} · heartbeat {1}",
+        ["{0} · 等待首次心跳"] = "{0} · waiting for first heartbeat",
+        ["联想 ITS 极客模式"] = "Lenovo ITS Geek mode",
+        ["Windows 高性能电源计划"] = "Windows High performance power plan",
+        ["当前提供方：{0}"] = "Current provider: {0}",
+        ["自动选择：检测到联想 ITS 时使用极客模式，否则切换到 Windows 高性能电源计划。不需要管理员权限。"] =
+            "Automatic: Geek mode when Lenovo ITS is present, otherwise the Windows High performance plan. No administrator rights needed.",
+        ["启动守护失败"] = "Could not start the guard",
+        ["守护进程已启动，插电时会自动切换并保持性能模式。"] =
+            "The guard is running and keeps performance mode on AC power.",
+        ["开机启动项已写入，但守护进程尚未运行；请重新登录或查看日志。"] =
+            "The startup item is in place but the guard is not running yet; sign in again or check the log.",
+        ["开机启动项已撤销；当前会话仍在运行的守护进程会在注销后结束。"] =
+            "The startup item was removed; a guard still running in this session ends when you sign out.",
+
         // 启动项
         ["个自启项"] = "startup items",
         ["个后台进程"] = "background processes",

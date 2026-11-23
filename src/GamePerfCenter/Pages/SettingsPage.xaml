@@ -302,34 +302,6 @@
                 </controls:TechPanel>
 
                     <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="性能模式守护" Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Text="插电时自动把联想 ITS 切回极客模式；守护本身不需要管理员权限。"
-                                       Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                            <StackPanel Spacing="3">
-                                <TextBlock x:Name="GuardStateText" Text="正在读取..."
-                                           Style="{StaticResource BodyTextStyle}" />
-                                <TextBlock x:Name="GuardDetailText" Style="{StaticResource CaptionTextStyle}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button x:Name="GuardEnableButton" Content="启用"
-                                        Style="{StaticResource SubtleButtonStyle}" Click="GuardEnable_Click"
-                                        ToolTipService.ToolTip="恢复开机启动项" />
-                                <Button x:Name="GuardDisableButton" Content="停用"
-                                        Style="{StaticResource GhostButtonStyle}" Click="GuardDisable_Click"
-                                        ToolTipService.ToolTip="撤销开机启动项，不结束当前会话的守护进程" />
-                                <Button x:Name="GuardStopButton" Content="结束守护进程"
-                                        Style="{StaticResource GhostButtonStyle}" Click="GuardStop_Click"
-                                        ToolTipService.ToolTip="结束当前会话里运行守护脚本的 PowerShell 进程" />
-                                <Button x:Name="GuardRemoveButton" Content="移除启动项"
-                                        Style="{StaticResource DangerButtonStyle}" Click="GuardRemove_Click"
-                                        ToolTipService.ToolTip="把启动项移入回收站，脚本与日志保留" />
-                            </StackPanel>
-                        </StackPanel>
-                </controls:TechPanel>
-
-                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
                         <StackPanel Spacing="11">
                             <TextBlock Text="分享与便携包" Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Text="一键导出当前程序为便携 ZIP，自动排除本机设置、备份、诊断与日志。"

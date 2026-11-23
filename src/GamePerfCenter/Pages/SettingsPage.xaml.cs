@@ -11,7 +11,6 @@ namespace GamePerfCenter.Pages;
 
 public sealed partial class SettingsPage : Page, IThemeAware
 {
-    private readonly PerformanceGuardService _guard = new();
     private bool _loading;
     private bool _exporting;
     private string? _lastExportDir;
@@ -61,7 +60,6 @@ public sealed partial class SettingsPage : Page, IThemeAware
             ? "权限：管理员"
             : "权限：标准用户（只读模式，应用优化需要管理员权限）");
         EngineText.Text = DescribeEngineHost();
-        RefreshGuardStatus();
         _lastExportDir = App.Services.Settings.LastExportDir;
         // 记住上次导出目录，回到本页时直接把位置说清楚；“打开导出位置”始终可点。
         if (!string.IsNullOrWhiteSpace(_lastExportDir) && Directory.Exists(_lastExportDir))
@@ -80,119 +78,6 @@ public sealed partial class SettingsPage : Page, IThemeAware
             ? "PowerShell 7"
             : "Windows PowerShell 5.1（已弃用）";
         return Localization.T($"界面框架 WinUI 3（Windows App SDK） · 引擎 {name}");
-    }
-
-    private void RefreshGuardStatus()
-    {
-        var status = _guard.Detect();
-        GuardStateText.Text = Localization.T(status.State switch
-        {
-            PerformanceGuardState.Enabled => status.Running ? "已启用 · 守护运行中" : "已启用 · 守护未运行",
-            PerformanceGuardState.Disabled => "已停用 · 不会随开机启动",
-            _ => "未安装"
-        });
-
-        var detail = status.LastHeartbeat is { } beat
-            ? Localization.F("最近心跳：{0}", beat.ToString("yyyy/M/d HH:mm"))
-            : Localization.T("暂无心跳记录");
-        if (!status.ScriptPresent)
-            detail += "\n" + Localization.T("缺少守护脚本，启用后会在登录时报错。");
-        else if (status.State == PerformanceGuardState.Enabled && !status.Running)
-            detail += "\n" + Localization.T("开机启动项仍在，但当前会话没有运行守护进程；注销或重新登录后会启动。");
-        if (!string.IsNullOrWhiteSpace(status.LastLine))
-            detail += "\n" + Localization.F("日志：{0}", status.LastLine);
-        GuardDetailText.Text = detail;
-        ToolTipService.SetToolTip(GuardDetailText, status.LogPath);
-
-        GuardEnableButton.IsEnabled = status.State != PerformanceGuardState.Enabled;
-        GuardDisableButton.IsEnabled = status.State == PerformanceGuardState.Enabled;
-        GuardStopButton.IsEnabled = status.Running;
-        GuardRemoveButton.IsEnabled = status.State != PerformanceGuardState.NotInstalled;
-    }
-
-    private void GuardEnable_Click(object sender, RoutedEventArgs e)
-    {
-        if (!_guard.Enable(out var error))
-        {
-            ShowInfo("启用守护失败", error, InfoBarSeverity.Error);
-            return;
-        }
-        RefreshGuardStatus();
-        ShowInfo("已启用性能模式守护",
-            _guard.IsRunning() ? "守护进程已在运行。" : "下次登录时自动运行；当前会话如需立即生效，请重新登录。",
-            InfoBarSeverity.Success);
-    }
-
-    private void GuardDisable_Click(object sender, RoutedEventArgs e)
-    {
-        if (!_guard.Disable(out var error))
-        {
-            ShowInfo("停用守护失败", error, InfoBarSeverity.Error);
-            return;
-        }
-        RefreshGuardStatus();
-        ShowInfo("已停用性能模式守护",
-            "开机启动项已撤销；当前会话里已在运行的守护进程会在注销后结束。",
-            InfoBarSeverity.Success);
-    }
-
-    private async void GuardStop_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = Localization.T("结束守护进程"),
-            Content = new TextBlock
-            {
-                Text = Localization.T("将结束当前登录会话里运行 pcm-mode-lock.ps1 的 PowerShell 进程。开机启动项不会被移除。"),
-                TextWrapping = TextWrapping.Wrap,
-                LineHeight = 22
-            },
-            PrimaryButtonText = Localization.T("结束进程"),
-            CloseButtonText = Localization.T("取消"),
-            DefaultButton = ContentDialogButton.Close
-        };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-
-        var count = _guard.StopRunning(out var error);
-        RefreshGuardStatus();
-        if (!string.IsNullOrEmpty(error))
-        {
-            ShowInfo("结束进程失败", error, InfoBarSeverity.Error);
-            return;
-        }
-        if (count == 0)
-            ShowInfo("没有找到运行中的守护进程", "守护进程可能已经退出。", InfoBarSeverity.Informational);
-        else
-            ShowInfo("已结束守护进程", Localization.F("已结束 {0} 个守护进程。", count), InfoBarSeverity.Success);
-    }
-
-    private async void GuardRemove_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = Localization.T("移除性能模式守护"),
-            Content = new TextBlock
-            {
-                Text = Localization.T("启动项快捷方式会被放入回收站；脚本与日志保留，可随时重新启用。"),
-                TextWrapping = TextWrapping.Wrap,
-                LineHeight = 22
-            },
-            PrimaryButtonText = Localization.T("移入回收站"),
-            CloseButtonText = Localization.T("取消"),
-            DefaultButton = ContentDialogButton.Close
-        };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-
-        if (!_guard.Remove(out var error))
-        {
-            ShowInfo("移除失败", error, InfoBarSeverity.Error);
-            return;
-        }
-        RefreshGuardStatus();
-        ShowInfo("已移除启动项", "快捷方式已移入回收站；脚本与日志保留，可随时重新启用。",
-            InfoBarSeverity.Success);
     }
 
     private void LoadIntoUi()

@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GamePerfCenter.Core.Services;
 using GamePerfCenter.Models;
 using GamePerfCenter.Services;
 using GamePerfCenter.Helpers;
@@ -15,6 +16,8 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
     private readonly NumberRoll _ramRoll;
     private int _pulsePhase;
     private MainWindow? _shell;
+    private readonly PerformanceGuardService _guard = new();
+    private bool _guardLoading;
     /// <summary>主按钮当前是“一键应用”还是“查看待优化项”，由推荐项数量决定。</summary>
     private bool _applyMode;
 
@@ -31,7 +34,6 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         // 两条阈值线、同一套布局决策：先量当前宽度再选档位，避免两个回调互相覆盖。
         Responsive.Watch(this, 1180, _ => ApplyLayout());
         Responsive.Watch(this, 720, _ => ApplyLayout());
-        Responsive.Watch(this, 900, ApplyBottom);
     }
 
     /// <summary>宽屏三列、中等两列、窄屏纵向堆叠；实时资源卡始终整行铺开。</summary>
@@ -68,6 +70,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         Grid.SetColumnSpan(ResourceCard, 2);
 
         ApplyGaugeStrip();
+        ApplyBottomTwoColumn();
     }
 
     /// <summary>窗口窄到状态卡放不下一行标题时改为纵向堆叠，避免中文被拆成孤字。</summary>
@@ -87,6 +90,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         PlaceCard(ResourceCard, 2);
 
         ApplyGaugeStrip();
+        ApplyBottomStacked();
     }
 
     private void ApplyThreeColumn()
@@ -125,6 +129,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         PlaceGauge(RamGauge, 2, 0);
         PlaceGauge(NetGauge, 3, 0);
         SetGaugeGaps(16);
+        ApplyBottomThreeColumn();
     }
 
     private static void PlaceCard(FrameworkElement card, int row)
@@ -165,31 +170,285 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         Grid.SetColumnSpan(gauge, 1);
     }
 
-    /// <summary>窄窗口时底部两张卡改为上下排列。</summary>
-    private void ApplyBottom(bool narrow)
+    /// <summary>宽屏底部三卡并排：上次优化、性能模式守护、安全与存储。</summary>
+    private void ApplyBottomThreeColumn()
     {
-        if (narrow)
-        {
-            Grid.SetRow(SecurityCard, 1);
-            Grid.SetColumn(SecurityCard, 0);
-            Grid.SetColumnSpan(SecurityCard, 2);
-            BottomGrid.RowSpacing = 14;
-        }
-        else
-        {
-            Grid.SetRow(SecurityCard, 0);
-            Grid.SetColumn(SecurityCard, 1);
-            Grid.SetColumnSpan(SecurityCard, 1);
-            BottomGrid.RowSpacing = 0;
-        }
+        for (var i = 0; i < 3; i++)
+            BottomGrid.ColumnDefinitions[i].Width = new GridLength(1, GridUnitType.Star);
+        BottomGrid.ColumnSpacing = 14;
+        BottomGrid.RowSpacing = 0;
+        LastApplyCard.Margin = new Thickness(0);
+        PlaceBottom(LastApplyCard, 0, 0, 1);
+        PlaceBottom(GuardCard, 0, 1, 1);
+        PlaceBottom(SecurityCard, 0, 2, 1);
+    }
+
+    /// <summary>中等宽度两列：守护与上次优化并排，安全卡整行放到下一行。</summary>
+    private void ApplyBottomTwoColumn()
+    {
+        BottomGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+        BottomGrid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+        BottomGrid.ColumnDefinitions[2].Width = new GridLength(0);
+        // 第三列宽度为 0，但列间距仍会占位；改用外边距保持卡片等宽。
+        BottomGrid.ColumnSpacing = 0;
+        BottomGrid.RowSpacing = 14;
+        LastApplyCard.Margin = new Thickness(0, 0, 14, 0);
+        PlaceBottom(LastApplyCard, 0, 0, 1);
+        PlaceBottom(GuardCard, 0, 1, 1);
+        PlaceBottom(SecurityCard, 1, 0, 2);
+    }
+
+    /// <summary>窄窗口底部三卡纵向堆叠。</summary>
+    private void ApplyBottomStacked()
+    {
+        BottomGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+        BottomGrid.ColumnDefinitions[1].Width = new GridLength(0);
+        BottomGrid.ColumnDefinitions[2].Width = new GridLength(0);
+        BottomGrid.ColumnSpacing = 0;
+        BottomGrid.RowSpacing = 14;
+        LastApplyCard.Margin = new Thickness(0);
+        PlaceBottom(LastApplyCard, 0, 0, 3);
+        PlaceBottom(GuardCard, 1, 0, 3);
+        PlaceBottom(SecurityCard, 2, 0, 3);
+    }
+
+    private static void PlaceBottom(FrameworkElement card, int row, int column, int columnSpan)
+    {
+        Grid.SetRow(card, row);
+        Grid.SetColumn(card, column);
+        Grid.SetColumnSpan(card, columnSpan);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         RefreshUi();
+        InitializeGuard();
         SubscribeMetrics();
         if (_shell?.LatestMetrics is { } latest) OnMetrics(latest);
         _ = EnsureDataAsync();
+    }
+
+    /// <summary>
+    /// 已启用的守护自动升级为内置通用脚本；EnsureScript 内部按内容比较，一致时不写盘。
+    /// 旧进程继续运行到注销，下次启动时会按联想 ITS / Windows 电源计划自动选择。
+    /// </summary>
+    private void InitializeGuard()
+    {
+        var status = _guard.Detect();
+        if (status.State != PerformanceGuardState.NotInstalled)
+            _guard.EnsureScript(out _);
+        RefreshGuardUi();
+    }
+
+    private PerformanceGuardStatus RefreshGuardUi()
+    {
+        var status = _guard.Detect();
+        _guardLoading = true;
+        GuardToggle.IsOn = status.State == PerformanceGuardState.Enabled;
+        _guardLoading = false;
+
+        var provider = DescribeProvider(status.Provider);
+        GuardStateText.Text = Localization.T(status switch
+        {
+            { State: PerformanceGuardState.Enabled, Running: true } => "守护运行中",
+            { State: PerformanceGuardState.Enabled } => "已启用，等待启动",
+            { State: PerformanceGuardState.Disabled, Running: true } => "已停用 · 当前会话仍在运行",
+            { State: PerformanceGuardState.Disabled } => "已停用",
+            _ => "未启用"
+        });
+
+        if (status.State == PerformanceGuardState.NotInstalled)
+        {
+            GuardDetailText.Text = Localization.T("插电时自动保持性能模式，无需管理员权限");
+        }
+        else if (status.LastHeartbeat is { } beat)
+        {
+            GuardDetailText.Text = Localization.F("{0} · 心跳 {1}", provider, beat.ToString("M/d HH:mm"));
+        }
+        else
+        {
+            GuardDetailText.Text = Localization.F("{0} · 等待首次心跳", provider);
+        }
+
+        GuardDot.Fill = ThemeResources.Get(status.Running
+            ? "OkBrush"
+            : status.State == PerformanceGuardState.Enabled ? "WarnBrush" : "SubTextBrush");
+        var tip = status.LogPath;
+        if (!string.IsNullOrWhiteSpace(status.LastLine)) tip += "\n" + status.LastLine;
+        ToolTipService.SetToolTip(GuardDetailText, tip);
+        return status;
+    }
+
+    private static string DescribeProvider(string provider)
+        => provider == PerformanceGuardService.ProviderLenovo
+            ? Localization.T("联想 ITS 极客模式")
+            : Localization.T("Windows 高性能电源计划");
+
+    private async void GuardToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_guardLoading) return;
+
+        if (GuardToggle.IsOn)
+        {
+            if (!_guard.Enable(out var error))
+            {
+                ShowAction("启用守护失败", error, InfoBarSeverity.Error);
+                RefreshGuardUi();
+                return;
+            }
+
+            if (_guard.IsRunning())
+            {
+                ShowAction("已启用性能模式守护", "守护进程已在运行。", InfoBarSeverity.Success);
+            }
+            else
+            {
+                var started = _guard.Start(out var startError);
+                if (started) await Task.Delay(1200);
+                if (!started)
+                    ShowAction("启动守护失败", startError, InfoBarSeverity.Error);
+                else if (_guard.IsRunning())
+                    ShowAction("已启用性能模式守护", "守护进程已启动，插电时会自动切换并保持性能模式。",
+                        InfoBarSeverity.Success);
+                else
+                    ShowAction("已启用性能模式守护", "开机启动项已写入，但守护进程尚未运行；请重新登录或查看日志。",
+                        InfoBarSeverity.Warning);
+            }
+        }
+        else
+        {
+            if (!_guard.Disable(out var error))
+            {
+                ShowAction("停用守护失败", error, InfoBarSeverity.Error);
+                RefreshGuardUi();
+                return;
+            }
+            ShowAction("已停用性能模式守护", "开机启动项已撤销；当前会话仍在运行的守护进程会在注销后结束。",
+                InfoBarSeverity.Success);
+        }
+        RefreshGuardUi();
+    }
+
+    private async void GuardManage_Click(object sender, RoutedEventArgs e)
+    {
+        var status = RefreshGuardUi();
+        var provider = DescribeProvider(status.Provider);
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new TextBlock
+        {
+            Text = GuardStateText.Text,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = Localization.F("当前提供方：{0}", provider),
+            Opacity = 0.82,
+            TextWrapping = TextWrapping.Wrap
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = status.LastHeartbeat is { } beat
+                ? Localization.F("最近心跳：{0}", beat.ToString("yyyy/M/d HH:mm"))
+                : Localization.T("暂无心跳记录"),
+            Opacity = 0.75
+        });
+        if (!string.IsNullOrWhiteSpace(status.LastLine))
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = Localization.F("日志：{0}", status.LastLine),
+                Opacity = 0.7,
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap
+            });
+        }
+        panel.Children.Add(new TextBlock
+        {
+            Text = Localization.T("自动选择：检测到联想 ITS 时使用极客模式，否则切换到 Windows 高性能电源计划。不需要管理员权限。"),
+            Opacity = 0.7,
+            FontSize = 12,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 4, 0, 0)
+        });
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Localization.T("性能模式守护"),
+            Content = new ScrollViewer
+            {
+                Content = panel,
+                MaxHeight = 340,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+            },
+            PrimaryButtonText = Localization.T("结束守护进程"),
+            SecondaryButtonText = Localization.T("移除启动项"),
+            CloseButtonText = Localization.T("关闭"),
+            DefaultButton = ContentDialogButton.Close,
+            IsPrimaryButtonEnabled = status.Running,
+            IsSecondaryButtonEnabled = status.State != PerformanceGuardState.NotInstalled
+        };
+
+        var choice = await dialog.ShowAsync();
+        if (choice == ContentDialogResult.Primary)
+            await ConfirmStopGuardAsync();
+        else if (choice == ContentDialogResult.Secondary)
+            await ConfirmRemoveGuardAsync();
+        RefreshGuardUi();
+    }
+
+    private async Task ConfirmStopGuardAsync()
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Localization.T("结束守护进程"),
+            Content = new TextBlock
+            {
+                Text = Localization.T("将结束当前登录会话里运行 pcm-mode-lock.ps1 的 PowerShell 进程。开机启动项不会被移除。"),
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 22
+            },
+            PrimaryButtonText = Localization.T("结束进程"),
+            CloseButtonText = Localization.T("取消"),
+            DefaultButton = ContentDialogButton.Close
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        var count = _guard.StopRunning(out var error);
+        if (!string.IsNullOrEmpty(error))
+            ShowAction("结束进程失败", error, InfoBarSeverity.Error);
+        else if (count == 0)
+            ShowAction("没有找到运行中的守护进程", "守护进程可能已经退出。", InfoBarSeverity.Informational);
+        else
+            ShowAction("已结束守护进程", Localization.F("已结束 {0} 个守护进程。", count), InfoBarSeverity.Success);
+    }
+
+    private async Task ConfirmRemoveGuardAsync()
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Localization.T("移除性能模式守护"),
+            Content = new TextBlock
+            {
+                Text = Localization.T("启动项快捷方式会被放入回收站；脚本与日志保留，可随时重新启用。"),
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 22
+            },
+            PrimaryButtonText = Localization.T("移入回收站"),
+            CloseButtonText = Localization.T("取消"),
+            DefaultButton = ContentDialogButton.Close
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        if (!_guard.Remove(out var error))
+        {
+            ShowAction("移除失败", error, InfoBarSeverity.Error);
+            return;
+        }
+        ShowAction("已移除启动项", "快捷方式已移入回收站；脚本与日志保留，可随时重新启用。",
+            InfoBarSeverity.Success);
     }
 
     /// <summary>
@@ -654,7 +913,12 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
     {
         // 概览全部使用主题资源绑定；切主题时不需要重建任何列表。
         RefreshUi();
+        RefreshGuardUi();
     }
 
-    public void OnLanguageChanged() => RefreshUi();
+    public void OnLanguageChanged()
+    {
+        RefreshUi();
+        RefreshGuardUi();
+    }
 }

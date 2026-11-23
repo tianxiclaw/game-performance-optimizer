@@ -75,24 +75,32 @@ var guardInitial = guard.Detect();
 Equal("Guard 初始未安装", PerformanceGuardState.NotInstalled, guardInitial.State);
 Check("Guard 未运行", !guardInitial.Running);
 Check("Guard 无心跳", guardInitial.LastHeartbeat is null);
-Check("Guard 无脚本时启用失败",
-    !guard.Enable(out var guardError) && guardError.Contains("守护脚本", StringComparison.Ordinal));
+Check("Guard 初始无脚本", !File.Exists(guard.ScriptPath));
 
-File.WriteAllText(guard.ScriptPath, "# guard");
-File.WriteAllText(guard.DisabledShortcutPath, "lnk");
-Check("Guard 启用恢复启动项",
-    guard.Enable(out _) && File.Exists(guard.ShortcutPath) && !File.Exists(guard.DisabledShortcutPath));
+Check("Guard 写入内置脚本", guard.EnsureScript(out _) && File.Exists(guard.ScriptPath));
+var guardScript = File.ReadAllText(guard.ScriptPath);
+Check("Guard 脚本包含联想 ITS 提供方", guardScript.Contains("lenovo-its", StringComparison.OrdinalIgnoreCase));
+Check("Guard 脚本包含电源计划提供方", guardScript.Contains("power-plan", StringComparison.OrdinalIgnoreCase));
+var guardBytes = File.ReadAllBytes(guard.ScriptPath);
+Check("Guard 脚本带 UTF-8 BOM",
+    guardBytes.Length > 3 && guardBytes[0] == 0xEF && guardBytes[1] == 0xBB && guardBytes[2] == 0xBF);
+
+Check("Guard 启用创建启动项", guard.Enable(out _) && File.Exists(guard.ShortcutPath));
 Equal("Guard 启用后状态", PerformanceGuardState.Enabled, guard.Detect().State);
 
-File.WriteAllText(guard.LogPath, "2026-11-23 22:36:47  geek mode applied (heartbeat)\r\n");
+File.WriteAllText(guard.LogPath,
+    "2026-11-23 22:36:47  applied provider=power-plan reason=heartbeat\r\n");
 var guardEnabled = guard.Detect();
 Check("Guard 读取最近心跳", guardEnabled.LastHeartbeat is not null);
 Check("Guard 读取日志末行", guardEnabled.LastLine?.Contains("heartbeat") == true);
+Check("Guard 解析提供方", guardEnabled.Provider == "power-plan");
 Check("Guard 标记脚本存在", guardEnabled.ScriptPresent);
 
 Check("Guard 停用启动项",
     guard.Disable(out _) && File.Exists(guard.DisabledShortcutPath) && !File.Exists(guard.ShortcutPath));
 Equal("Guard 停用后状态", PerformanceGuardState.Disabled, guard.Detect().State);
+Check("Guard 启用恢复启动项",
+    guard.Enable(out _) && File.Exists(guard.ShortcutPath) && !File.Exists(guard.DisabledShortcutPath));
 Check("Guard 移除启动项",
     guard.Remove(out _) && !File.Exists(guard.ShortcutPath) && !File.Exists(guard.DisabledShortcutPath));
 Equal("Guard 移除后状态", PerformanceGuardState.NotInstalled, guard.Detect().State);

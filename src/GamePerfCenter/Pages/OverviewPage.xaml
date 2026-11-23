@@ -340,13 +340,15 @@
                     </controls:TechPanel>
                 </Grid>
 
-                <!-- 底部：上次优化与安全状态 -->
+                <!-- 底部：上次优化、性能模式守护与安全状态 -->
                 <Grid x:Name="BottomGrid" ColumnSpacing="14" RowSpacing="0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
@@ -371,7 +373,40 @@
                         </Grid>
                     </controls:TechPanel>
 
-                    <controls:TechPanel x:Name="SecurityCard" Grid.Column="1"
+                    <controls:TechPanel x:Name="GuardCard" Grid.Column="1"
+                                        Style="{StaticResource TechCardStyle}" Padding="18,14">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="3">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Ellipse x:Name="GuardDot" Width="7" Height="7"
+                                             Fill="{ThemeResource SubTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="性能模式守护" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{ThemeResource TextBrush}" />
+                                </StackPanel>
+                                <TextBlock x:Name="GuardStateText" Text="正在读取..."
+                                           Style="{StaticResource SecondaryTextStyle}"
+                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="GuardDetailText" Text=""
+                                           Style="{StaticResource CaptionTextStyle}"
+                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center"
+                                        HorizontalAlignment="Right">
+                                <ToggleSwitch x:Name="GuardToggle" MinWidth="0" OnContent="" OffContent=""
+                                              AutomationProperties.Name="性能模式守护"
+                                              Toggled="GuardToggle_Toggled" />
+                                <Button Content="管理" Style="{StaticResource GhostButtonStyle}"
+                                        HorizontalAlignment="Right" Click="GuardManage_Click"
+                                        ToolTipService.ToolTip="查看心跳与日志，结束进程或移除启动项" />
+                            </StackPanel>
+                        </Grid>
+                    </controls:TechPanel>
+
+                    <controls:TechPanel x:Name="SecurityCard" Grid.Column="2"
                                         Style="{StaticResource TechCardStyle}" Padding="18,14">
                         <Grid ColumnSpacing="14">
                             <Grid.ColumnDefinitions>
