@@ -73,23 +73,40 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Name="StatDevices" Text="—" Style="{StaticResource MetricValueStyle}" />
+                        <StackPanel Spacing="4">
+                            <Border Width="22" Height="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                    Background="{ThemeResource AccentGradientBrush}" />
+                            <TextBlock x:Name="StatDevices" Text="—" Style="{StaticResource StatValueStyle}" />
                             <TextBlock Text="设备" Style="{StaticResource TechCodeStyle}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock x:Name="StatUpdates" Text="—" Style="{StaticResource MetricValueStyle}" />
-                            <TextBlock Text="可更新" Style="{StaticResource TechCodeStyle}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Spacing="2">
-                            <TextBlock x:Name="StatIssues" Text="—" Style="{StaticResource MetricValueStyle}"
-                                       Foreground="{ThemeResource WarnBrush}" />
-                            <TextBlock Text="需处理" Style="{StaticResource TechCodeStyle}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="3" Spacing="2">
-                            <TextBlock x:Name="StatPackages" Text="—" Style="{StaticResource MetricValueStyle}" />
-                            <TextBlock Text="驱动包" Style="{StaticResource TechCodeStyle}" />
-                        </StackPanel>
+                        <Border Grid.Column="1" BorderThickness="1,0,0,0"
+                                BorderBrush="{ThemeResource BorderBrush}" Padding="24,0,0,0">
+                            <StackPanel Spacing="4">
+                                <Border Width="22" Height="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                        Background="{ThemeResource BorderStrongBrush}" />
+                                <TextBlock x:Name="StatUpdates" Text="—" Style="{StaticResource StatValueStyle}" />
+                                <TextBlock Text="可更新" Style="{StaticResource TechCodeStyle}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" BorderThickness="1,0,0,0"
+                                BorderBrush="{ThemeResource BorderBrush}" Padding="24,0,0,0">
+                            <StackPanel Spacing="4">
+                                <Border Width="22" Height="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                        Background="{ThemeResource WarnBrush}" />
+                                <TextBlock x:Name="StatIssues" Text="—" Style="{StaticResource StatValueStyle}"
+                                           Foreground="{ThemeResource WarnBrush}" />
+                                <TextBlock Text="需处理" Style="{StaticResource TechCodeStyle}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" BorderThickness="1,0,0,0"
+                                BorderBrush="{ThemeResource BorderBrush}" Padding="24,0,0,0">
+                            <StackPanel Spacing="4">
+                                <Border Width="22" Height="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                        Background="{ThemeResource BorderStrongBrush}" />
+                                <TextBlock x:Name="StatPackages" Text="—" Style="{StaticResource StatValueStyle}" />
+                                <TextBlock Text="驱动包" Style="{StaticResource TechCodeStyle}" />
+                            </StackPanel>
+                        </Border>
 
                         <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Spacing="3">
                             <TextBlock x:Name="ScanTimeText" Style="{StaticResource CaptionTextStyle}"

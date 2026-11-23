@@ -242,6 +242,10 @@ public partial class App : Application
 
         try
         {
+#if DEBUG
+            // QA 指定了宽度时，禁止首次激活的自适应尺寸把它覆盖回去。
+            if (!string.IsNullOrEmpty(widthArg)) window.SuppressAutoSize = true;
+#endif
             // 只在内存里覆盖主题，不写回设置文件。
             if (theme is "dark" or "light" or "system")
             {

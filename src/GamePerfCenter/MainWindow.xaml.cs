@@ -54,6 +54,9 @@ public sealed partial class MainWindow : Window
     /// <summary>最近一次实时采样。概览页进入时先拿这里的数据，不用等下一个采样周期。</summary>
     public LiveMetrics? LatestMetrics { get; private set; }
 
+    /// <summary>离屏截图时跳过首次激活的自适应尺寸，避免覆盖 --width 指定的宽度。</summary>
+    internal bool SuppressAutoSize { get; set; }
+
     /// <summary>外壳统一采样，页面只订阅结果，避免同一时刻跑多份 CPU / WMI 查询。</summary>
     public event Action<LiveMetrics>? MetricsUpdated;
 
@@ -172,7 +175,8 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private async void OnFirstActivated(object sender, WindowActivatedEventArgs args)
     {
-        if (_sizedOnActivate || args.WindowActivationState == WindowActivationState.Deactivated) return;
+        if (_sizedOnActivate || SuppressAutoSize ||
+            args.WindowActivationState == WindowActivationState.Deactivated) return;
         _sizedOnActivate = true;
         await Task.Delay(120);
         SizeWindow();

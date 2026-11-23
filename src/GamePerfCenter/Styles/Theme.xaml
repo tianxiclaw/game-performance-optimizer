@@ -15,7 +15,7 @@
             <SolidColorBrush x:Key="PaneBrush" Color="#D9050608" />
             <SolidColorBrush x:Key="NavBgBrush" Color="#E6050608" />
             <SolidColorBrush x:Key="SurfaceBrush" Color="#B8151A22" />
-            <SolidColorBrush x:Key="Surface2Brush" Color="#C2202733" />
+            <SolidColorBrush x:Key="Surface2Brush" Color="#C2232B39" />
             <SolidColorBrush x:Key="InsetBrush" Color="#8C11151C" />
             <SolidColorBrush x:Key="CardBrush" Color="#C4171C24" />
             <!-- 浮层（悬停预览、右键菜单）：需要压住下方内容，不能沿用半透明卡片底 -->
@@ -25,12 +25,12 @@
             <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#F2131820" />
             <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#48515E" />
             <LinearGradientBrush x:Key="CardSurfaceBrush" StartPoint="0,0" EndPoint="0.4,1">
-                <GradientStop Color="#CC171C24" Offset="0" />
-                <GradientStop Color="#C2121620" Offset="1" />
+                <GradientStop Color="#D31B222C" Offset="0" />
+                <GradientStop Color="#C7161C25" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="CardHoverBrush" Color="#171B21" />
-            <SolidColorBrush x:Key="BorderBrush" Color="#303845" />
-            <SolidColorBrush x:Key="BorderStrongBrush" Color="#48515E" />
+            <SolidColorBrush x:Key="BorderBrush" Color="#353E4C" />
+            <SolidColorBrush x:Key="BorderStrongBrush" Color="#4C5666" />
             <SolidColorBrush x:Key="TextBrush" Color="#F4F6F9" />
             <SolidColorBrush x:Key="SubTextBrush" Color="#A3AAB5" />
             <SolidColorBrush x:Key="MutedTextBrush" Color="#6B7482" />
@@ -53,7 +53,34 @@
             <SolidColorBrush x:Key="InfoSoftBrush" Color="#10223A" />
             <SolidColorBrush x:Key="TechLineBrush" Color="#1A22D3EE" />
             <SolidColorBrush x:Key="TechGridBrush" Color="#0D22D3EE" />
-            <SolidColorBrush x:Key="TopEdgeBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="TopEdgeBrush" Color="#17FFFFFF" />
+            <!-- 页面底色的柔光：在内容区角落铺一层极淡的青色，给纯黑背景一点景深 -->
+            <RadialGradientBrush x:Key="BloomBrush" Center="1,0" GradientOrigin="0.82,0.02"
+                                 RadiusX="0.78" RadiusY="0.86">
+                <GradientStop Color="#3B22D3EE" Offset="0" />
+                <GradientStop Color="#0011A9BD" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="BloomSoftBrush" Center="0,1" GradientOrigin="0.12,0.9"
+                                 RadiusX="0.7" RadiusY="0.8">
+                <GradientStop Color="#241FD4EE" Offset="0" />
+                <GradientStop Color="#00080C14" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="RingGlowBrush" Center="0.5,0.4" GradientOrigin="0.5,0.4"
+                                 RadiusX="0.55" RadiusY="0.55">
+                <GradientStop Color="#3822D3EE" Offset="0" />
+                <GradientStop Color="#0022D3EE" Offset="1" />
+            </RadialGradientBrush>
+            <!-- 顶部 1px 高光：常规卡片用中性白，主卡用青色渐变，形成层次 -->
+            <LinearGradientBrush x:Key="HeroTopLineBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#0022D3EE" Offset="0" />
+                <GradientStop Color="#B322D3EE" Offset="0.3" />
+                <GradientStop Color="#2E22D3EE" Offset="1" />
+            </LinearGradientBrush>
+            <!-- Dock 玻璃面：上亮下暗的竖向渐变，比单色面板更像一块悬浮玻璃 -->
+            <LinearGradientBrush x:Key="DockSurfaceBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#F2181F2A" Offset="0" />
+                <GradientStop Color="#F20C1017" Offset="1" />
+            </LinearGradientBrush>
             <RadialGradientBrush x:Key="RadarGlowBrush">
                 <GradientStop Color="#3322D3EE" Offset="0" />
                 <GradientStop Color="#0011A9BD" Offset="1" />
@@ -67,8 +94,8 @@
                 <GradientStop Color="#00101A28" Offset="1" />
             </RadialGradientBrush>
             <LinearGradientBrush x:Key="HeroSurfaceBrush" StartPoint="0,0" EndPoint="0.5,1">
-                <GradientStop Color="#D91C2430" Offset="0" />
-                <GradientStop Color="#C9161C26" Offset="1" />
+                <GradientStop Color="#E0222B38" Offset="0" />
+                <GradientStop Color="#CD191F29" Offset="1" />
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="HeroBorderBrush" StartPoint="0,0" EndPoint="1,1">
                 <GradientStop Color="#2C343F" Offset="0" />
@@ -267,7 +294,31 @@
             <SolidColorBrush x:Key="InfoSoftBrush" Color="#E7EEFD" />
             <SolidColorBrush x:Key="TechLineBrush" Color="#1A00738C" />
             <SolidColorBrush x:Key="TechGridBrush" Color="#0D00738C" />
-            <SolidColorBrush x:Key="TopEdgeBrush" Color="#99FFFFFF" />
+            <SolidColorBrush x:Key="TopEdgeBrush" Color="#B8FFFFFF" />
+            <RadialGradientBrush x:Key="BloomBrush" Center="1,0" GradientOrigin="0.82,0.02"
+                                 RadiusX="0.78" RadiusY="0.86">
+                <GradientStop Color="#1600738C" Offset="0" />
+                <GradientStop Color="#0000738C" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="BloomSoftBrush" Center="0,1" GradientOrigin="0.12,0.9"
+                                 RadiusX="0.7" RadiusY="0.8">
+                <GradientStop Color="#1200738C" Offset="0" />
+                <GradientStop Color="#00EEF2F7" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="RingGlowBrush" Center="0.5,0.4" GradientOrigin="0.5,0.4"
+                                 RadiusX="0.55" RadiusY="0.55">
+                <GradientStop Color="#1500738C" Offset="0" />
+                <GradientStop Color="#0000738C" Offset="1" />
+            </RadialGradientBrush>
+            <LinearGradientBrush x:Key="HeroTopLineBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#0000738C" Offset="0" />
+                <GradientStop Color="#B300738C" Offset="0.3" />
+                <GradientStop Color="#3300738C" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="DockSurfaceBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FEFFFFFF" Offset="0" />
+                <GradientStop Color="#F4F7FAFD" Offset="1" />
+            </LinearGradientBrush>
             <RadialGradientBrush x:Key="RadarGlowBrush">
                 <GradientStop Color="#2600738C" Offset="0" />
                 <GradientStop Color="#0000738C" Offset="1" />
@@ -477,6 +528,11 @@
             <SolidColorBrush x:Key="TechLineBrush" Color="Transparent" />
             <SolidColorBrush x:Key="TechGridBrush" Color="Transparent" />
             <SolidColorBrush x:Key="TopEdgeBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="BloomBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="BloomSoftBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="RingGlowBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="HeroTopLineBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="DockSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="RadarGlowBrush" Color="Transparent" />
             <SolidColorBrush x:Key="NebulaBrush" Color="Transparent" />
             <SolidColorBrush x:Key="GaugeGlowBrush" Color="Transparent" />
@@ -672,6 +728,17 @@
         <Setter Property="TextWrapping" Value="NoWrap" />
     </Style>
 
+    <!-- 摘要数字：比正文大一档、收紧字距，用于驱动中心等页面顶部的统计条 -->
+    <Style x:Key="StatValueStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="-20" />
+        <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="LineHeight" Value="38" />
+    </Style>
+
     <Style x:Key="LiveValueStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
         <Setter Property="FontSize" Value="40" />
@@ -712,8 +779,11 @@
         <Setter Property="Stroke" Value="{ThemeResource BorderBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Cut" Value="0" />
-        <Setter Property="Radius" Value="12" />
+        <Setter Property="Radius" Value="14" />
         <Setter Property="Padding" Value="18" />
+        <!-- 顶部 1px 高光：模仿 Fluent 卡片受光的上边缘，让平面卡片有轻微厚度 -->
+        <Setter Property="TopLineBrush" Value="{ThemeResource TopEdgeBrush}" />
+        <Setter Property="TopLineOpacity" Value="0.85" />
     </Style>
 
     <Style x:Key="TechHeroStyle" TargetType="controls:TechPanel">
@@ -721,8 +791,10 @@
         <Setter Property="Stroke" Value="{ThemeResource HeroBorderBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Cut" Value="0" />
-        <Setter Property="Radius" Value="16" />
+        <Setter Property="Radius" Value="18" />
         <Setter Property="Padding" Value="22,20" />
+        <Setter Property="TopLineBrush" Value="{ThemeResource HeroTopLineBrush}" />
+        <Setter Property="TopLineOpacity" Value="0.9" />
     </Style>
 
     <Style x:Key="TechInsetStyle" TargetType="controls:TechPanel">
@@ -1183,7 +1255,10 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <StackPanel x:Name="TitleBlock" Spacing="3" VerticalAlignment="Center">
+                        <StackPanel x:Name="TitleBlock" Spacing="5" VerticalAlignment="Center">
+                            <!-- 标题上方的短强调条：统一页面的视觉起手式，也强化当前页的层级 -->
+                            <Border Width="30" Height="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                    Background="{ThemeResource AccentGradientBrush}" />
                             <TextBlock x:Name="TitleText" Text="{TemplateBinding Title}"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Name="SubtitleText" Text="{TemplateBinding Subtitle}"

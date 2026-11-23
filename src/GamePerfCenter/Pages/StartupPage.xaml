@@ -9,6 +9,25 @@
     Background="Transparent">
 
     <Grid Padding="24,20,24,16" RowSpacing="10">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="WideLayout">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="900" />
+                    </VisualState.StateTriggers>
+                </VisualState>
+                <VisualState x:Name="NarrowLayout">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <!-- 窄窗口优先保证三个数字可读，来源说明让位 -->
+                        <Setter Target="SummaryHint.Visibility" Value="Collapsed" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -28,9 +47,12 @@
         <InfoBar x:Name="PageInfo" Grid.Row="1" IsOpen="False" Visibility="Collapsed" IsClosable="True" />
 
         <!-- 一眼看懂的摘要：自启数量、后台数量、Top 进程合计占用 -->
-        <Border Grid.Row="2" Background="{ThemeResource Surface2Brush}" CornerRadius="10" Padding="18,11">
-            <Grid ColumnSpacing="28">
+        <Border Grid.Row="2" Background="{ThemeResource CardSurfaceBrush}" CornerRadius="14"
+                BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1" Padding="20,12">
+            <Grid ColumnSpacing="20">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -38,27 +60,33 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                    <TextBlock x:Name="StartupCountText" Text="--" FontSize="20" FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextBrush}" />
+                    <TextBlock x:Name="StartupCountText" Text="--" FontSize="22" FontWeight="SemiBold"
+                               CharacterSpacing="-20" Foreground="{ThemeResource TextBrush}" />
                     <TextBlock Text="个自启项" Style="{StaticResource SecondaryTextStyle}"
                                VerticalAlignment="Bottom" Margin="0,0,0,2" />
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                    <TextBlock x:Name="BackgroundCountText" Text="--" FontSize="20" FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextBrush}" />
+                <Border Grid.Column="1" Width="1" Height="22" Background="{ThemeResource BorderBrush}"
+                        VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <TextBlock x:Name="BackgroundCountText" Text="--" FontSize="22" FontWeight="SemiBold"
+                               CharacterSpacing="-20" Foreground="{ThemeResource TextBrush}" />
                     <TextBlock Text="个后台进程" Style="{StaticResource SecondaryTextStyle}"
                                VerticalAlignment="Bottom" Margin="0,0,0,2" />
                 </StackPanel>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                    <TextBlock x:Name="BackgroundTotalText" Text="--" FontSize="20" FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextBrush}" />
+                <Border Grid.Column="3" Width="1" Height="22" Background="{ThemeResource BorderBrush}"
+                        VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <TextBlock x:Name="BackgroundTotalText" Text="--" FontSize="22" FontWeight="SemiBold"
+                               CharacterSpacing="-20" Foreground="{ThemeResource TextBrush}" />
                     <TextBlock Text="Top 进程合计" Style="{StaticResource SecondaryTextStyle}"
                                VerticalAlignment="Bottom" Margin="0,0,0,2" />
                 </StackPanel>
 
-                <TextBlock Grid.Column="3" Text="数据来自注册表 Run、启动文件夹与进程工作集"
+                <TextBlock x:Name="SummaryHint" Grid.Column="5" Text="数据来自注册表 Run、启动文件夹与进程工作集"
                            Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Right"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                            TextWrapping="NoWrap" />
