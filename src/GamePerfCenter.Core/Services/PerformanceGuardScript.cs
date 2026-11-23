@@ -2,7 +2,8 @@ namespace GamePerfCenter.Core.Services;
 
 /// <summary>
 /// 性能模式守护脚本。由应用写入 Tools 目录，不依赖外部 .ps1 文件：
-/// 优先使用联想 ITS 极客模式（检测到 pcm_mcp_server 时），否则切换 Windows 高性能电源计划。
+/// 优先使用联想 ITS 极客模式（检测到 pcm_mcp_server 时），
+/// 其他品牌统一使用 Windows“最佳性能”电源模式（overlay），失败再退回高性能/卓越性能电源计划。
 /// 只监听交流供电，轮询与重新应用都在用户权限下完成，不需要管理员。
 /// </summary>
 public static class PerformanceGuardScript
@@ -12,7 +13,8 @@ public static class PerformanceGuardScript
 # Keeps a vendor performance mode active while AC power is connected.
 # Providers:
 #   lenovo-its  - Lenovo ITS Geek mode (mode 4) through pcm_mcp_server
-#   power-plan  - Windows high / ultimate performance power scheme
+#   power-plan  - Windows Best performance power mode overlay; falls back to
+#                 the high / ultimate performance power scheme when unavailable
 # Runs as the signed-in user; no administrator rights required.
 
 param(
@@ -29,6 +31,7 @@ $log = Join-Path $here 'pcm-mode-lock.log'
 $MaxLogBytes = 131072
 
 $PcmServer = 'C:\ProgramData\Lenovo\LeMcpManager\servers\tai-pcm-mcp-server\pcm_mcp_server.exe'
+$BestPerformanceOverlay = 'ded574b5-45a0-4f42-8737-46345c09c238'
 $HighPerformance = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
 $UltimatePerformance = 'e9a42b02-d5df-448d-aa00-03f14749eb61'
 
@@ -133,21 +136,58 @@ function Set-LenovoIts {
     return ($status -match '"its_mode"\s*:\s*4')
 }
 
+function Set-WindowsPowerMode {
+    # Windows 11 (and 10 1809+) exposes a per-source "power mode" overlay.
+    # It is brand-neutral and applies to AC only, so it covers HP, Dell, ASUS,
+    # MSI, Acer, Razer and desktops without touching vendor tools.
+    try {
+        if (-not ('GamePerfCenterPowerOverlay' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class GamePerfCenterPowerOverlay
+{
+    [DllImport("powrprof.dll")]
+    public static extern uint PowerGetActualOverlayScheme(out Guid scheme);
+
+    [DllImport("powrprof.dll")]
+    public static extern uint PowerSetActiveOverlayScheme(Guid scheme);
+}
+'@ -ErrorAction Stop
+        }
+
+        $target = [Guid]$BestPerformanceOverlay
+        if ([GamePerfCenterPowerOverlay]::PowerSetActiveOverlayScheme($target) -ne 0) { return $false }
+
+        Start-Sleep -Milliseconds 200
+        $current = [Guid]::Empty
+        $null = [GamePerfCenterPowerOverlay]::PowerGetActualOverlayScheme([ref]$current)
+        return ($current -eq $target)
+    }
+    catch { return $false }
+}
+
 function Set-WindowsPowerPlan {
+    # Older builds without the power mode overlay: use a performance scheme
+    # that actually exists on this machine. Never fall back to Balanced.
     $schemes = (& powercfg /list 2>$null) -join "`n"
     $target = if ($schemes -match $UltimatePerformance) { $UltimatePerformance }
         elseif ($schemes -match $HighPerformance) { $HighPerformance }
-        else { 'SCHEME_MIN' }
+        else { '' }
+    if ($target -eq '') { return $false }
 
     & powercfg /setactive $target | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-        & powercfg /setactive SCHEME_MIN | Out-Null
-        $target = 'SCHEME_MIN'
-    }
-    if ($target -eq 'SCHEME_MIN') { return ($LASTEXITCODE -eq 0) }
+    if ($LASTEXITCODE -ne 0) { return $false }
 
     $active = ((& powercfg /getactivescheme 2>$null) -join ' ')
     return ($active -match $target)
+}
+
+function Set-WindowsPerformance {
+    if (Set-WindowsPowerMode) { return 'overlay' }
+    if (Set-WindowsPowerPlan) { return 'scheme' }
+    return ''
 }
 
 # Same mutex name as the original guard: old and new versions never run together.
@@ -169,10 +209,14 @@ while ($true) {
 
         if ($becameAc -or $heartbeat) {
             $reason = if ($becameAc) { 'AC connected' } else { 'heartbeat' }
-            $ok = if ($resolved -eq 'lenovo-its') { Set-LenovoIts } else { Set-WindowsPowerPlan }
-            if ($ok) {
+            $mode = if ($resolved -eq 'lenovo-its') {
+                if (Set-LenovoIts) { 'its' } else { '' }
+            }
+            else { Set-WindowsPerformance }
+
+            if ($mode -ne '') {
                 $lastApply = Get-Date
-                Write-Log "applied provider=$resolved reason=$reason"
+                Write-Log "applied provider=$resolved mode=$mode reason=$reason"
             }
             else {
                 Write-Log "apply failed provider=$resolved reason=$reason"

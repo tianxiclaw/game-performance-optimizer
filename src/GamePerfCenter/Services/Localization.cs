@@ -166,6 +166,9 @@ public static class Localization
             var value = text.Trim();
             if (value.Length < 2) return;
             if (value.Any(c => c >= 0x4E00 && c <= 0x9FFF)) return;
+            // 纯数字或符号（例如实时负载 “30”）不是英文译文；词表里恰好有 "30" 这类条目，
+            // 不排除会随实时数据随机误报。
+            if (!value.Any(char.IsAsciiLetter)) return;
             // 中英文都直接使用这些单位与缩写，不能算“残留英文”。
             if (LanguageNeutral.Contains(value)) return;
 
@@ -1108,10 +1111,10 @@ public static class Localization
         ["{0} · 心跳 {1}"] = "{0} · heartbeat {1}",
         ["{0} · 等待首次心跳"] = "{0} · waiting for first heartbeat",
         ["联想 ITS 极客模式"] = "Lenovo ITS Geek mode",
-        ["Windows 高性能电源计划"] = "Windows High performance power plan",
+        ["Windows 最佳性能模式"] = "Windows Best performance mode",
         ["当前提供方：{0}"] = "Current provider: {0}",
-        ["自动选择：检测到联想 ITS 时使用极客模式，否则切换到 Windows 高性能电源计划。不需要管理员权限。"] =
-            "Automatic: Geek mode when Lenovo ITS is present, otherwise the Windows High performance plan. No administrator rights needed.",
+        ["自动选择：检测到联想 ITS 时使用极客模式；其他品牌（惠普、戴尔、华硕等）使用 Windows 最佳性能模式。不需要管理员权限。"] =
+            "Automatic: Geek mode when Lenovo ITS is present; other brands (HP, Dell, ASUS, etc.) use the Windows Best performance mode. No administrator rights needed.",
         ["启动守护失败"] = "Could not start the guard",
         ["守护进程已启动，插电时会自动切换并保持性能模式。"] =
             "The guard is running and keeps performance mode on AC power.",

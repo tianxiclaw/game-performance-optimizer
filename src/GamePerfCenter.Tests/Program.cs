@@ -81,6 +81,11 @@ Check("Guard 写入内置脚本", guard.EnsureScript(out _) && File.Exists(guard
 var guardScript = File.ReadAllText(guard.ScriptPath);
 Check("Guard 脚本包含联想 ITS 提供方", guardScript.Contains("lenovo-its", StringComparison.OrdinalIgnoreCase));
 Check("Guard 脚本包含电源计划提供方", guardScript.Contains("power-plan", StringComparison.OrdinalIgnoreCase));
+Check("Guard 脚本优先使用电源模式 overlay",
+    guardScript.Contains("PowerSetActiveOverlayScheme", StringComparison.Ordinal));
+Check("Guard 脚本使用最佳性能模式 GUID",
+    guardScript.Contains("ded574b5-45a0-4f42-8737-46345c09c238", StringComparison.OrdinalIgnoreCase));
+Check("Guard 脚本记录应用方式", guardScript.Contains("mode=$mode", StringComparison.Ordinal));
 var guardBytes = File.ReadAllBytes(guard.ScriptPath);
 Check("Guard 脚本带 UTF-8 BOM",
     guardBytes.Length > 3 && guardBytes[0] == 0xEF && guardBytes[1] == 0xBB && guardBytes[2] == 0xBF);

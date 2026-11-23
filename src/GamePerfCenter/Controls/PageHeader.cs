@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GamePerfCenter.Services;
 
 namespace GamePerfCenter.Controls;
 
@@ -73,6 +74,9 @@ public sealed class PageHeader : ContentControl
             if (_xamlRoot is not null) _xamlRoot.Changed += OnXamlRootChanged;
         }
         Update();
+        // 操作区是延迟到模板应用后才挂进视觉树的；语言切换如果发生在页面加载前，
+        // 这里补一次翻译，避免英文界面里页头按钮仍显示中文。
+        Localization.Apply(this);
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)

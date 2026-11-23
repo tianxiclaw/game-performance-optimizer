@@ -60,8 +60,9 @@ public sealed partial class MainWindow
             EngineInfoBar.Message = Localization.T(_lastInfoMessage);
 
         // Dock 悬浮提示由指针事件即时写入，切换语言时直接收起，下一次悬浮会按新语言重建。
-        if (DockHintHost.Visibility == Visibility.Visible)
-            DockHintHost.Visibility = Visibility.Collapsed;
+        // 同时清空旧文案，避免提示已隐藏时仍在英文界面里残留上一个语言。
+        DockHintHost.Visibility = Visibility.Collapsed;
+        DockHintText.Text = "";
 
         var title = Localization.T("游戏性能优化中心");
         Title = title;

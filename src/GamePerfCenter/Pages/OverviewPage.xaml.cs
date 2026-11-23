@@ -282,7 +282,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
     private static string DescribeProvider(string provider)
         => provider == PerformanceGuardService.ProviderLenovo
             ? Localization.T("联想 ITS 极客模式")
-            : Localization.T("Windows 高性能电源计划");
+            : Localization.T("Windows 最佳性能模式");
 
     private async void GuardToggle_Toggled(object sender, RoutedEventArgs e)
     {
@@ -364,7 +364,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         }
         panel.Children.Add(new TextBlock
         {
-            Text = Localization.T("自动选择：检测到联想 ITS 时使用极客模式，否则切换到 Windows 高性能电源计划。不需要管理员权限。"),
+            Text = Localization.T("自动选择：检测到联想 ITS 时使用极客模式；其他品牌（惠普、戴尔、华硕等）使用 Windows 最佳性能模式。不需要管理员权限。"),
             Opacity = 0.7,
             FontSize = 12,
             TextWrapping = TextWrapping.Wrap,
