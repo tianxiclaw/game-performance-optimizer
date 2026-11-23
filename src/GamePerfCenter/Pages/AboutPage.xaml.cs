@@ -81,7 +81,7 @@ public sealed partial class AboutPage : Page, IThemeAware
             {
                 XamlRoot = XamlRoot,
                 Title = "赞赏码缺失",
-                Content = $"未找到赞赏码图片：\n{AppPaths.SupportImagePath}\n\n请确认程序目录中的 赞赏码.png 未被删除。",
+                Content = $"未找到赞赏码图片：\n{AppPaths.SupportImagePath}\n\n请确认程序目录中的 support-qr.png 未被删除。",
                 CloseButtonText = "知道了"
             }.ShowAsync();
             return;

@@ -126,7 +126,7 @@ public sealed partial class StartupPage : Page, IThemeAware
         try
         {
             var folder = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-            Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"\"{folder}\"", UseShellExecute = true });
+            FileExplorerService.OpenFolder(folder);
         }
         catch (Exception ex)
         {

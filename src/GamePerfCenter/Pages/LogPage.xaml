@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="GamePerfCenter.Pages.LogPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -54,7 +54,7 @@
                 <FontIcon Glyph="&#xE7C3;" FontSize="14" Foreground="{ThemeResource AccentBrush}"
                           VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
-                    <TextBlock x:Name="LogPathText" Style="{StaticResource MonoTextStyle}" FontSize="11.5"
+                    <TextBlock x:Name="LogPathText" Style="{StaticResource MonoTextStyle}" FontSize="12"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                     <TextBlock x:Name="LogMetaText" Text="等待日志..."
                                Style="{StaticResource CaptionTextStyle}" TextWrapping="NoWrap"

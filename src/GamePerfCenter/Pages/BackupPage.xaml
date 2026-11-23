@@ -68,7 +68,7 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Spacing="3" VerticalAlignment="Center">
-                                            <TextBlock Text="{x:Bind Name}" FontSize="13.5" FontWeight="SemiBold"
+                                            <TextBlock Text="{x:Bind Name}" FontSize="14" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource TextBrush}"
                                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                                             <StackPanel Orientation="Horizontal" Spacing="14">

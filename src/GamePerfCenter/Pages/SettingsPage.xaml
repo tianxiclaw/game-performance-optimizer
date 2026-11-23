@@ -83,8 +83,11 @@
                                             <StackPanel Spacing="7">
                                                 <Border Height="34" CornerRadius="7"
                                                         Background="{ThemeResource DeepPreviewBrush}"
-                                                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1" />
-                                                <TextBlock Text="深空" FontSize="12.5" FontWeight="SemiBold"
+                                                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
+                                                    <Border Height="1" Margin="9,0" VerticalAlignment="Top"
+                                                            Background="{ThemeResource TopEdgeBrush}" Opacity="0.7" />
+                                                </Border>
+                                                <TextBlock Text="深空" FontSize="13" FontWeight="SemiBold"
                                                            Foreground="{ThemeResource TextBrush}" TextWrapping="NoWrap" />
                                                 <TextBlock Text="纯本地渐变" Style="{StaticResource CaptionTextStyle}"
                                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -97,8 +100,11 @@
                                             <StackPanel Spacing="7">
                                                 <Border Height="34" CornerRadius="7"
                                                         Background="{ThemeResource MicaPreviewBrush}"
-                                                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1" />
-                                                <TextBlock Text="云母" FontSize="12.5" FontWeight="SemiBold"
+                                                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
+                                                    <Border Height="1" Margin="9,0" VerticalAlignment="Top"
+                                                            Background="{ThemeResource TopEdgeBrush}" Opacity="0.7" />
+                                                </Border>
+                                                <TextBlock Text="云母" FontSize="13" FontWeight="SemiBold"
                                                            Foreground="{ThemeResource TextBrush}" TextWrapping="NoWrap" />
                                                 <TextBlock Text="静态磨砂" Style="{StaticResource CaptionTextStyle}"
                                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -111,8 +117,11 @@
                                             <StackPanel Spacing="7">
                                                 <Border Height="34" CornerRadius="7"
                                                         Background="{ThemeResource MicaAltPreviewBrush}"
-                                                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1" />
-                                                <TextBlock Text="云母 Alt" FontSize="12.5" FontWeight="SemiBold"
+                                                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
+                                                    <Border Height="1" Margin="9,0" VerticalAlignment="Top"
+                                                            Background="{ThemeResource TopEdgeBrush}" Opacity="0.7" />
+                                                </Border>
+                                                <TextBlock Text="云母 Alt" FontSize="13" FontWeight="SemiBold"
                                                            Foreground="{ThemeResource TextBrush}" TextWrapping="NoWrap" />
                                                 <TextBlock Text="加深底色" Style="{StaticResource CaptionTextStyle}"
                                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -125,8 +134,11 @@
                                             <StackPanel Spacing="7">
                                                 <Border Height="34" CornerRadius="7"
                                                         Background="{ThemeResource GlassPreviewBrush}"
-                                                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1" />
-                                                <TextBlock Text="液态玻璃" FontSize="12.5" FontWeight="SemiBold"
+                                                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
+                                                    <Border Height="1" Margin="9,0" VerticalAlignment="Top"
+                                                            Background="{ThemeResource TopEdgeBrush}" Opacity="0.9" />
+                                                </Border>
+                                                <TextBlock Text="液态玻璃" FontSize="13" FontWeight="SemiBold"
                                                            Foreground="{ThemeResource TextBrush}" TextWrapping="NoWrap" />
                                                 <TextBlock Text="实时透光" Style="{StaticResource CaptionTextStyle}"
                                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -243,7 +255,7 @@
                                             Style="{StaticResource GhostButtonStyle}" Click="CopyPath_Click"
                                             ToolTipService.ToolTip="复制完整路径" />
                                 </Grid>
-                                <TextBlock x:Name="BaseDirText" Style="{StaticResource MonoTextStyle}" FontSize="11.5"
+                                <TextBlock x:Name="BaseDirText" Style="{StaticResource MonoTextStyle}" FontSize="12"
                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Spacing="5">
@@ -254,7 +266,7 @@
                                             Style="{StaticResource GhostButtonStyle}" Click="CopyPath_Click"
                                             ToolTipService.ToolTip="复制完整路径" />
                                 </Grid>
-                                <TextBlock x:Name="ConfigPathText" Style="{StaticResource MonoTextStyle}" FontSize="11.5"
+                                <TextBlock x:Name="ConfigPathText" Style="{StaticResource MonoTextStyle}" FontSize="12"
                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
 
@@ -274,7 +286,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Name="ExportButton" Content="导出便携包"
                                         Style="{StaticResource AccentButtonStyle}" Click="Export_Click" />
-                                <Button x:Name="OpenExportButton" Content="打开导出位置" IsEnabled="False"
+                                <Button x:Name="OpenExportButton" Content="打开导出位置"
                                         Style="{StaticResource GhostButtonStyle}" Click="OpenExport_Click" />
                             </StackPanel>
                             <TextBlock x:Name="ExportStatus" Text="尚未导出便携包"

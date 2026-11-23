@@ -5,10 +5,10 @@ namespace GamePerfCenter.Services;
 public static class AppPaths
 {
     public static string BaseDir { get; } = AppContext.BaseDirectory;
-    public static string EnginePath => Path.Combine(BaseDir, "游戏性能优化.ps1");
+    public static string EnginePath => Path.Combine(BaseDir, "engine.ps1");
     public static string BridgePath => Path.Combine(BaseDir, "engine-bridge.ps1");
-    public static string SupportImagePath => Path.Combine(BaseDir, "赞赏码.png");
-    public static string ReadmePath => Path.Combine(BaseDir, "使用说明.txt");
+    public static string SupportImagePath => Path.Combine(BaseDir, "support-qr.png");
+    public static string ReadmePath => Path.Combine(BaseDir, "USAGE.txt");
     public static string DataDir => Path.Combine(BaseDir, "data");
     public static string BackupDir => Path.Combine(BaseDir, "backups");
     public static string DiagnosticsDir => Path.Combine(BaseDir, "diagnostics");

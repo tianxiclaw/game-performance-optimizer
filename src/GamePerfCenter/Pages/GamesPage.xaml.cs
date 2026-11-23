@@ -375,12 +375,7 @@ public sealed partial class GamesPage : Page, IThemeAware
         if (_selected?.Exe is not { Length: > 0 } exe) return;
         try
         {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"/select,\"{exe}\"",
-                UseShellExecute = true
-            });
+            FileExplorerService.Reveal(exe);
         }
         catch (Exception ex)
         {

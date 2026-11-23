@@ -1,5 +1,5 @@
 ﻿# 游戏性能优化中心 · WinUI 3 引擎桥
-# 通过标准输入输出接收 JSON 命令，复用 游戏性能优化.ps1 的全部引擎逻辑。
+# 通过标准输入输出接收 JSON 命令，复用 engine.ps1 的全部引擎逻辑。
 # 该进程由 GUI 以隐藏窗口启动，不直接面向用户。
 
 param(
@@ -64,7 +64,7 @@ function Write-Host {
 }
 
 
-$engine = Join-Path $PSScriptRoot '游戏性能优化.ps1'
+$engine = Join-Path $PSScriptRoot 'engine.ps1'
 if (-not (Test-Path -LiteralPath $engine)) {
     # 兜底：脚本若被另存为无 BOM 的 UTF-8，在非 UTF-8 代码页上中文文件名会解码成乱码。
     # 此时直接枚举同目录下的引擎脚本，避免仅因文件名乱码而误报“引擎缺失”。

@@ -130,18 +130,9 @@ public sealed partial class BackupPage : Page, IThemeAware
         try
         {
             if (!string.IsNullOrEmpty(backup.Path) && File.Exists(backup.Path))
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"/select,\"{backup.Path}\"",
-                    UseShellExecute = true
-                });
-            }
+                FileExplorerService.Reveal(backup.Path);
             else
-            {
                 OpenFolder(AppPaths.BackupDir);
-            }
         }
         catch (Exception ex)
         {
@@ -245,8 +236,7 @@ public sealed partial class BackupPage : Page, IThemeAware
     {
         try
         {
-            Directory.CreateDirectory(path);
-            Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"\"{path}\"", UseShellExecute = true });
+            FileExplorerService.OpenFolder(path);
         }
         catch (Exception ex)
         {

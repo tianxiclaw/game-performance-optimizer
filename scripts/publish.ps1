@@ -3,9 +3,9 @@
     构建发布产物：WinUI 3 便携目录 / zip，以及单文件 CLI。
 
 .DESCRIPTION
-    - 构建中间产物统一放在 dist\.build，不再散落在 dist 根目录
-    - 最终发布件固定输出到「发布\游戏性能优化中心」，与程序目录放在一起
-    - 每次同时生成带版本号的 zip 和固定名称的「游戏性能优化中心_便携版_最新.zip」
+    - 构建中间产物统一放在 dist\build，不再散落在 dist 根目录
+    - 最终发布件固定输出到「release\GamePerfCenter」，与程序目录放在一起
+    - 每次同时生成带版本号的 zip 和固定名称的「GamePerfCenter_portable.zip」
     - 只发布 WinUI 3 主程序；旧版 WinForms 入口已归档，不再随包分发
     - CLI 以单文件方式发布，附带引擎脚本
     - 生成 SHA256.txt；可选调用 signtool 对主程序签名
@@ -17,7 +17,7 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 -Runtime win-arm64
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 -OutputDir D:\发布
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 -OutputDir D:\release
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 -Sign `
@@ -48,8 +48,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $repo 'dist'
-$build = Join-Path $dist '.build'
-if (-not $OutputDir) { $OutputDir = Join-Path $repo '发布\游戏性能优化中心' }
+$build = Join-Path $dist 'build'
+if (-not $OutputDir) { $OutputDir = Join-Path $repo 'release\GamePerfCenter' }
 if (-not [IO.Path]::IsPathRooted($OutputDir)) { $OutputDir = Join-Path $repo $OutputDir }
 $OutputDir = [IO.Path]::GetFullPath($OutputDir)
 $proj = Join-Path $repo 'src\GamePerfCenter\GamePerfCenter.csproj'
@@ -200,7 +200,7 @@ function Set-IssVersion([string]$Root) {
     return $count
 }
 
-$issFixed = Set-IssVersion (Join-Path $repo '安装包')
+$issFixed = Set-IssVersion (Join-Path $repo 'installer')
 if ($issFixed -gt 0) { Write-Host "    已同步 $issFixed 个 Inno Setup 脚本版本号" -ForegroundColor DarkGray }
 
 if ($Runtime -eq 'win-arm64' -and $SignAll) { Write-Host '    ARM64 产物同样可以签名。' -ForegroundColor DarkGray }
@@ -231,10 +231,10 @@ if (-not $SkipWinUI) {
 }
 
 $runtimeSuffix = if ($Runtime -eq 'win-x64') { '' } else { '_arm64' }
-$stage = Join-Path $build ("游戏性能优化中心_v$Version$runtimeSuffix")
+$stage = Join-Path $build ("GamePerfCenter_v$Version$runtimeSuffix")
 $publishDir = Join-Path $build $Runtime
-$zip = Join-Path $OutputDir ("游戏性能优化中心_v$Version${runtimeSuffix}_便携版.zip")
-$latestZip = Join-Path $OutputDir '游戏性能优化中心_便携版_最新.zip'
+$zip = Join-Path $OutputDir ("GamePerfCenter_v$Version${runtimeSuffix}_portable.zip")
+$latestZip = Join-Path $OutputDir 'GamePerfCenter_portable.zip'
 
 New-Item -ItemType Directory -Path $build -Force | Out-Null
 New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
@@ -343,7 +343,7 @@ if (-not $SkipWinUI) {
 
 if (-not $SkipCli) {
     $cliDir = Join-Path $build ("cli\$Runtime")
-    $cliZip = Join-Path $OutputDir ("游戏性能优化中心_CLI_v$Version`_$Runtime.zip")
+    $cliZip = Join-Path $OutputDir ("GamePerfCenter_CLI_v$Version`_$Runtime.zip")
     if ((Test-Path -LiteralPath $cliDir) -and -not $Force) {
         throw "CLI 目录已存在：$cliDir。确认要覆盖时加 -Force。"
     }

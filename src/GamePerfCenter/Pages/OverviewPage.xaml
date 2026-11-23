@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="GamePerfCenter.Pages.OverviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -341,7 +341,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="2">
-                                <TextBlock Text="上次优化" FontSize="13.5" FontWeight="SemiBold"
+                                <TextBlock Text="上次优化" FontSize="14" FontWeight="SemiBold"
                                            Foreground="{ThemeResource TextBrush}" />
                                 <TextBlock x:Name="LastApplyText" Text="还没有优化记录"
                                            Style="{StaticResource SecondaryTextStyle}"
@@ -361,7 +361,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="2">
-                                <TextBlock Text="安全与存储" FontSize="13.5" FontWeight="SemiBold"
+                                <TextBlock Text="安全与存储" FontSize="14" FontWeight="SemiBold"
                                            Foreground="{ThemeResource TextBrush}" />
                                 <TextBlock x:Name="SecurityText" Text="正在检查..."
                                            Style="{StaticResource SecondaryTextStyle}"

@@ -19,6 +19,8 @@ public sealed class SettingsService
     public bool NotifyDriver { get; set; } = true;
     /// <summary>关闭界面动效：数值滚动与入场淡入直接跳到终态。</summary>
     public bool ReduceMotion { get; set; }
+    /// <summary>上一次便携包的导出目录；为空时“打开导出位置”回退到桌面。</summary>
+    public string LastExportDir { get; set; } = "";
 
     /// <summary>命令面板的最近使用记录，最多 8 条，只存命令 Id。</summary>
     public List<string> CommandRecents { get; private set; } = new();
@@ -52,6 +54,7 @@ public sealed class SettingsService
             MinimizeToTray = GetBool(nameof(MinimizeToTray), false);
             NotifyDriver = GetBool(nameof(NotifyDriver), true);
             ReduceMotion = GetBool(nameof(ReduceMotion), false);
+            LastExportDir = GetString(nameof(LastExportDir), "");
 
             CommandRecents = new List<string>();
             if (_root[nameof(CommandRecents)] is JsonArray array)
@@ -81,6 +84,7 @@ public sealed class SettingsService
             _root[nameof(MinimizeToTray)] = MinimizeToTray;
             _root[nameof(NotifyDriver)] = NotifyDriver;
             _root[nameof(ReduceMotion)] = ReduceMotion;
+            _root[nameof(LastExportDir)] = LastExportDir;
             var recents = new JsonArray();
             foreach (var id in CommandRecents) recents.Add(id);
             _root[nameof(CommandRecents)] = recents;

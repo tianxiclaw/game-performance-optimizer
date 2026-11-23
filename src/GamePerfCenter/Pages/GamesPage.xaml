@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="GamePerfCenter.Pages.GamesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -178,14 +178,14 @@
                                         <Grid>
                                             <Image x:Name="DetailIcon" Width="58" Height="58" Stretch="Uniform"
                                                    Visibility="Collapsed" />
-                                            <TextBlock x:Name="DetailMonogram" Text="?" FontSize="23" FontWeight="SemiBold"
+                                            <TextBlock x:Name="DetailMonogram" Text="?" FontSize="24" FontWeight="SemiBold"
                                                        FontFamily="{StaticResource MonoFontFamily}"
                                                        Foreground="{ThemeResource AccentBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Grid>
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-                                        <TextBlock x:Name="DetailName" Text="游戏" FontSize="21" FontWeight="SemiBold"
+                                        <TextBlock x:Name="DetailName" Text="游戏" FontSize="22" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource TextBrush}" TextWrapping="Wrap"
                                                    MaxLines="2" TextTrimming="CharacterEllipsis" />
                                         <StackPanel Orientation="Horizontal" Spacing="6">

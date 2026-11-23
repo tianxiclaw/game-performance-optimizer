@@ -4,7 +4,7 @@
 
 按本机硬件生成优化项，应用前自动备份原值，每一项都能还原。WinUI 3 原生界面，便携免安装，无遥测、无后台上传。
 
-[**下载最新便携版**](https://github.com/tianxiclaw/game-performance-optimizer/releases/latest) · [使用说明](使用说明.txt) · [问题反馈](https://github.com/tianxiclaw/game-performance-optimizer/issues)
+[**下载最新便携版**](https://github.com/tianxiclaw/game-performance-optimizer/releases/latest) · [使用说明](USAGE.txt) · [问题反馈](https://github.com/tianxiclaw/game-performance-optimizer/issues)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6.svg)](#系统要求)
@@ -114,19 +114,19 @@ WinUI 3 界面会按系统缩放自动适配，无需额外设置；如果异常
 
 ```powershell
 # 交互式控制台
-powershell -ExecutionPolicy Bypass -File .\游戏性能优化.ps1
+powershell -ExecutionPolicy Bypass -File .\engine.ps1
 
 # 导出当前硬件与各项状态（只读）
-powershell -ExecutionPolicy Bypass -File .\游戏性能优化.ps1 -Status -OutFile status.json
+powershell -ExecutionPolicy Bypass -File .\engine.ps1 -Status -OutFile status.json
 
 # 预演推荐项，不写入系统
-powershell -ExecutionPolicy Bypass -File .\游戏性能优化.ps1 -DryRun -ApplyRecommended
+powershell -ExecutionPolicy Bypass -File .\engine.ps1 -DryRun -ApplyRecommended
 
 # 撤销最近一次应用
-powershell -ExecutionPolicy Bypass -File .\游戏性能优化.ps1 -RestoreLatest
+powershell -ExecutionPolicy Bypass -File .\engine.ps1 -RestoreLatest
 
 # 按时间倒序回放全部备份
-powershell -ExecutionPolicy Bypass -File .\游戏性能优化.ps1 -RestoreAll
+powershell -ExecutionPolicy Bypass -File .\engine.ps1 -RestoreAll
 ```
 
 常用参数：
@@ -180,10 +180,10 @@ gpc audio restore
 | `src/GamePerfCenter/engine-bridge.ps1` | 界面与 PowerShell 引擎的常驻进程桥 |
 | `src/GamePerfCenter.Core/` | 共享核心：驱动清单 / 操作、优化项执行、备份还原、音频静音保护 |
 | `src/GamePerfCenter.Cli/` | `gpc` 单文件 CLI，复用 Core 能力 |
-| `游戏性能优化.ps1` | 引擎：优化项定义、硬件检测、状态检查、诊断与快照 |
+| `engine.ps1` | 引擎：优化项定义、硬件检测、状态检查、诊断与快照 |
 | `docs/legacy/` | 已停用的 WinForms 旧界面与启动器，仅作历史归档，不再随包分发 |
-| `赞赏码.png` | 支持作者（可选） |
-| `使用说明.txt` | 随包分发的说明 |
+| `support-qr.png` | 支持作者（可选） |
+| `USAGE.txt` | 随包分发的说明 |
 | `docs/` | README 截图 |
 | `scripts/publish.ps1` | 构建 WinUI 便携包与单文件 CLI，生成 SHA256，可选代码签名 |
 | `scripts/install-local.ps1` | 把最新构建同步到桌面快捷方式指向的安装目录 |
@@ -214,21 +214,21 @@ src\GamePerfCenter\bin\x64\Release\net10.0-windows10.0.19041.0\win-x64\GamePerfC
 
 ## 发布产物
 
-发布件固定输出到仓库根目录的 `发布` 文件夹：
+发布件固定输出到仓库根目录的 `release` 文件夹：
 
 | 文件 | 用途 |
 | --- | --- |
-| `游戏性能优化中心_便携版_最新.zip` | 固定名称，始终是最新构建，适合直接分享 |
-| `游戏性能优化中心_v<版本>_便携版.zip` | 带版本号，便于归档和回滚 |
-| `游戏性能优化中心_CLI_v<版本>_win-x64.zip` | 单文件 CLI |
+| `GamePerfCenter_portable.zip` | 固定名称，始终是最新构建，适合直接分享 |
+| `GamePerfCenter_v<版本>_portable.zip` | 带版本号，便于归档和回滚 |
+| `GamePerfCenter_CLI_v<版本>_win-x64.zip` | 单文件 CLI |
 
-构建中间产物统一放在 `dist\.build`，可以随时删除。
+构建中间产物统一放在 `dist\build`，可以随时删除。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1
 ```
 
-需要换位置时用 `-OutputDir` 指定；不指定时始终是 `发布`。
+需要换位置时用 `-OutputDir` 指定；不指定时始终是 `release`。
 
 版本号采用年份 + 年内改动序号：2026 年第 1 次改动为 `26.1`，之后依次为 `26.2`、`26.3`，跨年后从 `27.1` 重新计数。修复 Bug、完善体验的更新沿用当前版本号，不单独递增；只有新增功能或需要区分归档时才升版本。
 
@@ -236,13 +236,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1
 
 ## 本地安装
 
-桌面快捷方式指向仓库内的稳定安装目录 `发布\游戏性能优化中心`。发布新版本后执行：
+桌面快捷方式指向仓库内的稳定安装目录 `release\GamePerfCenter`。发布新版本后执行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-local.ps1
 ```
 
-脚本会从 `发布` 或 `dist\.build` 里挑选版本号最高的构建覆盖到该目录，保留 `data`、`backups`、`diagnostics` 与 `gui-settings.json`，并校正快捷方式指向。更新前需先关闭程序。
+脚本会从 `release` 或 `dist\build` 里挑选版本号最高的构建覆盖到该目录，保留 `data`、`backups`、`diagnostics` 与 `gui-settings.json`，并校正快捷方式指向。更新前需先关闭程序。
 
 ## 兼容性
 
@@ -262,7 +262,7 @@ Keywords: Windows game optimizer, gaming performance tweaks, FPS and latency, Po
 
 点一个 Star、提一个 Issue，或者把项目分享给需要的人，同样是对这个项目最直接的帮助。
 
-<img src="赞赏码.png" width="260" alt="赞赏码">
+<img src="support-qr.png" width="260" alt="赞赏码">
 
 ## 免责声明
 

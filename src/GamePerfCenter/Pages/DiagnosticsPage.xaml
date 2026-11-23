@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="GamePerfCenter.Pages.DiagnosticsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -92,7 +92,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="2">
-                                <TextBlock Text="内存构成" FontSize="14.5" FontWeight="SemiBold"
+                                <TextBlock Text="内存构成" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{ThemeResource TextBrush}" />
                                 <TextBlock x:Name="MemoryStamp" Text="正在读取内存构成..."
                                            Style="{StaticResource CaptionTextStyle}" />
@@ -116,50 +116,50 @@
 
                             <StackPanel Spacing="2">
                                 <TextBlock Text="物理使用" Style="{StaticResource TechLabelStyle}" />
-                                <TextBlock x:Name="MemUsedValue" Text="--" FontSize="13.5"
+                                <TextBlock x:Name="MemUsedValue" Text="--" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Spacing="2">
                                 <TextBlock Text="可用" Style="{StaticResource TechLabelStyle}" />
-                                <TextBlock x:Name="MemAvailableValue" Text="--" FontSize="13.5"
+                                <TextBlock x:Name="MemAvailableValue" Text="--" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="2">
                                 <TextBlock Text="待机缓存" Style="{StaticResource TechLabelStyle}" />
-                                <TextBlock x:Name="MemStandbyValue" Text="--" FontSize="13.5"
+                                <TextBlock x:Name="MemStandbyValue" Text="--" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Grid.Column="3" Spacing="2">
                                 <TextBlock Text="已提交" Style="{StaticResource TechLabelStyle}" />
-                                <TextBlock x:Name="MemCommittedValue" Text="--" FontSize="13.5"
+                                <TextBlock x:Name="MemCommittedValue" Text="--" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Spacing="2">
                                 <TextBlock Text="分页池" Style="{StaticResource TechLabelStyle}" />
-                                <TextBlock x:Name="MemPagedPoolValue" Text="--" FontSize="13.5"
+                                <TextBlock x:Name="MemPagedPoolValue" Text="--" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
                                 <TextBlock Text="非分页池" Style="{StaticResource TechLabelStyle}" />
-                                <TextBlock x:Name="MemNonPagedPoolValue" Text="--" FontSize="13.5"
+                                <TextBlock x:Name="MemNonPagedPoolValue" Text="--" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Grid.Row="1" Grid.Column="2" Spacing="2">
                                 <TextBlock Text="空闲页" Style="{StaticResource TechLabelStyle}" />
-                                <TextBlock x:Name="MemFreeValue" Text="--" FontSize="13.5"
+                                <TextBlock x:Name="MemFreeValue" Text="--" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Grid.Row="1" Grid.Column="3" Spacing="2">
                                 <TextBlock Text="进程合计" Style="{StaticResource TechLabelStyle}" />
-                                <TextBlock x:Name="MemProcessTotalValue" Text="--" FontSize="13.5"
+                                <TextBlock x:Name="MemProcessTotalValue" Text="--" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
@@ -208,7 +208,7 @@
                             <DataTemplate x:DataType="models:DiagGroup">
                                 <StackPanel Spacing="7" Margin="0,10,0,12">
                                     <Grid ColumnSpacing="10">
-                                        <TextBlock Text="{x:Bind Name}" FontSize="14.5" FontWeight="SemiBold"
+                                        <TextBlock Text="{x:Bind Name}" FontSize="15" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource TextBrush}" TextWrapping="NoWrap" />
                                         <TextBlock Text="{x:Bind Hint}" HorizontalAlignment="Right"
                                                    Style="{StaticResource TechCodeStyle}" VerticalAlignment="Center" />
@@ -236,7 +236,7 @@
                                                     </StackPanel>
                                                     <TextBlock Grid.Column="2" Text="{x:Bind LevelText}"
                                                                Foreground="{x:Bind Level, Converter={StaticResource LevelBrush}}"
-                                                               FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Top"
+                                                               FontSize="12" FontWeight="SemiBold" VerticalAlignment="Top"
                                                                Margin="0,2,0,0" />
                                                 </Grid>
                                             </DataTemplate>

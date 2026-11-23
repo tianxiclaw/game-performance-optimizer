@@ -15,8 +15,8 @@ dist/
 .vs/
 .tmp/
 
-# 打包产物（固定输出到 发布/，便携包另通过 Release 发布）
-发布/
+# 打包产物（固定输出到 release/，便携包另通过 Release 发布）
+release/
 *.zip
 
 # 临时文件

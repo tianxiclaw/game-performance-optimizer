@@ -299,13 +299,7 @@ private async void Run_Click(object sender, RoutedEventArgs e) => await RunDiagn
     {
         try
         {
-            Directory.CreateDirectory(AppPaths.DiagnosticsDir);
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"\"{AppPaths.DiagnosticsDir}\"",
-                UseShellExecute = true
-            });
+            FileExplorerService.OpenFolder(AppPaths.DiagnosticsDir);
         }
         catch (Exception ex)
         {

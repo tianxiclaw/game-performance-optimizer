@@ -109,7 +109,7 @@ public sealed class PageHeader : ContentControl
 
         if (compact)
         {
-            _title.FontSize = 21;
+            _title.FontSize = 22;
             _title.CharacterSpacing = -6;
             _subtitle.Visibility = Visibility.Collapsed;
             _root.ColumnSpacing = 12;

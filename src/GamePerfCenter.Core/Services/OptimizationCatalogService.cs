@@ -37,14 +37,14 @@ public sealed class OptimizationCatalogService
 
     private static string LocateEngine(string startDirectory)
     {
-        var candidates = new List<string> { Path.Combine(startDirectory, "游戏性能优化.ps1") };
+        var candidates = new List<string> { Path.Combine(startDirectory, "engine.ps1") };
         var current = new DirectoryInfo(startDirectory);
         for (var i = 0; i < 6 && current.Parent is not null; i++)
         {
             current = current.Parent;
-            candidates.Add(Path.Combine(current.FullName, "游戏性能优化.ps1"));
+            candidates.Add(Path.Combine(current.FullName, "engine.ps1"));
         }
-        candidates.Add(Path.Combine(Environment.CurrentDirectory, "游戏性能优化.ps1"));
+        candidates.Add(Path.Combine(Environment.CurrentDirectory, "engine.ps1"));
 
         foreach (var candidate in candidates)
             if (File.Exists(candidate)) return candidate;

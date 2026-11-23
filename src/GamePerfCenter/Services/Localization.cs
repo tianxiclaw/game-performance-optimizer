@@ -979,6 +979,7 @@ public static class Localization
         ["一键导出当前程序为便携 ZIP，自动排除本机设置、备份、诊断与日志。"] =
             "Export the program as a portable ZIP, excluding local settings, backups, diagnostics and logs.",
         ["尚未导出便携包"] = "No portable package exported yet",
+        ["上次导出位置"] = "Last export location",
         ["版本与更新"] = "Version & updates",
         ["WinUI 3 便携版 · 自包含运行，无需安装 .NET"] = "WinUI 3 portable · self-contained, no .NET install needed",
         ["界面框架 WinUI 3（Windows App SDK）"] =

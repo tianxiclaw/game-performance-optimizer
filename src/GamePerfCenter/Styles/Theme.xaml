@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -166,6 +166,24 @@
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#04141A" />
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#22D3EE" />
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#22D3EE" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#22D3EE" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#6BE6F5" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="#12AFC4" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressed" Color="#12AFC4" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillDisabled" Color="#4E5866" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokeDisabled" Color="#4E5866" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStroke" Color="#48515E" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFill" Color="#00000000" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePointerOver" Color="#A3AAB5" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPointerOver" Color="#171B21" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePressed" Color="#22D3EE" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPressed" Color="#171B21" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokeDisabled" Color="#4E5866" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillDisabled" Color="#00000000" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#04141A" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="#04141A" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="#04141A" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillDisabled" Color="#A3AAB5" />
             <SolidColorBrush x:Key="ToolTipBackground" Color="#0B0D11" />
             <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#303845" />
             <SolidColorBrush x:Key="ToolTipForeground" Color="#F4F6F9" />
@@ -357,6 +375,24 @@
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#00738C" />
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#00738C" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#0E7490" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#0E7490" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="#005A70" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressed" Color="#005A70" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillDisabled" Color="#7C8A9C" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokeDisabled" Color="#7C8A9C" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStroke" Color="#8996A9" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFill" Color="#00000000" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePointerOver" Color="#4C596C" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPointerOver" Color="#EDF2F8" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePressed" Color="#00738C" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPressed" Color="#EDF2F8" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokeDisabled" Color="#94A3B8" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillDisabled" Color="#00000000" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillDisabled" Color="#FFFFFF" />
             <SolidColorBrush x:Key="ToolTipBackground" Color="#FFFFFF" />
             <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#C2CBD8" />
             <SolidColorBrush x:Key="ToolTipForeground" Color="#111824" />
@@ -503,6 +539,15 @@
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStroke" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFill" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPointerOver" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokePressed" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillPressed" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseStrokeDisabled" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseFillDisabled" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="{ThemeResource SystemColorHighlightTextColor}" />
 
             <SolidColorBrush x:Key="ToolTipBackground" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ToolTipBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
@@ -578,27 +623,29 @@
 
     <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
-        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{ThemeResource SubTextBrush}" />
-        <Setter Property="LineHeight" Value="19" />
+        <Setter Property="LineHeight" Value="20" />
     </Style>
 
+    <!-- 字号统一为整数档位（10/11/12/13/14），避免 125%、150% 缩放下的半像素发虚。 -->
     <Style x:Key="CaptionTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{ThemeResource MutedTextBrush}" />
+        <Setter Property="LineHeight" Value="16" />
     </Style>
 
     <Style x:Key="MonoTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{ThemeResource SubTextBrush}" />
     </Style>
 
     <!-- 小号辅助标签：沿用界面字体，不再用等宽大写字距营造“控制台”感 -->
     <Style x:Key="TechLabelStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{ThemeResource SubTextBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
     </Style>
@@ -653,7 +700,7 @@
 
     <Style x:Key="PathTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}" />
-        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontSize" Value="11" />
         <Setter Property="Foreground" Value="{ThemeResource SubTextBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -766,6 +813,9 @@
     </ControlTemplate>
 
     <Style x:Key="AccentButtonStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource AccentBrush}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="Transparent" />
         <Setter Property="Background" Value="{ThemeResource AccentGradientBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource AccentForegroundBrush}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -781,6 +831,9 @@
     </Style>
 
     <Style x:Key="SubtleButtonStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource AccentBrush}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="Transparent" />
         <Setter Property="Background" Value="{ThemeResource Surface2Brush}" />
         <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource BorderBrush}" />
@@ -796,6 +849,9 @@
     </Style>
 
     <Style x:Key="GhostButtonStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource AccentBrush}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="Transparent" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource SubTextBrush}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -810,6 +866,9 @@
     </Style>
 
     <Style x:Key="DangerGhostButtonStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource AccentBrush}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="Transparent" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource DangerBrush}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -825,6 +884,9 @@
 
     <!-- 页内筛选 chip：未选中为中性文字，选中态由页面代码切换底色与描边 -->
     <Style x:Key="FilterChipStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource AccentBrush}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="Transparent" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource SubTextBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -840,6 +902,9 @@
     </Style>
 
     <Style x:Key="DangerButtonStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource AccentBrush}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="Transparent" />
         <Setter Property="Background" Value="{ThemeResource DangerSoftBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource DangerBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource DangerBrush}" />
@@ -856,6 +921,9 @@
     </Style>
 
     <Style x:Key="IconButtonStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource AccentBrush}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="Transparent" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource SubTextBrush}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -877,21 +945,25 @@
         <Setter Property="UseSystemFocusVisuals" Value="True" />
     </Style>
 
-    <!-- 底部 Dock：方形图标按钮，hover 只叠中性遮罩，选中底由外壳代码设置 -->
+    <!-- 底部 Dock：方形图标按钮，hover 只叠中性遮罩，选中底由外壳代码设置。
+         44x40 对齐 Windows 触控目标，圆角走 Fluent 大圆角 12。 -->
     <Style x:Key="DockButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
-        <Setter Property="Width" Value="42" />
-        <Setter Property="Height" Value="38" />
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="40" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
     </Style>
 
     <!-- 设置页的材质选项：缩略预览 + 名称，选中态由页面代码切换描边与底色 -->
     <Style x:Key="MaterialTileStyle" TargetType="Button">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource AccentBrush}" />
+        <Setter Property="FocusVisualSecondaryBrush" Value="Transparent" />
         <Setter Property="Background" Value="{ThemeResource Surface2Brush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Padding" Value="10" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />

@@ -94,6 +94,7 @@ public sealed partial class MainWindow : Window
         RootGrid.KeyboardAccelerators.Add(paletteAccelerator);
 
         DockBar.Loaded += Nav_Loaded;
+        DockItemsPanel.SizeChanged += (_, _) => UpdateDockIndicator();
         // Button 内部会把 PointerEntered 标记为已处理，普通订阅收不到；
         // 必须用 handledEventsToo 才能驱动 Dock 的悬浮标签。
         foreach (var button in EnumerateDockItems())
@@ -293,6 +294,32 @@ public sealed partial class MainWindow : Window
         }
         DockCommand.Background = ThemeResources.Get("AccentSoftBrush");
         DockCommand.Foreground = ThemeResources.Get("AccentBrush");
+        UpdateDockIndicator();
+    }
+
+    /// <summary>当前页指示条：贴合选中按钮居中，Dock 响应式缩放后重新定位。</summary>
+    private void UpdateDockIndicator()
+    {
+        if (DockIndicator is null) return;
+        var active = EnumerateDockItems().FirstOrDefault(
+            b => string.Equals(b.Tag as string, _currentTag, StringComparison.Ordinal));
+        if (active is null || active.ActualWidth <= 0)
+        {
+            DockIndicator.Opacity = 0;
+            return;
+        }
+        try
+        {
+            var point = active.TransformToVisual(DockItemsPanel)
+                .TransformPoint(new Windows.Foundation.Point(0, 0));
+            var offset = point.X + (active.ActualWidth - DockIndicator.Width) / 2;
+            DockIndicator.Margin = new Thickness(offset, 0, 0, 0);
+            DockIndicator.Opacity = 1;
+        }
+        catch
+        {
+            DockIndicator.Opacity = 0;
+        }
     }
 
     private void DockItem_Click(object sender, RoutedEventArgs e)
@@ -663,8 +690,7 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            Directory.CreateDirectory(path);
-            Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
+            FileExplorerService.OpenFolder(path);
         }
         catch (Exception ex)
         {

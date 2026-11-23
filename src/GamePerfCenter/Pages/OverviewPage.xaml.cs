@@ -28,80 +28,126 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         App.Services.State.Changed += OnStateChanged;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
-        Responsive.Watch(this, 1180, ApplyWidth);
+        // 两条阈值线、同一套布局决策：先量当前宽度再选档位，避免两个回调互相覆盖。
+        Responsive.Watch(this, 1180, _ => ApplyLayout());
+        Responsive.Watch(this, 720, _ => ApplyLayout());
         Responsive.Watch(this, 900, ApplyBottom);
     }
 
-    /// <summary>宽屏三列；窄窗口下硬件与状态并排，实时资源独占一行，避免三块互相挤压。</summary>
-    private void ApplyWidth(bool narrow)
+    /// <summary>宽屏三列、中等两列、窄屏纵向堆叠；实时资源卡始终整行铺开。</summary>
+    private void ApplyLayout()
     {
-        if (narrow)
-        {
-            HeroGrid.ColumnDefinitions[0].Width = new GridLength(320);
-            HeroGrid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
-            HeroGrid.ColumnDefinitions[2].Width = new GridLength(0);
-            HeroGrid.RowSpacing = 16;
+        var width = ActualWidth;
+        if (width < 720) ApplyStacked();
+        else if (width < 1180) ApplyTwoColumn();
+        else ApplyThreeColumn();
+    }
 
-            Grid.SetRow(HardwareCard, 0);
-            Grid.SetColumn(HardwareCard, 0);
-            Grid.SetColumnSpan(HardwareCard, 1);
+    private void ApplyTwoColumn()
+    {
+        HeroGrid.ColumnDefinitions[0].Width = new GridLength(320);
+        HeroGrid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+        HeroGrid.ColumnDefinitions[2].Width = new GridLength(0);
+        HeroGrid.RowSpacing = 16;
+        // 零宽的第三列仍会占一份列间距，右边缘会短 16px；改用外边距保证与其它卡片齐平。
+        HeroGrid.ColumnSpacing = 0;
+        HardwareCard.Margin = new Thickness(0);
+        StatusCard.Margin = new Thickness(16, 0, 0, 0);
+        ResourceCard.Margin = new Thickness(0);
 
-            Grid.SetRow(StatusCard, 0);
-            Grid.SetColumn(StatusCard, 1);
-            Grid.SetColumnSpan(StatusCard, 1);
+        Grid.SetRow(HardwareCard, 0);
+        Grid.SetColumn(HardwareCard, 0);
+        Grid.SetColumnSpan(HardwareCard, 1);
 
-            Grid.SetRow(ResourceCard, 1);
-            Grid.SetColumn(ResourceCard, 0);
-            Grid.SetColumnSpan(ResourceCard, 2);
+        Grid.SetRow(StatusCard, 0);
+        Grid.SetColumn(StatusCard, 1);
+        Grid.SetColumnSpan(StatusCard, 1);
 
-            // 资源卡整行铺开，四项改为并排四列，保持与宽屏一致的读数距离。
-            for (var i = 0; i < 4; i++)
-                GaugeGrid.ColumnDefinitions[i].Width = new GridLength(1, GridUnitType.Star);
-            GaugeGrid.ColumnSpacing = 24;
-            GaugeGrid.RowDefinitions[1].Height = new GridLength(0);
-            GaugeGrid.RowDefinitions[2].Height = new GridLength(0);
-            GaugeGrid.RowDefinitions[3].Height = new GridLength(0);
-            PlaceGauge(CpuGauge, 0, 0);
-            PlaceGauge(GpuGauge, 0, 1);
-            PlaceGauge(RamGauge, 0, 2);
-            PlaceGauge(NetGauge, 0, 3);
-            SetGaugeGaps(0);
-        }
-        else
-        {
-            HeroGrid.ColumnDefinitions[0].Width = new GridLength(300);
-            HeroGrid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
-            HeroGrid.ColumnDefinitions[2].Width = new GridLength(290);
-            // 宽屏只用第 0 行；空行间距会白白撑高整块，所以关掉。
-            HeroGrid.RowSpacing = 0;
+        Grid.SetRow(ResourceCard, 1);
+        Grid.SetColumn(ResourceCard, 0);
+        Grid.SetColumnSpan(ResourceCard, 2);
 
-            Grid.SetRow(HardwareCard, 0);
-            Grid.SetColumn(HardwareCard, 0);
-            Grid.SetColumnSpan(HardwareCard, 1);
+        ApplyGaugeStrip();
+    }
 
-            Grid.SetRow(StatusCard, 0);
-            Grid.SetColumn(StatusCard, 1);
-            Grid.SetColumnSpan(StatusCard, 1);
+    /// <summary>窗口窄到状态卡放不下一行标题时改为纵向堆叠，避免中文被拆成孤字。</summary>
+    private void ApplyStacked()
+    {
+        HeroGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+        HeroGrid.ColumnDefinitions[1].Width = new GridLength(0);
+        HeroGrid.ColumnDefinitions[2].Width = new GridLength(0);
+        HeroGrid.ColumnSpacing = 0;
+        HeroGrid.RowSpacing = 16;
+        HardwareCard.Margin = new Thickness(0);
+        StatusCard.Margin = new Thickness(0);
+        ResourceCard.Margin = new Thickness(0);
 
-            Grid.SetRow(ResourceCard, 0);
-            Grid.SetColumn(ResourceCard, 2);
-            Grid.SetColumnSpan(ResourceCard, 1);
+        PlaceCard(HardwareCard, 0);
+        PlaceCard(StatusCard, 1);
+        PlaceCard(ResourceCard, 2);
 
-            GaugeGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
-            GaugeGrid.ColumnDefinitions[1].Width = new GridLength(0);
-            GaugeGrid.ColumnDefinitions[2].Width = new GridLength(0);
-            GaugeGrid.ColumnDefinitions[3].Width = new GridLength(0);
-            // 零宽列之间仍会算列间距，宽屏必须清零，否则卡片右侧被白白吃掉宽度。
-            GaugeGrid.ColumnSpacing = 0;
-            GaugeGrid.RowDefinitions[1].Height = GridLength.Auto;
-            GaugeGrid.RowDefinitions[2].Height = GridLength.Auto;
-            GaugeGrid.RowDefinitions[3].Height = GridLength.Auto;
-            PlaceGauge(CpuGauge, 0, 0);
-            PlaceGauge(GpuGauge, 1, 0);
-            PlaceGauge(RamGauge, 2, 0);
-            PlaceGauge(NetGauge, 3, 0);
-            SetGaugeGaps(16);
-        }
+        ApplyGaugeStrip();
+    }
+
+    private void ApplyThreeColumn()
+    {
+        HeroGrid.ColumnDefinitions[0].Width = new GridLength(300);
+        HeroGrid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+        HeroGrid.ColumnDefinitions[2].Width = new GridLength(290);
+        HeroGrid.ColumnSpacing = 16;
+        // 宽屏只用第 0 行；空行间距会白白撑高整块，所以关掉。
+        HeroGrid.RowSpacing = 0;
+        HardwareCard.Margin = new Thickness(0);
+        StatusCard.Margin = new Thickness(0);
+        ResourceCard.Margin = new Thickness(0);
+
+        Grid.SetRow(HardwareCard, 0);
+        Grid.SetColumn(HardwareCard, 0);
+        Grid.SetColumnSpan(HardwareCard, 1);
+        Grid.SetRow(StatusCard, 0);
+        Grid.SetColumn(StatusCard, 1);
+        Grid.SetColumnSpan(StatusCard, 1);
+        Grid.SetRow(ResourceCard, 0);
+        Grid.SetColumn(ResourceCard, 2);
+        Grid.SetColumnSpan(ResourceCard, 1);
+
+        GaugeGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+        GaugeGrid.ColumnDefinitions[1].Width = new GridLength(0);
+        GaugeGrid.ColumnDefinitions[2].Width = new GridLength(0);
+        GaugeGrid.ColumnDefinitions[3].Width = new GridLength(0);
+        // 零宽列之间仍会算列间距，宽屏必须清零，否则卡片右侧被白白吃掉宽度。
+        GaugeGrid.ColumnSpacing = 0;
+        GaugeGrid.RowDefinitions[1].Height = GridLength.Auto;
+        GaugeGrid.RowDefinitions[2].Height = GridLength.Auto;
+        GaugeGrid.RowDefinitions[3].Height = GridLength.Auto;
+        PlaceGauge(CpuGauge, 0, 0);
+        PlaceGauge(GpuGauge, 1, 0);
+        PlaceGauge(RamGauge, 2, 0);
+        PlaceGauge(NetGauge, 3, 0);
+        SetGaugeGaps(16);
+    }
+
+    private static void PlaceCard(FrameworkElement card, int row)
+    {
+        Grid.SetRow(card, row);
+        Grid.SetColumn(card, 0);
+        Grid.SetColumnSpan(card, 3);
+    }
+
+    /// <summary>资源卡整行铺开，四项改为并排四列，保持与宽屏一致的读数距离。</summary>
+    private void ApplyGaugeStrip()
+    {
+        for (var i = 0; i < 4; i++)
+            GaugeGrid.ColumnDefinitions[i].Width = new GridLength(1, GridUnitType.Star);
+        GaugeGrid.ColumnSpacing = 24;
+        GaugeGrid.RowDefinitions[1].Height = new GridLength(0);
+        GaugeGrid.RowDefinitions[2].Height = new GridLength(0);
+        GaugeGrid.RowDefinitions[3].Height = new GridLength(0);
+        PlaceGauge(CpuGauge, 0, 0);
+        PlaceGauge(GpuGauge, 0, 1);
+        PlaceGauge(RamGauge, 0, 2);
+        PlaceGauge(NetGauge, 0, 3);
+        SetGaugeGaps(0);
     }
 
     /// <summary>宽屏四项上下排列，需要行间留白；窄屏并排时不再加底部外边距。</summary>

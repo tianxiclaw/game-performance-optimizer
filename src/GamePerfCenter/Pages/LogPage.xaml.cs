@@ -154,13 +154,7 @@ public sealed partial class LogPage : Page, IThemeAware
     {
         try
         {
-            Directory.CreateDirectory(AppPaths.DataDir);
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"\"{AppPaths.DataDir}\"",
-                UseShellExecute = true
-            });
+            FileExplorerService.OpenFolder(AppPaths.DataDir);
         }
         catch { }
     }

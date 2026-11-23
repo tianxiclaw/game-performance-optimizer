@@ -4,16 +4,16 @@
 
 .DESCRIPTION
     发布的便携包是带版本号的目录，而桌面快捷方式只能指向一个固定路径。
-    每次发版后运行本脚本，把发布目录或 dist\.build 里最新的
-    “游戏性能优化中心_v*”目录覆盖到仓库的 发布\游戏性能优化中心，
+    每次发版后运行本脚本，把发布目录或 dist\build 里最新的
+    “GamePerfCenter_v*”目录覆盖到仓库的 release\GamePerfCenter，
     用户数据（data、backups、diagnostics、gui-settings.json）保持不动，
-    快捷方式始终打开新版本。便携 zip 与程序文件同放在 发布\游戏性能优化中心。
+    快捷方式始终打开新版本。便携 zip 与程序文件同放在 release\GamePerfCenter。
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-local.ps1
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-local.ps1 -Source "dist\.build\游戏性能优化中心_v26.1"
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-local.ps1 -Source "dist\build\GamePerfCenter_v26.1"
 #>
 [CmdletBinding()]
 param(
@@ -24,9 +24,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $Target) { $Target = Join-Path $repo '发布\游戏性能优化中心' }
+if (-not $Target) { $Target = Join-Path $repo 'release\GamePerfCenter' }
 
-# 以 Directory.Build.props 为准，避免把 dist\.build 里遗留的高版本目录装回去。
+# 以 Directory.Build.props 为准，避免把 dist\build 里遗留的高版本目录装回去。
 $repoVersion = $null
 $propsPath = Join-Path $repo 'Directory.Build.props'
 if (Test-Path -LiteralPath $propsPath) {
@@ -43,13 +43,13 @@ function Get-BuildVersion([string]$folder) {
 
 if (-not $Source) {
     $searchRoots = @(
-        (Join-Path $repo '发布'),
-        (Join-Path $repo 'dist\.build'),
+        (Join-Path $repo 'release'),
+        (Join-Path $repo 'dist\build'),
         (Join-Path $repo 'dist')
     )
     $candidates = @(foreach ($root in $searchRoots) {
         if (Test-Path -LiteralPath $root) {
-            Get-ChildItem -LiteralPath $root -Directory -Filter '游戏性能优化中心_v*' -ErrorAction SilentlyContinue
+            Get-ChildItem -LiteralPath $root -Directory -Filter 'GamePerfCenter_v*' -ErrorAction SilentlyContinue
         }
     })
     if ($candidates.Count -eq 0) { throw '没有找到构建产物，请先执行 scripts\publish.ps1。' }
@@ -66,7 +66,7 @@ $sourceExe = Join-Path $Source 'GamePerfCenter.exe'
 if (-not (Test-Path -LiteralPath $sourceExe)) { throw "源目录缺少 GamePerfCenter.exe：$Source" }
 $version = Get-BuildVersion $Source
 if ($null -ne $repoVersion -and $version.ToString(2) -ne $repoVersion.ToString(2)) {
-    Write-Warning "选中的构建版本 $version 与 Directory.Build.props 的 $repoVersion 不一致，请确认 dist\.build 是否有遗留目录。"
+    Write-Warning "选中的构建版本 $version 与 Directory.Build.props 的 $repoVersion 不一致，请确认 dist\build 是否有遗留目录。"
 }
 
 $running = @(Get-Process -Name GamePerfCenter -ErrorAction SilentlyContinue)

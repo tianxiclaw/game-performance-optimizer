@@ -1,9 +1,8 @@
-﻿; 游戏性能优化中心 · Inno Setup 安装包脚本
-; 编译前先运行发布脚本，生成与版本号一致的便携目录：
-;   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1
-; 脚本会输出 dist\.build\游戏性能优化中心_v<版本>，本脚本直接读取该目录，
-; 避免另走一条 dotnet publish 路径导致版本、脚本与 SHA256 不一致。
-; 再用 Inno Setup 6.3 或更高版本编译本文件（右键 → Compile，或 ISCC.exe）。
+﻿; 游戏性能优化中心 · Inno Setup 安装包脚本（ARM64）
+; 编译前先发布 ARM64 便携目录：
+;   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 -Runtime win-arm64
+; 脚本会输出 dist\build\GamePerfCenter_v<版本>_arm64，本脚本直接读取该目录。
+; 再用 Inno Setup 6.3 或更高版本编译本文件（需要 6.3+ 才支持 arm64 架构）。
 ; 产物输出到仓库根目录的 dist\ 文件夹。
 ; 说明：本脚本不包含代码签名。未签名的安装包会触发 SmartScreen 提示，
 ;       消除提示需要购买受信任的代码签名证书，并使用 signtool 对产物签名。
@@ -22,21 +21,20 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}/releases
-DefaultDirName={autopf}\{#MyAppName}
+DefaultDirName={autopf}\GamePerfCenter
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\dist
-OutputBaseFilename=游戏性能优化中心_v{#MyAppVersion}_安装包
+OutputBaseFilename=GamePerfCenter_v{#MyAppVersion}_arm64_setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=admin
-; ARM64 用户请使用 _arm64 安装包，避免在原生 ARM64 上安装 x64 版本。
-ArchitecturesAllowed=x64compatible and not arm64
-ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
 UninstallDisplayName={#MyAppName}
 VersionInfoVersion={#MyAppVersion}
-VersionInfoDescription={#MyAppName} 安装程序
+VersionInfoDescription={#MyAppName} 安装程序 (ARM64)
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
@@ -50,15 +48,14 @@ english.Readme=Read me
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; WinUI 3 主程序与运行时（引擎脚本与说明随主程序目录一并安装）
-; 直接读取发布脚本整理好的便携目录；README/LICENSE 已包含在其中，下面单独列出只为保留 isreadme。
-Source: "..\dist\.build\游戏性能优化中心_v{#MyAppVersion}\*"; DestDir: "{app}"; Excludes: "README.md,LICENSE"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 直接读取 ARM64 发布脚本整理好的便携目录；README/LICENSE 已包含在其中，下面单独列出只为保留 isreadme。
+Source: "..\dist\build\GamePerfCenter_v{#MyAppVersion}_arm64\*"; DestDir: "{app}"; Excludes: "README.md,LICENSE"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\GamePerfCenter.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Assets\AppIcon.ico"
-Name: "{group}\{cm:Readme}"; Filename: "{app}\使用说明.txt"
+Name: "{group}\{cm:Readme}"; Filename: "{app}\USAGE.txt"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\GamePerfCenter.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Assets\AppIcon.ico"; Tasks: desktopicon
 

@@ -40,7 +40,7 @@
                 </controls:TechPanel>
                 <StackPanel x:Name="BrandText" Spacing="1" VerticalAlignment="Center">
                     <TextBlock Text="游戏性能优化中心" FontFamily="{StaticResource DisplayFontFamily}"
-                               FontSize="13.5" FontWeight="SemiBold"
+                               FontSize="14" FontWeight="SemiBold"
                                Foreground="{ThemeResource TextBrush}" TextWrapping="NoWrap" />
                     <TextBlock Text="本机调优工作台" Style="{StaticResource CaptionTextStyle}" />
                 </StackPanel>
@@ -127,6 +127,7 @@
 
                         <Button x:Name="RepoButton" Style="{StaticResource IconButtonStyle}"
                                 ToolTipService.ToolTip="打开项目主页"
+                                AutomationProperties.Name="打开项目主页"
                                 Click="RepoButton_Click" VerticalAlignment="Center">
                             <FontIcon Glyph="&#xE774;" FontSize="14" />
                         </Button>
@@ -192,7 +193,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Ellipse x:Name="PaneEngineDot" Width="5" Height="5"
                                              VerticalAlignment="Center" Fill="{ThemeResource WarnBrush}" />
-                                    <TextBlock x:Name="PaneEngineText" Text="正在连接优化引擎" FontSize="11.5"
+                                    <TextBlock x:Name="PaneEngineText" Text="正在连接优化引擎" FontSize="12"
                                                Foreground="{ThemeResource SubTextBrush}" TextWrapping="NoWrap"
                                                TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
@@ -211,7 +212,7 @@
                                     <Grid>
                                         <TextBlock Text="CPU" Style="{StaticResource CaptionTextStyle}" />
                                         <TextBlock x:Name="PaneCpuValue" Text="--" HorizontalAlignment="Right"
-                                                   Style="{StaticResource MonoTextStyle}" FontSize="10.5" />
+                                                   Style="{StaticResource MonoTextStyle}" FontSize="11" />
                                     </Grid>
                                     <ProgressBar x:Name="PaneCpuBar" Minimum="0" Maximum="100" Height="2"
                                                  Foreground="{ThemeResource AccentBrush}"
@@ -221,7 +222,7 @@
                                     <Grid>
                                         <TextBlock Text="GPU" Style="{StaticResource CaptionTextStyle}" />
                                         <TextBlock x:Name="PaneGpuValue" Text="--" HorizontalAlignment="Right"
-                                                   Style="{StaticResource MonoTextStyle}" FontSize="10.5" />
+                                                   Style="{StaticResource MonoTextStyle}" FontSize="11" />
                                     </Grid>
                                     <ProgressBar x:Name="PaneGpuBar" Minimum="0" Maximum="100" Height="2"
                                                  Foreground="{ThemeResource AccentBrush}"
@@ -231,7 +232,7 @@
                                     <Grid>
                                         <TextBlock Text="内存" Style="{StaticResource CaptionTextStyle}" />
                                         <TextBlock x:Name="PaneRamValue" Text="--" HorizontalAlignment="Right"
-                                                   Style="{StaticResource MonoTextStyle}" FontSize="10.5" />
+                                                   Style="{StaticResource MonoTextStyle}" FontSize="11" />
                                     </Grid>
                                     <ProgressBar x:Name="PaneRamBar" Minimum="0" Maximum="100" Height="2"
                                                  Foreground="{ThemeResource AccentBrush}"
@@ -293,7 +294,7 @@
                             <!-- 当前页面 -->
                             <StackPanel Spacing="5">
                                 <TextBlock Text="当前页面" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock x:Name="DrawerPageTitle" Text="概览" FontSize="13.5"
+                                <TextBlock x:Name="DrawerPageTitle" Text="概览" FontSize="14"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}" />
                                 <TextBlock x:Name="DrawerPageDesc" Text="—"
                                            Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
@@ -318,8 +319,8 @@
                         HorizontalAlignment="Center"
                         Background="{ThemeResource FloatSurfaceBrush}"
                         BorderBrush="{ThemeResource BorderStrongBrush}" BorderThickness="1"
-                        CornerRadius="6" Padding="8,3">
-                    <TextBlock x:Name="DockHintText" Text="" FontSize="11.5" TextWrapping="NoWrap"
+                        CornerRadius="8" Padding="9,4">
+                    <TextBlock x:Name="DockHintText" Text="" FontSize="12" TextWrapping="NoWrap"
                                Foreground="{ThemeResource SubTextBrush}" />
                 </Border>
             </Grid>
@@ -329,7 +330,7 @@
                             HorizontalAlignment="Left">
                     <ProgressRing x:Name="StatusRing" Width="12" Height="12" IsActive="False"
                                   Foreground="{ThemeResource AccentBrush}" />
-                    <TextBlock x:Name="StatusText" Text="正在启动..." FontSize="11.5"
+                    <TextBlock x:Name="StatusText" Text="正在启动..." FontSize="12"
                                Foreground="{ThemeResource SubTextBrush}" VerticalAlignment="Center" />
                     <Border x:Name="StatusSecureDivider" Width="1" Height="11"
                             Background="{ThemeResource BorderBrush}" Margin="6,0" Opacity="0.8" />
@@ -340,71 +341,82 @@
                 <Border x:Name="DockBar" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Background="{ThemeResource FloatSurfaceBrush}"
                         BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1"
-                        CornerRadius="16" Padding="7,5">
-                    <StackPanel Orientation="Horizontal" Spacing="1">
-                        <Button x:Name="DockOverview" Tag="overview" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="概览">
-                            <FontIcon Glyph="&#xE80F;" FontSize="17" />
-                        </Button>
-                        <Button x:Name="DockItems" Tag="items" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="优化项">
-                            <FontIcon Glyph="&#xE9D9;" FontSize="17" />
-                        </Button>
-                        <Button x:Name="DockDiagnostics" Tag="diagnostics" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="诊断报告">
-                            <FontIcon Glyph="&#xE9D5;" FontSize="17" />
-                        </Button>
-                        <Button x:Name="DockStartup" Tag="startup" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="启动项与后台">
-                            <FontIcon Glyph="&#xE7C4;" FontSize="17" />
-                        </Button>
+                        CornerRadius="18" Padding="8,6,8,4">
+                    <Grid>
+                        <StackPanel x:Name="DockItemsPanel" Orientation="Horizontal" Spacing="1">
+                            <Button x:Name="DockOverview" Tag="overview" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="概览">
+                                <FontIcon Glyph="&#xE80F;" FontSize="18" />
+                            </Button>
+                            <Button x:Name="DockItems" Tag="items" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="优化项">
+                                <FontIcon Glyph="&#xE9D5;" FontSize="18" />
+                            </Button>
+                            <Button x:Name="DockDiagnostics" Tag="diagnostics" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="诊断报告">
+                                <FontIcon Glyph="&#xE9D9;" FontSize="18" />
+                            </Button>
+                            <Button x:Name="DockStartup" Tag="startup" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="启动项与后台">
+                                <FontIcon Glyph="&#xE7C4;" FontSize="18" />
+                            </Button>
 
-                        <Border x:Name="DockSep1" Width="1" Height="22"
-                                Background="{ThemeResource BorderBrush}"
-                                Opacity="0.7" Margin="5,0" />
+                            <Border x:Name="DockSep1" Width="1" Height="22"
+                                    Background="{ThemeResource BorderBrush}"
+                                    Opacity="0.7" Margin="5,0" />
 
-                        <Button x:Name="DockGames" Tag="games" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="游戏库">
-                            <FontIcon Glyph="&#xE7FC;" FontSize="17" />
-                        </Button>
-                        <Button x:Name="DockDriver" Tag="driver" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="驱动中心">
-                            <FontIcon Glyph="&#xE7F8;" FontSize="17" />
-                        </Button>
-                        <Button x:Name="DockBackup" Tag="backup" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="备份还原">
-                            <FontIcon Glyph="&#xE777;" FontSize="17" />
-                        </Button>
-                        <Button x:Name="DockLog" Tag="log" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="运行日志">
-                            <FontIcon Glyph="&#xE8A5;" FontSize="17" />
-                        </Button>
+                            <Button x:Name="DockGames" Tag="games" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="游戏库">
+                                <FontIcon Glyph="&#xE7FC;" FontSize="18" />
+                            </Button>
+                            <Button x:Name="DockDriver" Tag="driver" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="驱动中心">
+                                <FontIcon Glyph="&#xE7F8;" FontSize="18" />
+                            </Button>
+                            <Button x:Name="DockBackup" Tag="backup" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="备份还原">
+                                <FontIcon Glyph="&#xE777;" FontSize="18" />
+                            </Button>
+                            <Button x:Name="DockLog" Tag="log" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="运行日志">
+                                <FontIcon Glyph="&#xE8A5;" FontSize="18" />
+                            </Button>
 
-                        <Border x:Name="DockSep2" Width="1" Height="22"
-                                Background="{ThemeResource BorderBrush}"
-                                Opacity="0.7" Margin="5,0" />
+                            <Border x:Name="DockSep2" Width="1" Height="22"
+                                    Background="{ThemeResource BorderBrush}"
+                                    Opacity="0.7" Margin="5,0" />
 
-                        <Button x:Name="DockSettings" Tag="settings" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="设置">
-                            <FontIcon Glyph="&#xE713;" FontSize="17" />
-                        </Button>
-                        <Button x:Name="DockAbout" Tag="about" Click="DockItem_Click"
-                                Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="关于与支持">
-                            <FontIcon Glyph="&#xE946;" FontSize="17" />
-                        </Button>
+                            <Button x:Name="DockSettings" Tag="settings" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="设置">
+                                <FontIcon Glyph="&#xE713;" FontSize="18" />
+                            </Button>
+                            <Button x:Name="DockAbout" Tag="about" Click="DockItem_Click"
+                                    Style="{StaticResource DockButtonStyle}" AutomationProperties.Name="关于与支持">
+                                <FontIcon Glyph="&#xE946;" FontSize="18" />
+                            </Button>
 
-                        <Border x:Name="DockSep3" Width="1" Height="22"
-                                Background="{ThemeResource BorderBrush}"
-                                Opacity="0.7" Margin="5,0" />
+                            <Border x:Name="DockSep3" Width="1" Height="22"
+                                    Background="{ThemeResource BorderBrush}"
+                                    Opacity="0.7" Margin="5,0" />
 
-                        <Button x:Name="DockCommand" Click="CommandButton_Click"
-                                Style="{StaticResource DockButtonStyle}"
-                                Background="{ThemeResource AccentSoftBrush}"
-                                Foreground="{ThemeResource AccentBrush}"
-                                AutomationProperties.Name="命令面板">
-                            <FontIcon Glyph="&#xE721;" FontSize="16" />
-                        </Button>
-                    </StackPanel>
+                            <Button x:Name="DockCommand" Click="CommandButton_Click"
+                                    Style="{StaticResource DockButtonStyle}"
+                                    Background="{ThemeResource AccentSoftBrush}"
+                                    Foreground="{ThemeResource AccentBrush}"
+                                    AutomationProperties.Name="命令面板">
+                                <FontIcon Glyph="&#xE721;" FontSize="17" />
+                            </Button>
+                        </StackPanel>
+
+                        <!-- 高光 + 当前页指示条：Fluent 用描边表达层次，macOS Dock 用底边小条标记当前项。 -->
+                        <Border Height="1" Margin="14,0" VerticalAlignment="Top" CornerRadius="1"
+                                Background="{ThemeResource TopEdgeBrush}" Opacity="0.65"
+                                IsHitTestVisible="False" />
+                        <Border x:Name="DockIndicator" Width="12" Height="2" CornerRadius="1"
+                                HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                Margin="0" Background="{ThemeResource AccentBrush}"
+                                IsHitTestVisible="False" Opacity="0" />
+                    </Grid>
                 </Border>
 
                 <StackPanel x:Name="StatusRight" Orientation="Horizontal"
@@ -412,7 +424,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                         <Ellipse x:Name="StatusEngineDot" Width="5" Height="5"
                                  Fill="{ThemeResource WarnBrush}" VerticalAlignment="Center" />
-                        <TextBlock x:Name="EngineStateText" Text="引擎未连接" FontSize="11.5"
+                        <TextBlock x:Name="EngineStateText" Text="引擎未连接" FontSize="12"
                                    Foreground="{ThemeResource SubTextBrush}" />
                     </StackPanel>
                     <Border Width="1" Height="11" Background="{ThemeResource BorderBrush}" Opacity="0.8" />
@@ -426,7 +438,7 @@
         <Border x:Name="PendingTipCard" Grid.RowSpan="3" Visibility="Collapsed"
                 HorizontalAlignment="Left" VerticalAlignment="Top"
                 Background="{ThemeResource DrawerSurfaceBrush}" BorderBrush="{ThemeResource BorderBrush}"
-                BorderThickness="1" CornerRadius="10" Padding="12,10"
+                BorderThickness="1" CornerRadius="12" Padding="14,12"
                 MinWidth="200" MaxWidth="320">
             <StackPanel Spacing="7">
                 <TextBlock x:Name="PendingTipTitle" FontSize="12" FontWeight="SemiBold"

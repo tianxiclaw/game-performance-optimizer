@@ -129,7 +129,7 @@
                                                         <TextBlock Text="{x:Bind Category}"
                                                                    Style="{StaticResource CaptionTextStyle}" />
                                                     </Border>
-                                                    <TextBlock Text="{x:Bind Name}" FontSize="13.5" FontWeight="SemiBold"
+                                                    <TextBlock Text="{x:Bind Name}" FontSize="14" FontWeight="SemiBold"
                                                                Foreground="{ThemeResource TextBrush}"
                                                                TextWrapping="Wrap" VerticalAlignment="Center" />
                                                 </StackPanel>

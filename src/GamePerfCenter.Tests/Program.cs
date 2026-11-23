@@ -234,7 +234,7 @@ var repoRoot = FindRepoRoot();
 Check("定位仓库根目录", repoRoot is not null);
 if (repoRoot is not null)
 {
-    var engineText = File.ReadAllText(Path.Combine(repoRoot, "游戏性能优化.ps1"));
+    var engineText = File.ReadAllText(Path.Combine(repoRoot, "engine.ps1"));
     var coreText = File.ReadAllText(Path.Combine(repoRoot,
         "src", "GamePerfCenter.Core", "Services", "OptimizationExecutionService.cs"));
     var engineKinds = Regex.Matches(engineText, @"Kind\s*=\s*['""]([a-z0-9]+)['""]")
@@ -299,7 +299,7 @@ if (repoRoot is not null)
     var propsText = File.ReadAllText(Path.Combine(repoRoot, "Directory.Build.props"));
     var appVersion = Regex.Match(propsText, @"<AppVersion>\s*([^<]+?)\s*</AppVersion>")
         .Groups[1].Value;
-    var issText = File.ReadAllText(Path.Combine(repoRoot, "安装包", "游戏性能优化中心.iss"));
+    var issText = File.ReadAllText(Path.Combine(repoRoot, "installer", "GamePerfCenter.iss"));
     var issVersion = Regex.Match(issText, @"#define\s+MyAppVersion\s+""([^""]+)""")
         .Groups[1].Value;
     Check("安装包版本与 Directory.Build.props 一致",
@@ -312,7 +312,7 @@ static string? FindRepoRoot()
     var dir = new DirectoryInfo(AppContext.BaseDirectory);
     for (var i = 0; i < 10 && dir is not null; i++, dir = dir.Parent)
     {
-        if (File.Exists(Path.Combine(dir.FullName, "游戏性能优化.ps1")) &&
+        if (File.Exists(Path.Combine(dir.FullName, "engine.ps1")) &&
             Directory.Exists(Path.Combine(dir.FullName, "src")))
             return dir.FullName;
     }

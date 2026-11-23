@@ -12,7 +12,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
 {
     private bool _loading;
     private bool _exporting;
-    private string? _lastExportPath;
+    private string? _lastExportDir;
 
     public SettingsPage()
     {
@@ -56,6 +56,13 @@ public sealed partial class SettingsPage : Page, IThemeAware
         ToolTipService.SetToolTip(ConfigPathText, AppPaths.SettingsPath);
         VersionText.Text = $"游戏性能优化中心 v{AppPaths.Version}";
         EngineText.Text = DescribeEngineHost();
+        _lastExportDir = App.Services.Settings.LastExportDir;
+        // 记住上次导出目录，回到本页时直接把位置说清楚；“打开导出位置”始终可点。
+        if (!string.IsNullOrWhiteSpace(_lastExportDir) && Directory.Exists(_lastExportDir))
+        {
+            ExportStatus.Text = Localization.T("上次导出位置") + "：" + _lastExportDir;
+            ToolTipService.SetToolTip(ExportStatus, _lastExportDir);
+        }
     }
 
     /// <summary>设置页展示实际使用的引擎宿主，便于用户确认是否还在回退已弃用的 5.1。</summary>
@@ -250,9 +257,11 @@ public sealed partial class SettingsPage : Page, IThemeAware
         try
         {
             var (count, bytes) = await PortableExportService.ExportAsync(targetPath);
-            _lastExportPath = targetPath;
+            _lastExportDir = Path.GetDirectoryName(targetPath) ?? "";
+            App.Services.Settings.LastExportDir = _lastExportDir;
+            App.Services.Settings.Save();
             ExportStatus.Text = $"已导出 {count} 个文件（{bytes / 1024.0 / 1024.0:0.0} MB）：{targetPath}";
-            OpenExportButton.IsEnabled = true;
+            ToolTipService.SetToolTip(ExportStatus, targetPath);
             ShowInfo("导出完成", "便携包已生成，可以直接发送给他人。", InfoBarSeverity.Success);
         }
         catch (Exception ex)
@@ -264,6 +273,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
         {
             _exporting = false;
             ExportButton.IsEnabled = true;
+            OpenExportButton.IsEnabled = true;
         }
     }
 
@@ -305,8 +315,10 @@ public sealed partial class SettingsPage : Page, IThemeAware
 
     private void OpenExport_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_lastExportPath)) return;
-        var folder = Path.GetDirectoryName(_lastExportPath);
+        // 没有导出记录时也允许打开默认导出位置，不把入口锁在“本次会话已导出”后面。
+        var folder = _lastExportDir;
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+            folder = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         if (!string.IsNullOrEmpty(folder)) OpenFolder(folder);
     }
 
@@ -318,8 +330,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
     {
         try
         {
-            Directory.CreateDirectory(path);
-            Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"\"{path}\"", UseShellExecute = true });
+            FileExplorerService.OpenFolder(path);
         }
         catch { }
     }

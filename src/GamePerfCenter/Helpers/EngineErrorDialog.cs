@@ -218,25 +218,10 @@ public static class EngineErrorDialog
     {
         try
         {
-            Directory.CreateDirectory(AppPaths.DataDir);
             if (!string.IsNullOrWhiteSpace(reportPath) && File.Exists(reportPath))
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"/select,\"{reportPath}\"",
-                    UseShellExecute = true
-                });
-            }
+                FileExplorerService.Reveal(reportPath);
             else
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"\"{AppPaths.DataDir}\"",
-                    UseShellExecute = true
-                });
-            }
+                FileExplorerService.OpenFolder(AppPaths.DataDir);
         }
         catch { }
     }
