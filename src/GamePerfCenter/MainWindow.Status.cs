@@ -204,4 +204,9 @@ public sealed partial class MainWindow
         InfoBarPresenter.Show(EngineInfoBar,
             Localization.T(title), Localization.T(message), severity);
     }
+
+#if DEBUG
+    /// <summary>QA：模拟旧代码绕过 helper、直接关 IsOpen 的状态，用于验证再次弹出不会重叠。</summary>
+    internal void QaBypassCloseInfo() => EngineInfoBar.IsOpen = false;
+#endif
 }

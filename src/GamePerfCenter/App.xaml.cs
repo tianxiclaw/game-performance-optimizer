@@ -237,6 +237,8 @@ public partial class App : Application
             .Substring("--expand=".Length);
         var widthArg = cmd.FirstOrDefault(a => a.StartsWith("--width=", StringComparison.OrdinalIgnoreCase))?
             .Substring("--width=".Length);
+        var materialArg = cmd.FirstOrDefault(a => a.StartsWith("--material=", StringComparison.OrdinalIgnoreCase))?
+            .Substring("--material=".Length).ToLowerInvariant();
 #endif
         var path = Path.GetFullPath(outArg);
 
@@ -252,6 +254,14 @@ public partial class App : Application
                 Services.Settings.Theme = theme;
                 window.RefreshTheme();
             }
+#if DEBUG
+            // QA：只在内存里覆盖窗口材质，不写回设置文件。
+            if (materialArg is "deep" or "mica" or "mica-alt" or "glass")
+            {
+                Services.Settings.Material = materialArg;
+                window.RefreshMaterial();
+            }
+#endif
 
             window.AppWindow.Move(new Windows.Graphics.PointInt32(-4000, -4000));
             window.AppWindow.Show(false);
@@ -288,6 +298,17 @@ public partial class App : Application
             if (cmd.Any(a => string.Equals(a, "--info", StringComparison.OrdinalIgnoreCase)))
             {
                 window.ShowInfo("状态已刷新", "优化项状态与硬件快照已更新。", InfoBarSeverity.Success);
+                await Task.Delay(700);
+            }
+
+            // QA：先按旧路径“可见但仍标记关闭”，再弹一次提示，核对不会退回重叠状态。
+            if (cmd.Any(a => string.Equals(a, "--info-retry", StringComparison.OrdinalIgnoreCase)))
+            {
+                window.ShowInfo("状态已刷新", "优化项状态与硬件快照已更新。", InfoBarSeverity.Success);
+                await Task.Delay(400);
+                window.QaBypassCloseInfo();
+                await Task.Delay(400);
+                window.ShowInfo("刷新完成", "硬件与优化项状态已更新。", InfoBarSeverity.Success);
                 await Task.Delay(700);
             }
 

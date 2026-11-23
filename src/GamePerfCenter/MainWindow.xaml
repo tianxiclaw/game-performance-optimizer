@@ -139,9 +139,13 @@
         <Grid Grid.Row="1">
             <Canvas x:Name="StarLayer" IsHitTestVisible="False" />
             <!-- 两团极淡的柔光：右上偏冷、左下偏青，避免大块纯色背景显得平。
-                 用整块 Border 承载径向渐变，不参与内容测量，窄窗口下也不会撑大布局。 -->
-            <Border Background="{ThemeResource BloomBrush}" IsHitTestVisible="False" />
-            <Border Background="{ThemeResource BloomSoftBrush}" IsHitTestVisible="False" />
+                 用整块 Border 承载径向渐变，不参与内容测量，窄窗口下也不会撑大布局。
+                 柔光只属于深空底色；云母 / 液态玻璃由系统材质本身负责背景，
+                 任何全幅着色层都会把玻璃压成一块平色，因此由 ApplyMaterial 隐藏本层。 -->
+            <Grid x:Name="BloomLayer" IsHitTestVisible="False">
+                <Border Background="{ThemeResource BloomBrush}" />
+                <Border Background="{ThemeResource BloomSoftBrush}" />
+            </Grid>
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />

@@ -102,3 +102,23 @@ public static void SetOpen(InfoBar bar, bool open)
 - WinUI 的 `Auto` 行不会因为子控件内部视觉状态变化就必然重新测量；`IsOpen` 这类模板级开关必须配一次真实的布局失效。
 - 同一个控件在多处重复实现时，最容易出现「有的页面正常、有的页面异常」。这次把 InfoBar 展示收敛到一个 helper，问题不可能再按页面漏改。
 - 视觉类 Bug 不能只看代码，离屏截图 + UI Automation 矩形能直接给出「是否让出空间」的硬证据。
+
+## 补充：2026-11-23 复发
+
+用户再次反馈「刷新状态横幅」压住顶部文字。排查后确认不是原有修复失效，而是仍有代码绕过 `InfoBarPresenter`：
+
+| 位置 | 旧写法 | 后果 |
+| --- | --- | --- |
+| `Pages/OverviewPage.xaml.cs` `RunApplyAsync` | `ActionInfo.IsOpen = false;` | 关闭时可见性仍是 `Visible`，Auto 行停在 0 高度 |
+| `Pages/OverviewPage.xaml.cs` `ShowAction` | 手写 `Visibility` + `IsOpen` | 与 helper 逻辑重复，容易再次漏改 |
+| `Services/Localization.cs` 切换语言 | `bar.IsOpen = false;` | 同上，留下「可见但已关闭」的中间态 |
+
+复现链路：先走一次上面的直写关闭，再点「刷新状态」走 `ShowInfo`。此时 `SetOpen(true)` 看到 `Visibility` 已经是 `Visible`，不再发生可见性跳变，父级 Auto 行继续复用旧高度，提示条压回标题。
+
+修复：
+
+1. 三处直写全部改走 `InfoBarPresenter.SetOpen/Show`；
+2. `SetOpen(true)` 遇到 `Visible` 状态时先 `IsOpen=false` + `Collapsed` 并同步跑一次 `UpdateLayout()`，把「收起」真正落进布局，再恢复可见性，保证每次展开都有一次真实的测量失效；
+3. `--shot` 新增 `--info-retry`（仅 DEBUG）：先弹提示 → 模拟旧路径直写关闭 → 再弹一次，离屏核对提示条仍会推开页面。
+
+验证：`--material=glass --info-retry` 在概览页、设置页、优化项页 1400 宽下截图，提示条独占一行，页头整体下移，无重叠。

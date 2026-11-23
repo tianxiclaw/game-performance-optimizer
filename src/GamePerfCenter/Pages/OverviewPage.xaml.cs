@@ -552,7 +552,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
     {
         try
         {
-            ActionInfo.IsOpen = false;
+            InfoBarPresenter.SetOpen(ActionInfo, false);
             var result = await App.Services.State.ApplyAsync(ids, dryRun);
             if (dryRun)
             {
@@ -624,13 +624,8 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
     }
 
     private void ShowAction(string title, string message, InfoBarSeverity severity)
-    {
-        ActionInfo.Title = Localization.T(title);
-        ActionInfo.Message = Localization.T(message);
-        ActionInfo.Severity = severity;
-        ActionInfo.Visibility = Visibility.Visible;
-        ActionInfo.IsOpen = true;
-    }
+        => InfoBarPresenter.Show(ActionInfo,
+            Localization.T(title), Localization.T(message), severity);
 
     /// <summary>关闭后彻底折叠，避免空 InfoBar 在首屏占一条高度。</summary>
     private void ActionInfo_Closed(InfoBar sender, InfoBarClosedEventArgs args)

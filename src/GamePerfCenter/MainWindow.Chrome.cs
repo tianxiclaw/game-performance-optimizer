@@ -100,6 +100,10 @@ public sealed partial class MainWindow
         // 卡片底色跟随窗口材质：液态玻璃下压到半透明，让 Acrylic 真正透上来。
         ThemeService.ApplyGlassSurfaces(material == "glass");
 
+        // 柔光只服务于深空底色。云母 / 液态玻璃的背景来自系统材质，
+        // 任何全幅着色层都会盖掉材质本身的明暗与折射，必须让位。
+        BloomLayer.Visibility = material == "deep" ? Visibility.Visible : Visibility.Collapsed;
+
         try
         {
             SystemBackdrop = null;
@@ -146,6 +150,7 @@ public sealed partial class MainWindow
             RootGrid.Background = ThemeResources.Get("AppBackdropBrush");
             SheenLayer.Opacity = 0;
             ApplyChrome(unified: false);
+            BloomLayer.Visibility = Visibility.Visible;
             StarLayer.Opacity = ThemeService.IsHighContrast ? 0 : (ThemeService.IsDark ? 1 : 0.55);
         }
     }

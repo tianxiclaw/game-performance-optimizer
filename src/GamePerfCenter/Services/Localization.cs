@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using GamePerfCenter.Controls;
+using GamePerfCenter.Helpers;
 using GamePerfCenter.Models;
 
 namespace GamePerfCenter.Services;
@@ -69,7 +70,7 @@ public static class Localization
                 // 动态拼出来的英文提示无法反查回中文源；切回中文时直接收起，
                 // 避免一条英文通知一直留在界面上。下一次同义操作会重新给出中文提示。
                 if (!IsEnglish && (LooksEnglish(bar.Title) || LooksEnglish(bar.Message)))
-                    bar.IsOpen = false;
+                    InfoBarPresenter.SetOpen(bar, false);
                 break;
             case ToggleSwitch toggle:
                 if (toggle.Header is string headerText)
