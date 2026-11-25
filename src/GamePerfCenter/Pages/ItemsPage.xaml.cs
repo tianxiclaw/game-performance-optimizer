@@ -435,6 +435,16 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
         View[index].Selected = !View[index].Selected;
         UpdateSelectionSummary();
     }
+
+    /// <summary>离屏截图专用：把一行置于悬停态，核对悬停底色与行内排版。</summary>
+    internal void QaHover(int index)
+    {
+        if (index < 0 || index >= View.Count) return;
+        if (ItemsList.ContainerFromIndex(index) is not DependencyObject container) return;
+        if (container is Control control) VisualStateManager.GoToState(control, "PointerOver", false);
+        var body = FindDescendant<FrameworkElement>(container, f => f.Name == "RowBody");
+        if (body is not null) Motion.SetRowHover(body, true);
+    }
 #endif
 
     private void Row_Tapped(object sender, TappedRoutedEventArgs e)

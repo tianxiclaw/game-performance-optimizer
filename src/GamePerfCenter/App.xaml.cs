@@ -326,6 +326,16 @@ public partial class App : Application
                 await Task.Delay(300);
             }
 
+            // QA：把指定行置于悬停态，核对悬停底色与行内排版。
+            var hoverRowArg = cmd.FirstOrDefault(a => a.StartsWith("--hover-row=", StringComparison.OrdinalIgnoreCase))?
+                .Substring("--hover-row=".Length);
+            if (int.TryParse(hoverRowArg, out var hoverRowIndex) &&
+                window.CurrentPage is Pages.ItemsPage hoverPage)
+            {
+                hoverPage.QaHover(hoverRowIndex);
+                await Task.Delay(600);
+            }
+
             // QA：在页面已加载后切换主题，核对颜色绑定与列表状态是否保持。
             if (cmd.Any(a => string.Equals(a, "--theme-switch", StringComparison.OrdinalIgnoreCase)))
             {

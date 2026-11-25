@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Windows.UI;
 using Windows.UI.ViewManagement;
 using System.Numerics;
 
@@ -182,74 +183,132 @@ public static class Motion
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, HoverState> States = new();
 
     /// <summary>
-    /// 给“不会移动的外层”挂上上浮反馈，真正抬起的是内部内容。
-    /// 列表行的分隔线画在外层，抬内容才能让线留在原地；
-    /// 命中区不动，鼠标停在行底边缘时也不会因为内容移走而反复触发进出。
-    /// 列表虚拟化会复用行元素，卸载时把内容放回布局基准。
+    /// 列表行的悬停反馈：只换背景，不移动内容。
+    /// 早先版本把行内容上移 6 DIP。内容在指针下方移动会让 XAML 重新判定命中目标，
+    /// 指针进出事件反复触发，动画永远停不下来，表现就是“没反应”；偶尔停下来的时候，
+    /// 内容又偏离行中轴，看起来就是“错位”。换背景不改命中区、不改布局，
+    /// 既不会抖，也不会破坏行内排版。列表虚拟化会复用行元素，卸载时还原背景。
     /// </summary>
-    public static void AttachHoverLift(FrameworkElement? hitArea, FrameworkElement? content, double distance = 6d)
+    public static void AttachRowHover(FrameworkElement? rowBody)
     {
-        if (hitArea is null || content is null) return;
-        if (LiftHooks.TryGetValue(hitArea, out _)) return;
+        if (rowBody is null) return;
+        var hitArea = VisualTreeHelper.GetParent(rowBody) as FrameworkElement ?? rowBody;
+        if (RowHooks.TryGetValue(hitArea, out _)) return;
 
-        var hook = new LiftHook(content, distance);
-        LiftHooks.Add(hitArea, hook);
-        // 行内的按钮会自己处理指针事件，这里必须连已处理的事件一起监听。
+        var hook = new RowHoverHook(hitArea);
+        RowHooks.Add(hitArea, hook);
+        // 行内的按钮与勾选框会自己处理指针事件，这里必须连已处理的事件一起监听。
         hitArea.AddHandler(UIElement.PointerEnteredEvent, hook.Entered, handledEventsToo: true);
         hitArea.AddHandler(UIElement.PointerExitedEvent, hook.Exited, handledEventsToo: true);
         hitArea.Unloaded += hook.Unloaded;
     }
 
-    /// <summary>列表行模板的加载入口：外层父容器做命中区，行内容抬起。</summary>
-    public static void AttachRowHover(FrameworkElement? rowBody)
+    /// <summary>离屏截图与自动化检查用：不经过指针事件，直接切换某一行的悬停外观。</summary>
+    public static void SetRowHover(FrameworkElement? rowBody, bool hover)
     {
         if (rowBody is null) return;
-        var hitArea = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(rowBody) as FrameworkElement;
-        AttachHoverLift(hitArea ?? rowBody, rowBody);
+        var hitArea = VisualTreeHelper.GetParent(rowBody) as FrameworkElement ?? rowBody;
+        if (!RowHooks.TryGetValue(hitArea, out var hook)) return;
+        if (hover) hook.ApplyHover();
+        else hook.ApplyRestore();
     }
 
-    private sealed class LiftHook
+    private sealed class RowHoverHook
     {
-        public LiftHook(FrameworkElement content, double distance)
+        private readonly Brush? _originalBackground;
+        private readonly bool _originalIsLocal;
+        private bool _hoverOn;
+
+        public RowHoverHook(FrameworkElement hitArea)
         {
-            Content = content;
-            Distance = distance;
+            HitArea = hitArea;
             Entered = OnEntered;
             Exited = OnExited;
             Unloaded = OnUnloaded;
+            // 记录原始背景：样式给出的值要用 ClearValue 还原，本地值原样写回。
+            var local = ReadBackgroundLocal(hitArea);
+            _originalIsLocal = !Equals(local, DependencyProperty.UnsetValue);
+            _originalBackground = local as Brush ?? ReadBackground(hitArea);
         }
 
-        public FrameworkElement Content { get; }
-        public double Distance { get; }
+        public FrameworkElement HitArea { get; }
         public PointerEventHandler Entered { get; }
         public PointerEventHandler Exited { get; }
         public RoutedEventHandler Unloaded { get; }
 
-        private void OnEntered(object sender, PointerRoutedEventArgs e) => Apply(sender, true);
+        private void OnEntered(object sender, PointerRoutedEventArgs e) => ApplyHover();
 
-        private void OnExited(object sender, PointerRoutedEventArgs e) => Apply(sender, false);
+        private void OnExited(object sender, PointerRoutedEventArgs e) => ApplyRestore();
 
-        private void Apply(object sender, bool hover)
+        public void ApplyHover()
         {
-            if (sender is FrameworkElement element && LiftHooks.TryGetValue(element, out var hook))
-            {
-                HoverLift(hook.Content, hover, hook.Distance);
-            }
+            _hoverOn = true;
+            WriteBackground(HitArea, HitArea.ActualTheme == ElementTheme.Light ? LightRowHover : DarkRowHover);
+        }
+
+        public void ApplyRestore()
+        {
+            if (!_hoverOn) return;
+            _hoverOn = false;
+            if (_originalIsLocal && _originalBackground is not null) WriteBackground(HitArea, _originalBackground);
+            else if (!_originalIsLocal) ClearBackground(HitArea);
+            // 还原后仍为空说明原本就没有背景，此时必须补一个透明画刷，
+            // 否则这一行会失去命中测试，再也不会触发指针事件。
+            if (ReadBackground(HitArea) is null) WriteBackground(HitArea, TransparentBrush);
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            if (sender is not FrameworkElement element || !LiftHooks.TryGetValue(element, out var hook)) return;
-            element.RemoveHandler(UIElement.PointerEnteredEvent, hook.Entered);
-            element.RemoveHandler(UIElement.PointerExitedEvent, hook.Exited);
-            element.Unloaded -= hook.Unloaded;
-            LiftHooks.Remove(element);
-            // 行被回收后可能立刻换一条数据绑上来，先落回原位再说。
-            if (hook.Content.RenderTransform is TranslateTransform lift) lift.Y = 0;
+            HitArea.RemoveHandler(UIElement.PointerEnteredEvent, Entered);
+            HitArea.RemoveHandler(UIElement.PointerExitedEvent, Exited);
+            HitArea.Unloaded -= Unloaded;
+            RowHooks.Remove(HitArea);
+            ApplyRestore();
         }
     }
 
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, LiftHook> LiftHooks = new();
+    private static object ReadBackgroundLocal(FrameworkElement element) => element switch
+    {
+        Panel panel => panel.ReadLocalValue(Panel.BackgroundProperty),
+        Border border => border.ReadLocalValue(Border.BackgroundProperty),
+        Control control => control.ReadLocalValue(Control.BackgroundProperty),
+        _ => DependencyProperty.UnsetValue
+    };
+
+    private static Brush? ReadBackground(FrameworkElement element) => element switch
+    {
+        Panel panel => panel.Background,
+        Border border => border.Background,
+        Control control => control.Background,
+        _ => null
+    };
+
+    private static void WriteBackground(FrameworkElement element, Brush brush)
+    {
+        switch (element)
+        {
+            case Panel panel: panel.Background = brush; break;
+            case Border border: border.Background = brush; break;
+            case Control control: control.Background = brush; break;
+        }
+    }
+
+    private static void ClearBackground(FrameworkElement element)
+    {
+        switch (element)
+        {
+            case Panel panel: panel.ClearValue(Panel.BackgroundProperty); break;
+            case Border border: border.ClearValue(Border.BackgroundProperty); break;
+            case Control control: control.ClearValue(Control.BackgroundProperty); break;
+        }
+    }
+
+    // 悬停底色用半透明画刷叠在原有背景之上：深色主题提亮，浅色主题压暗，
+    // 两种主题下都能与前后的行区分开。
+    private static readonly SolidColorBrush DarkRowHover = new(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF));
+    private static readonly SolidColorBrush LightRowHover = new(Color.FromArgb(0x18, 0x00, 0x00, 0x00));
+    private static readonly SolidColorBrush TransparentBrush = new(Color.FromArgb(0x00, 0x00, 0x00, 0x00));
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, RowHoverHook> RowHooks = new();
 
     /// <summary>
     /// 透明度 + 垂直位移的入场，200ms 以内，只用于容器出现。
