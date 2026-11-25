@@ -7,7 +7,6 @@ using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
-using Windows.UI;
 using Windows.UI.ViewManagement;
 using System.Numerics;
 
@@ -243,7 +242,8 @@ public static class Motion
         public void ApplyHover()
         {
             _hoverOn = true;
-            WriteBackground(HitArea, HitArea.ActualTheme == ElementTheme.Light ? LightRowHover : DarkRowHover);
+            // 底色走 token，不在这里写死颜色；主题切换后下一次悬停自动用新值。
+            WriteBackground(HitArea, ThemeResources.Get("RowHoverBrush"));
         }
 
         public void ApplyRestore()
@@ -254,7 +254,7 @@ public static class Motion
             else if (!_originalIsLocal) ClearBackground(HitArea);
             // 还原后仍为空说明原本就没有背景，此时必须补一个透明画刷，
             // 否则这一行会失去命中测试，再也不会触发指针事件。
-            if (ReadBackground(HitArea) is null) WriteBackground(HitArea, TransparentBrush);
+            if (ReadBackground(HitArea) is null) WriteBackground(HitArea, TransparentBackground);
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -303,11 +303,8 @@ public static class Motion
         }
     }
 
-    // 悬停底色用半透明画刷叠在原有背景之上：深色主题提亮，浅色主题压暗，
-    // 两种主题下都能与前后的行区分开。
-    private static readonly SolidColorBrush DarkRowHover = new(Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF));
-    private static readonly SolidColorBrush LightRowHover = new(Color.FromArgb(0x18, 0x00, 0x00, 0x00));
-    private static readonly SolidColorBrush TransparentBrush = new(Color.FromArgb(0x00, 0x00, 0x00, 0x00));
+    // 命中测试需要非空背景；透明画刷只用于兜底，颜色不写死。
+    private static readonly SolidColorBrush TransparentBackground = new(Microsoft.UI.Colors.Transparent);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, RowHoverHook> RowHooks = new();
 
     /// <summary>

@@ -30,3 +30,6 @@ desktop.ini
 # 系统目录
 System Volume Information/
 $RECYCLE.BIN/
+
+# 本地工作记忆（dev-expert 写后即记）
+.ai-memory/

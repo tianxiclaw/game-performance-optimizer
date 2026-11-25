@@ -54,6 +54,8 @@
                 <GradientStop Color="#00FFFFFF" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="CardHoverBrush" Color="#171B21" />
+            <!-- 列表行悬停底色：半透明叠在卡片上，深色提亮、浅色压暗 -->
+            <SolidColorBrush x:Key="RowHoverBrush" Color="#1FFFFFFF" />
             <SolidColorBrush x:Key="BorderBrush" Color="#353E4C" />
             <SolidColorBrush x:Key="BorderStrongBrush" Color="#4C5666" />
             <SolidColorBrush x:Key="TextBrush" Color="#F4F6F9" />
@@ -319,6 +321,7 @@
                 <GradientStop Color="#00FFFFFF" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="CardHoverBrush" Color="#F1F5FA" />
+            <SolidColorBrush x:Key="RowHoverBrush" Color="#18000000" />
             <SolidColorBrush x:Key="BorderBrush" Color="#C2CBD8" />
             <SolidColorBrush x:Key="BorderStrongBrush" Color="#8996A9" />
             <SolidColorBrush x:Key="TextBrush" Color="#111824" />
@@ -552,6 +555,7 @@
             <SolidColorBrush x:Key="ValueGradientBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="ButtonSheenBrush" Color="Transparent" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="RowHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.24" />
             <SolidColorBrush x:Key="HeroSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="FloatSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DrawerSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />

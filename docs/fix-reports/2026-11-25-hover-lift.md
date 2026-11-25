@@ -97,7 +97,7 @@
 ## 最终方案
 
 - `Motion.AttachRowHover` 由"抬起行内容"改为"切换行容器背景"，不做任何位移与动画（减少动效时该反馈依然保留）。
-- 悬停底色为主题感知的半透明画刷：深色 `#1FFFFFFF`、浅色 `#18000000`，通过 `ActualTheme` 选择；四个列表页共用同一实现，命中区落在模板根 Grid 或 `DataRowStyle` Border 上。
+- 悬停底色为主题 token `RowHoverBrush`（深色 / 浅色 / 高对比度三套 ThemeDictionaries），代码侧用 `ThemeResources.Get` 读取，不在组件里写死颜色；四个列表页共用同一实现，命中区落在模板根 Grid 或 `DataRowStyle` Border 上。
 - 进入时记录原始背景（本地值 / 样式值分开处理），退出时原样还原；还原后若仍为空则补透明画刷，避免该行失去命中测试。
 - 列表虚拟化复用行时，`Unloaded` 解绑事件并还原背景。
 - 新增 `Motion.SetRowHover` 供离屏截图与自动化检查直接切换悬停外观；`HoverLift` 保留给设置页材质卡片这类不参与列表布局的控件。
@@ -114,3 +114,24 @@
 - 悬停反馈优先用"颜色 / 描边 / 阴影"这类不改变几何的方式；一旦改变命中区域，指针事件就会反过来驱动动画，形成自激抖动。
 - 判断"没反应"要先分清是没触发、还是触发了又被撤销；成对的 enter/exit 日志就是自激的证据。
 - 列表行有虚拟化与重排，任何依赖元素位置的反馈都必须假设元素随时会被复用或移动。
+
+## 第三轮修复（同日）：把写死颜色收回 token
+
+### 问题
+
+第一轮"只换底色"在 C# 里直接写了 `#1FFFFFFF` / `#18000000` / 透明色三个画刷，违反项目 UI 规范"颜色只从 token 取，组件里禁止出现裸 hex；缺 token 先补 token"。另外用 `ActualTheme` 自行判断深浅，高对比度会落回品牌色。
+
+### 处理
+
+- `Styles/Theme.xaml`：在 Default / Light / HighContrast 三套 ThemeDictionaries 各增加 `RowHoverBrush`，高对比度走 `SystemColorHighlightColor`。
+- `Helpers/Motion.cs`：删除三个写死颜色的静态画刷，悬停时改为 `ThemeResources.Get("RowHoverBrush")`；透明兜底改用 `Microsoft.UI.Colors.Transparent`。
+- 主题来源统一走 `ThemeService`（经 `ThemeResources`），与页面其它 token 一致。
+
+### 验证
+
+- 离屏渲染（深色 / 浅色，`--hover-row=1`）：悬停行底色出现，标题、ID、状态、按钮与相邻行对齐，无位移。
+- 构建 0 警告 0 错误；单元测试 107 项通过；语言审计十页 0 leftover / 0 untranslated，退出码 0。
+
+### 教训
+
+- 修视觉缺陷时，先确认项目是否已有 token；没有就补 token，不要在代码里临时造颜色，否则下一轮主题适配还要再改一遍。
