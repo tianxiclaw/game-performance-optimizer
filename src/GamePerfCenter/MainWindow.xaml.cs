@@ -686,9 +686,10 @@ public sealed partial class MainWindow : Window
             var visual = ElementCompositionPreview.GetElementVisual(ContentFrame);
             var compositor = visual.Compositor;
             visual.Opacity = 0f;
-            visual.Offset = new Vector3(0, 10, 0);
+            visual.Offset = new Vector3(0, 20, 0);
 
             // 页面入场带一点从中心放大的收缩感；尺寸还没算出来时只做淡入，避免从左上角缩放。
+            // 0.988 与原 10px 位移在实际观感里几乎不可见，这里提到 0.94 / 20px / 240ms。
             var canScale = ContentFrame.ActualWidth > 0 && ContentFrame.ActualHeight > 0;
             if (canScale)
             {
@@ -704,7 +705,7 @@ public sealed partial class MainWindow : Window
             }
 
             var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0f), new Vector2(0f, 1f));
-            var duration = TimeSpan.FromMilliseconds(180);
+            var duration = TimeSpan.FromMilliseconds(240);
 
             var fade = compositor.CreateScalarKeyFrameAnimation();
             fade.InsertKeyFrame(0f, 0f);
@@ -712,12 +713,12 @@ public sealed partial class MainWindow : Window
             fade.Duration = duration;
 
             var slide = compositor.CreateVector3KeyFrameAnimation();
-            slide.InsertKeyFrame(0f, new Vector3(0, 10, 0));
+            slide.InsertKeyFrame(0f, new Vector3(0, 20, 0));
             slide.InsertKeyFrame(1f, Vector3.Zero, ease);
             slide.Duration = duration;
 
             var zoom = compositor.CreateVector3KeyFrameAnimation();
-            zoom.InsertKeyFrame(0f, new Vector3(canScale ? 0.988f : 1f, canScale ? 0.988f : 1f, 1f));
+            zoom.InsertKeyFrame(0f, new Vector3(canScale ? 0.94f : 1f, canScale ? 0.94f : 1f, 1f));
             zoom.InsertKeyFrame(1f, Vector3.One, ease);
             zoom.Duration = duration;
 

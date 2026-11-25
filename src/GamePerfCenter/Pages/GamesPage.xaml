@@ -78,62 +78,66 @@
                                   AutomationProperties.Name="游戏列表" Padding="0">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="models:GameInfo">
-                                    <Grid Padding="4,8" DoubleTapped="Row_DoubleTapped"
+                                    <!-- 分隔线留在外层，悬停时只抬起 RowBody，线不会跟着移动 -->
+                                    <Grid DoubleTapped="Row_DoubleTapped"
+                                          Background="Transparent"
                                           BorderBrush="{ThemeResource BorderBrush}" BorderThickness="0,1,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                        <Grid x:Name="RowBody" Padding="4,8" Loaded="RowBody_Loaded">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <Border Width="30" Height="30" CornerRadius="7"
-                                                Background="{ThemeResource InsetBrush}"
-                                                BorderBrush="{ThemeResource BorderStrongBrush}" BorderThickness="1"
-                                                VerticalAlignment="Center">
-                                            <Grid>
-                                                <Image Source="{x:Bind Icon, Mode=OneWay}"
-                                                       Width="30" Height="30" Stretch="Uniform"
-                                                       Visibility="{x:Bind HasIcon, Mode=OneWay, Converter={StaticResource BoolVisible}}" />
-                                                <TextBlock Text="{x:Bind Initial, Mode=OneWay}" FontSize="13" FontWeight="SemiBold"
-                                                           FontFamily="{StaticResource MonoFontFamily}"
-                                                           Foreground="{ThemeResource SubTextBrush}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                           Visibility="{x:Bind HasIcon, Mode=OneWay, Converter={StaticResource InverseBoolVisible}}" />
-                                            </Grid>
-                                        </Border>
-
-                                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center"
-                                                    Margin="9,0,6,0">
-                                            <TextBlock Text="{x:Bind Name}" FontSize="13" FontWeight="SemiBold"
-                                                       Foreground="{ThemeResource TextBrush}" MaxLines="1"
-                                                       TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                            <TextBlock Style="{StaticResource TechCodeStyle}" TextWrapping="NoWrap"
-                                                       TextTrimming="CharacterEllipsis">
-                                                <Run Text="{x:Bind SourceText}" />
-                                                <Run Text=" / " />
-                                                <Run Text="{x:Bind StateText}" />
-                                            </TextBlock>
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
+                                            <Border Width="30" Height="30" CornerRadius="7"
+                                                    Background="{ThemeResource InsetBrush}"
+                                                    BorderBrush="{ThemeResource BorderStrongBrush}" BorderThickness="1"
                                                     VerticalAlignment="Center">
-                                            <Button Width="28" Height="28" Padding="0" Background="Transparent"
-                                                    BorderThickness="0" CornerRadius="2"
-                                                    Click="EditProfile_Click"
-                                                    AutomationProperties.Name="编辑该游戏的启动方案"
-                                                    ToolTipService.ToolTip="编辑该游戏的启动方案">
-                                                <FontIcon Glyph="&#xE70F;" FontSize="12"
-                                                          Foreground="{ThemeResource SubTextBrush}" />
-                                            </Button>
-                                            <Button Width="28" Height="28" Padding="0" Background="Transparent"
-                                                    BorderThickness="0" CornerRadius="2"
-                                                    Click="Start_Click"
-                                                    AutomationProperties.Name="按该游戏方案启动"
-                                                    ToolTipService.ToolTip="按该游戏方案启动">
-                                                <FontIcon Glyph="&#xE768;" FontSize="12"
-                                                          Foreground="{ThemeResource AccentBrush}" />
-                                            </Button>
-                                        </StackPanel>
+                                                <Grid>
+                                                    <Image Source="{x:Bind Icon, Mode=OneWay}"
+                                                           Width="30" Height="30" Stretch="Uniform"
+                                                           Visibility="{x:Bind HasIcon, Mode=OneWay, Converter={StaticResource BoolVisible}}" />
+                                                    <TextBlock Text="{x:Bind Initial, Mode=OneWay}" FontSize="13" FontWeight="SemiBold"
+                                                               FontFamily="{StaticResource MonoFontFamily}"
+                                                               Foreground="{ThemeResource SubTextBrush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               Visibility="{x:Bind HasIcon, Mode=OneWay, Converter={StaticResource InverseBoolVisible}}" />
+                                                </Grid>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center"
+                                                        Margin="9,0,6,0">
+                                                <TextBlock Text="{x:Bind Name}" FontSize="13" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource TextBrush}" MaxLines="1"
+                                                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                                <TextBlock Style="{StaticResource TechCodeStyle}" TextWrapping="NoWrap"
+                                                           TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{x:Bind SourceText}" />
+                                                    <Run Text=" / " />
+                                                    <Run Text="{x:Bind StateText}" />
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
+                                                        VerticalAlignment="Center">
+                                                <Button Width="28" Height="28" Padding="0" Background="Transparent"
+                                                        BorderThickness="0" CornerRadius="2"
+                                                        Click="EditProfile_Click"
+                                                        AutomationProperties.Name="编辑该游戏的启动方案"
+                                                        ToolTipService.ToolTip="编辑该游戏的启动方案">
+                                                    <FontIcon Glyph="&#xE70F;" FontSize="12"
+                                                              Foreground="{ThemeResource SubTextBrush}" />
+                                                </Button>
+                                                <Button Width="28" Height="28" Padding="0" Background="Transparent"
+                                                        BorderThickness="0" CornerRadius="2"
+                                                        Click="Start_Click"
+                                                        AutomationProperties.Name="按该游戏方案启动"
+                                                        ToolTipService.ToolTip="按该游戏方案启动">
+                                                    <FontIcon Glyph="&#xE768;" FontSize="12"
+                                                              Foreground="{ThemeResource AccentBrush}" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>

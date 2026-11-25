@@ -4,6 +4,9 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Windows.UI.ViewManagement;
 using System.Numerics;
 
@@ -130,57 +133,46 @@ public static class Motion
     }
 
     /// <summary>
-    /// 卡片式按钮的悬停上浮：只动 Composition 的 Offset，不改布局尺寸。
-    /// 抬起后由动画自身保持终值；移出时回到布局写入的基准坐标。
+    /// 卡片式按钮的悬停上浮。用 RenderTransform 而不是 Composition 的 Offset：
+    /// Offset 归布局管理，ListView 复用到行、以及滚动和重排时会被写回基准，
+    /// 表现就是“设置成功但界面没有动”。平移变换只影响绘制与命中，不参与布局。
     /// </summary>
-    public static void HoverLift(FrameworkElement? element, bool hover, float distance = 3f)
+    public static void HoverLift(FrameworkElement? element, bool hover, double distance = 6d)
     {
         if (element is null) return;
         try
         {
-            var visual = ElementCompositionPreview.GetElementVisual(element);
-            // 动效关闭时不让元素停在半空：直接停掉动画，交还布局坐标。
+            if (element.RenderTransform is not TranslateTransform lift)
+            {
+                lift = new TranslateTransform();
+                element.RenderTransform = lift;
+            }
+
             if (!Enabled)
             {
-                visual.StopAnimation("Offset");
+                lift.Y = 0;
                 return;
             }
 
-            var compositor = visual.Compositor;
-            var state = States.GetOrCreateValue(element);
-            var token = ++state.Token;
-
-            // 先记下动画中的当前值，再停掉上一段动画读回布局基准：
-            // 这样连续进出时从当前位置接着走，不会先跳回基准再起步。
-            var from = visual.Offset;
-            visual.StopAnimation("Offset");
-            var baseOffset = visual.Offset;
-            var target = hover
-                ? new Vector3(baseOffset.X, baseOffset.Y - distance, baseOffset.Z)
-                : baseOffset;
-
-            var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0f), new Vector2(0f, 1f));
-            var anim = compositor.CreateVector3KeyFrameAnimation();
-            anim.InsertKeyFrame(0f, from);
-            anim.InsertKeyFrame(1f, target, ease);
-            anim.Duration = TimeSpan.FromMilliseconds(hover ? 160 : 120);
-
-            var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
-            batch.Completed += (_, _) =>
+            // 不设 From：新动画从当前动画值起步，快速进出时平滑反向。
+            var anim = new DoubleAnimation
             {
-                if (state.Token != token) return;
-                try
-                {
-                    // 悬浮态保持抬起的终值；移出后停掉动画，让布局坐标重新接管。
-                    if (!hover) visual.StopAnimation("Offset");
-                }
-                catch { }
+                To = hover ? -distance : 0d,
+                Duration = TimeSpan.FromMilliseconds(hover ? 180 : 140),
+                EasingFunction = EaseOut,
+                EnableDependentAnimation = true
             };
-            visual.StartAnimation("Offset", anim);
-            batch.End();
+            Storyboard.SetTarget(anim, lift);
+            Storyboard.SetTargetProperty(anim, "Y");
+
+            var story = new Storyboard();
+            story.Children.Add(anim);
+            story.Begin();
         }
         catch { }
     }
+
+    private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
 
     private sealed class HoverState
     {
@@ -188,6 +180,76 @@ public static class Motion
     }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, HoverState> States = new();
+
+    /// <summary>
+    /// 给“不会移动的外层”挂上上浮反馈，真正抬起的是内部内容。
+    /// 列表行的分隔线画在外层，抬内容才能让线留在原地；
+    /// 命中区不动，鼠标停在行底边缘时也不会因为内容移走而反复触发进出。
+    /// 列表虚拟化会复用行元素，卸载时把内容放回布局基准。
+    /// </summary>
+    public static void AttachHoverLift(FrameworkElement? hitArea, FrameworkElement? content, double distance = 6d)
+    {
+        if (hitArea is null || content is null) return;
+        if (LiftHooks.TryGetValue(hitArea, out _)) return;
+
+        var hook = new LiftHook(content, distance);
+        LiftHooks.Add(hitArea, hook);
+        // 行内的按钮会自己处理指针事件，这里必须连已处理的事件一起监听。
+        hitArea.AddHandler(UIElement.PointerEnteredEvent, hook.Entered, handledEventsToo: true);
+        hitArea.AddHandler(UIElement.PointerExitedEvent, hook.Exited, handledEventsToo: true);
+        hitArea.Unloaded += hook.Unloaded;
+    }
+
+    /// <summary>列表行模板的加载入口：外层父容器做命中区，行内容抬起。</summary>
+    public static void AttachRowHover(FrameworkElement? rowBody)
+    {
+        if (rowBody is null) return;
+        var hitArea = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(rowBody) as FrameworkElement;
+        AttachHoverLift(hitArea ?? rowBody, rowBody);
+    }
+
+    private sealed class LiftHook
+    {
+        public LiftHook(FrameworkElement content, double distance)
+        {
+            Content = content;
+            Distance = distance;
+            Entered = OnEntered;
+            Exited = OnExited;
+            Unloaded = OnUnloaded;
+        }
+
+        public FrameworkElement Content { get; }
+        public double Distance { get; }
+        public PointerEventHandler Entered { get; }
+        public PointerEventHandler Exited { get; }
+        public RoutedEventHandler Unloaded { get; }
+
+        private void OnEntered(object sender, PointerRoutedEventArgs e) => Apply(sender, true);
+
+        private void OnExited(object sender, PointerRoutedEventArgs e) => Apply(sender, false);
+
+        private void Apply(object sender, bool hover)
+        {
+            if (sender is FrameworkElement element && LiftHooks.TryGetValue(element, out var hook))
+            {
+                HoverLift(hook.Content, hover, hook.Distance);
+            }
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement element || !LiftHooks.TryGetValue(element, out var hook)) return;
+            element.RemoveHandler(UIElement.PointerEnteredEvent, hook.Entered);
+            element.RemoveHandler(UIElement.PointerExitedEvent, hook.Exited);
+            element.Unloaded -= hook.Unloaded;
+            LiftHooks.Remove(element);
+            // 行被回收后可能立刻换一条数据绑上来，先落回原位再说。
+            if (hook.Content.RenderTransform is TranslateTransform lift) lift.Y = 0;
+        }
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, LiftHook> LiftHooks = new();
 
     /// <summary>
     /// 透明度 + 垂直位移的入场，200ms 以内，只用于容器出现。

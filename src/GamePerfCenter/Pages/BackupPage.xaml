@@ -62,7 +62,7 @@
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="models:BackupInfo">
                                 <Border Style="{StaticResource DataRowStyle}" Padding="4,11">
-                                    <Grid ColumnSpacing="12">
+                                    <Grid x:Name="RowBody" ColumnSpacing="12" Loaded="RowBody_Loaded">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />

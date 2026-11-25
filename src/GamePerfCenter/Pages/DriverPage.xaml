@@ -133,7 +133,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:DriverInventoryRow">
                                     <Border Style="{StaticResource DataRowStyle}" Padding="4,12">
-                                        <Grid ColumnSpacing="16">
+                                        <Grid x:Name="RowBody" ColumnSpacing="16" Loaded="RowBody_Loaded">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />

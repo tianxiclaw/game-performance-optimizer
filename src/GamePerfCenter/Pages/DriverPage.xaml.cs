@@ -26,6 +26,9 @@ public sealed partial class DriverPage : Page, IThemeAware
         Loaded += OnLoaded;
     }
 
+    /// <summary>行内容悬停上浮，行分隔线留在外层不动。</summary>
+    private void RowBody_Loaded(object sender, RoutedEventArgs e) => Motion.AttachRowHover(sender as FrameworkElement);
+
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         if (_loaded) return;
@@ -43,6 +46,7 @@ public sealed partial class DriverPage : Page, IThemeAware
 
             _devices.Clear();
             foreach (var device in inventory.Devices) _devices.Add(ToRow(device));
+            LocalizeRowsWhenReady();
 
             UpdateSummary(inventory);
             DeviceEmpty.Visibility = _devices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -60,6 +64,22 @@ public sealed partial class DriverPage : Page, IThemeAware
         }
 
         await LoadHistoryAsync();
+    }
+
+    /// <summary>
+    /// 驱动行由异步扫描补进来，晚于页面首次本地化；等容器进入可视化树后补一次翻译，
+    /// 否则英文界面里行内的“管理 / 厂商驱动”仍是中文。ItemsControl 没有
+    /// ContainerContentChanging，只能借一次布局完成事件兜底。
+    /// </summary>
+    private void LocalizeRowsWhenReady()
+    {
+        void OnLayout(object? sender, object e)
+        {
+            DeviceList.LayoutUpdated -= OnLayout;
+            Localization.Apply(DeviceList);
+        }
+
+        DeviceList.LayoutUpdated += OnLayout;
     }
 
     private void UpdateSummary(DriverInventory inventory)

@@ -124,6 +124,7 @@
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="models:ItemInfo">
                             <Grid BorderBrush="{ThemeResource BorderBrush}" BorderThickness="0,1,0,0"
+                                  Background="Transparent"
                                   Tapped="Row_Tapped" RightTapped="Row_RightTapped">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -131,7 +132,8 @@
                                 </Grid.RowDefinitions>
 
                                 <!-- 主行：点击任意空白处展开，按钮与勾选框保持独立 -->
-                                <Grid ColumnSpacing="12" Padding="4,8">
+                                <Grid x:Name="RowBody" ColumnSpacing="12" Padding="4,8"
+                                      Loaded="RowBody_Loaded">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="38" />
                                         <ColumnDefinition Width="*" />
