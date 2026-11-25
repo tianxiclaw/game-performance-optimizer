@@ -129,6 +129,59 @@ public static class Motion
         catch { }
     }
 
+    /// <summary>
+    /// 卡片式按钮的悬停上浮：只动 Composition 的 Offset，不改布局尺寸。
+    /// 抬起后由动画自身保持终值；移出时回到布局写入的基准坐标。
+    /// </summary>
+    public static void HoverLift(FrameworkElement? element, bool hover, float distance = 3f)
+    {
+        if (element is null) return;
+        try
+        {
+            var visual = ElementCompositionPreview.GetElementVisual(element);
+            // 动效关闭时不让元素停在半空：直接停掉动画，交还布局坐标。
+            if (!Enabled)
+            {
+                visual.StopAnimation("Offset");
+                return;
+            }
+
+            var compositor = visual.Compositor;
+            var state = States.GetOrCreateValue(element);
+            var token = ++state.Token;
+
+            // 先记下动画中的当前值，再停掉上一段动画读回布局基准：
+            // 这样连续进出时从当前位置接着走，不会先跳回基准再起步。
+            var from = visual.Offset;
+            visual.StopAnimation("Offset");
+            var baseOffset = visual.Offset;
+            var target = hover
+                ? new Vector3(baseOffset.X, baseOffset.Y - distance, baseOffset.Z)
+                : baseOffset;
+
+            var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0f), new Vector2(0f, 1f));
+            var anim = compositor.CreateVector3KeyFrameAnimation();
+            anim.InsertKeyFrame(0f, from);
+            anim.InsertKeyFrame(1f, target, ease);
+            anim.Duration = TimeSpan.FromMilliseconds(hover ? 160 : 120);
+
+            var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
+            batch.Completed += (_, _) =>
+            {
+                if (state.Token != token) return;
+                try
+                {
+                    // 悬浮态保持抬起的终值；移出后停掉动画，让布局坐标重新接管。
+                    if (!hover) visual.StopAnimation("Offset");
+                }
+                catch { }
+            };
+            visual.StartAnimation("Offset", anim);
+            batch.End();
+        }
+        catch { }
+    }
+
     private sealed class HoverState
     {
         public int Token;

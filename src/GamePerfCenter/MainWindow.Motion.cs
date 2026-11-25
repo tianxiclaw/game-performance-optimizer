@@ -52,6 +52,7 @@ public sealed partial class MainWindow
         if (hover)
         {
             if (!_hoveredIcons.Add(button)) return;
+            ApplyDockHover(button, true);
             var scale = IconScaleFor(button);
             if (!_motionTraceLogged)
             {
@@ -63,12 +64,32 @@ public sealed partial class MainWindow
         }
 
         if (!_hoveredIcons.Remove(button)) return;
+        ApplyDockHover(button, false);
         if (!_motionResetLogged)
         {
             _motionResetLogged = true;
             AppLog.Write("动效复位: 图标 -> 1.00");
         }
         Motion.IconHover(IconTarget(button), false);
+    }
+
+    /// <summary>Dock 图标很小，只放大图标不够“可点”，额外给一层可见的底片。</summary>
+    private void ApplyDockHover(Button button, bool hover)
+    {
+        // 命令面板按钮常驻强调底，不参与悬浮换底。
+        if (ReferenceEquals(button, DockCommand)) return;
+        if (!IsDockItem(button)) return;
+        // 当前页保留强调底，悬浮时不再替换，避免选中状态闪烁。
+        if (string.Equals(button.Tag as string, _currentTag, StringComparison.Ordinal)) return;
+        button.Background = hover
+            ? ThemeResources.Get("Surface2Brush")
+            : new SolidColorBrush(Colors.Transparent);
+    }
+
+    private bool IsDockItem(Button button)
+    {
+        try { return ReferenceEquals(VisualTreeHelper.GetParent(button), DockItemsPanel); }
+        catch { return false; }
     }
 
     private void IconButton_PointerEntered(object sender, PointerRoutedEventArgs e)
@@ -133,6 +154,11 @@ public sealed partial class MainWindow
         foreach (var button in _iconButtons)
         {
             Motion.IconHover(IconTarget(button), false);
+        }
+        // 失焦或指针离开窗口时，Dock 的悬浮底片也要一起收回，避免永久亮着。
+        foreach (var button in EnumerateDockItems())
+        {
+            ApplyDockHover(button, false);
         }
     }
 

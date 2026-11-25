@@ -4,6 +4,7 @@ using GamePerfCenter.Helpers;
 using GamePerfCenter.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.Windows.Storage.Pickers;
 using Windows.ApplicationModel.DataTransfer;
 
@@ -20,6 +21,29 @@ public sealed partial class SettingsPage : Page, IThemeAware
         InitializeComponent();
         Loaded += OnLoaded;
         Responsive.Watch(this, 900, ApplyWidth);
+        WireMaterialTileHover();
+    }
+
+    /// <summary>材质卡片本身就是按钮，悬浮时轻微上浮，明确“整块可点”。</summary>
+    private void WireMaterialTileHover()
+    {
+        foreach (var tile in new[] { MaterialDeepOption, MaterialMicaOption, MaterialMicaAltOption, MaterialGlassOption })
+        {
+            tile.AddHandler(UIElement.PointerEnteredEvent,
+                new PointerEventHandler(MaterialTile_PointerEntered), handledEventsToo: true);
+            tile.AddHandler(UIElement.PointerExitedEvent,
+                new PointerEventHandler(MaterialTile_PointerExited), handledEventsToo: true);
+        }
+    }
+
+    private void MaterialTile_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Button { IsEnabled: true } tile) Motion.HoverLift(tile, true);
+    }
+
+    private void MaterialTile_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        Motion.HoverLift(sender as FrameworkElement, false);
     }
 
     private void ApplyWidth(bool narrow)

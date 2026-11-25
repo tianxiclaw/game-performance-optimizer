@@ -272,10 +272,11 @@ public sealed partial class MainWindow : Window
     }
 
     private float IconScaleFor(Button button)
-        => ReferenceEquals(button, DockCommand) ? 1.15f
-            : ReferenceEquals(button, PendingButton) ? 1.12f
-            : _pageIconButtons.Contains(button) ? 1.14f
-            : 1.22f;
+        => ReferenceEquals(button, DockCommand) ? 1.18f
+            : ReferenceEquals(button, PendingButton) ? 1.14f
+            : _pageIconButtons.Contains(button) ? 1.16f
+            : IsDockItem(button) ? 1.30f
+            : 1.24f;
 
     private readonly HashSet<Button> _iconButtons = new();
     private readonly HashSet<Button> _hoveredIcons = new();
@@ -687,6 +688,21 @@ public sealed partial class MainWindow : Window
             visual.Opacity = 0f;
             visual.Offset = new Vector3(0, 10, 0);
 
+            // 页面入场带一点从中心放大的收缩感；尺寸还没算出来时只做淡入，避免从左上角缩放。
+            var canScale = ContentFrame.ActualWidth > 0 && ContentFrame.ActualHeight > 0;
+            if (canScale)
+            {
+                visual.CenterPoint = new Vector3(
+                    (float)ContentFrame.ActualWidth / 2f,
+                    (float)ContentFrame.ActualHeight / 2f,
+                    0f);
+            }
+            else
+            {
+                visual.StopAnimation("Scale");
+                visual.Scale = Vector3.One;
+            }
+
             var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0f), new Vector2(0f, 1f));
             var duration = TimeSpan.FromMilliseconds(180);
 
@@ -700,15 +716,24 @@ public sealed partial class MainWindow : Window
             slide.InsertKeyFrame(1f, Vector3.Zero, ease);
             slide.Duration = duration;
 
+            var zoom = compositor.CreateVector3KeyFrameAnimation();
+            zoom.InsertKeyFrame(0f, new Vector3(canScale ? 0.988f : 1f, canScale ? 0.988f : 1f, 1f));
+            zoom.InsertKeyFrame(1f, Vector3.One, ease);
+            zoom.Duration = duration;
+
             var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
             visual.StartAnimation("Opacity", fade);
             visual.StartAnimation("Offset", slide);
+            if (canScale) visual.StartAnimation("Scale", zoom);
             batch.Completed += (_, _) =>
             {
                 try
                 {
                     visual.Opacity = 1f;
                     visual.Offset = Vector3.Zero;
+                    visual.StopAnimation("Scale");
+                    visual.Scale = Vector3.One;
+                    visual.CenterPoint = Vector3.Zero;
                 }
                 catch { }
             };
