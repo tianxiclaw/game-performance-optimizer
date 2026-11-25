@@ -179,7 +179,7 @@
                                                   Background="{ThemeResource Surface2Brush}" />
                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0">
                                         <TextBlock x:Name="PendingCount" Text="--" FontSize="52"
-                                                   FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
+                                                   FontWeight="SemiBold" Foreground="{ThemeResource ValueGradientBrush}"
                                                    HorizontalAlignment="Center" LineHeight="56"
                                                    CharacterSpacing="-20" />
                                         <TextBlock Text="项待优化" Style="{StaticResource SecondaryTextStyle}"
@@ -263,7 +263,7 @@
                                         <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
                                             <TextBlock x:Name="CpuValue" Text="--"
                                                        FontSize="30" FontWeight="SemiBold"
-                                                       Foreground="{ThemeResource TextBrush}" />
+                                                       Foreground="{ThemeResource ValueGradientBrush}" />
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
                                     </Grid>
@@ -285,7 +285,7 @@
                                         <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
                                             <TextBlock x:Name="GpuValue" Text="--"
                                                        FontSize="30" FontWeight="SemiBold"
-                                                       Foreground="{ThemeResource TextBrush}" />
+                                                       Foreground="{ThemeResource ValueGradientBrush}" />
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
                                     </Grid>
@@ -308,7 +308,7 @@
                                         <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
                                             <TextBlock x:Name="RamValue" Text="--"
                                                        FontSize="30" FontWeight="SemiBold"
-                                                       Foreground="{ThemeResource TextBrush}" />
+                                                       Foreground="{ThemeResource ValueGradientBrush}" />
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
                                     </Grid>
@@ -330,7 +330,7 @@
                                         <TextBlock Text="网络" Style="{StaticResource TechLabelStyle}" />
                                         <TextBlock x:Name="NetValue" Text="--" HorizontalAlignment="Right"
                                                    FontSize="16" FontWeight="SemiBold"
-                                                   Foreground="{ThemeResource TextBrush}" />
+                                                   Foreground="{ThemeResource ValueGradientBrush}" />
                                     </Grid>
                                     <TextBlock x:Name="NetHint" Text="--"
                                                Style="{StaticResource CaptionTextStyle}" />

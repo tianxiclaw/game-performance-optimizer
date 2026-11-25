@@ -50,6 +50,8 @@ public sealed partial class MainWindow : Window
     private List<GameInfo>? _paletteGames;
     private DateTime _paletteGamesAt;
     private bool _paletteGamesLoading;
+    private bool _dockIndicatorPlaced;
+    private Storyboard? _dockIndicatorStory;
 
     /// <summary>最近一次实时采样。概览页进入时先拿这里的数据，不用等下一个采样周期。</summary>
     public LiveMetrics? LatestMetrics { get; private set; }
@@ -97,7 +99,7 @@ public sealed partial class MainWindow : Window
         RootGrid.KeyboardAccelerators.Add(paletteAccelerator);
 
         DockBar.Loaded += Nav_Loaded;
-        DockItemsPanel.SizeChanged += (_, _) => UpdateDockIndicator();
+        DockItemsPanel.SizeChanged += (_, _) => UpdateDockIndicator(animate: false);
         // Button 内部会把 PointerEntered 标记为已处理，普通订阅收不到；
         // 必须用 handledEventsToo 才能驱动 Dock 的悬浮标签。
         foreach (var button in EnumerateDockItems())
@@ -302,7 +304,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>当前页指示条：贴合选中按钮居中，Dock 响应式缩放后重新定位。</summary>
-    private void UpdateDockIndicator()
+    private void UpdateDockIndicator(bool animate = true)
     {
         if (DockIndicator is null) return;
         var active = EnumerateDockItems().FirstOrDefault(
@@ -317,13 +319,55 @@ public sealed partial class MainWindow : Window
             var point = active.TransformToVisual(DockItemsPanel)
                 .TransformPoint(new Windows.Foundation.Point(0, 0));
             var offset = point.X + (active.ActualWidth - DockIndicator.Width) / 2;
-            DockIndicator.Margin = new Thickness(offset, 0, 0, 0);
+            MoveDockIndicator(offset, animate);
             DockIndicator.Opacity = 1;
         }
         catch
         {
             DockIndicator.Opacity = 0;
         }
+    }
+
+    /// <summary>指示条沿 Dock 滑到目标位置；首次定位直接落位，避免启动时从左边飞过来。</summary>
+    private void MoveDockIndicator(double offset, bool animate)
+    {
+        if (!_dockIndicatorPlaced)
+        {
+            _dockIndicatorStory?.Stop();
+            DockIndicatorShift.X = offset;
+            _dockIndicatorPlaced = true;
+            return;
+        }
+
+        var from = DockIndicatorShift.X;
+        if (Math.Abs(offset - from) < 0.5) return;
+
+        _dockIndicatorStory?.Stop();
+        if (!animate || !Motion.Enabled)
+        {
+            DockIndicatorShift.X = offset;
+            return;
+        }
+
+        var slide = new DoubleAnimation
+        {
+            From = from,
+            To = offset,
+            Duration = new Duration(TimeSpan.FromMilliseconds(260)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            EnableDependentAnimation = true
+        };
+        Storyboard.SetTarget(slide, DockIndicatorShift);
+        Storyboard.SetTargetProperty(slide, "X");
+        var story = new Storyboard();
+        story.Children.Add(slide);
+        story.Completed += (_, _) =>
+        {
+            DockIndicatorShift.X = offset;
+            if (ReferenceEquals(_dockIndicatorStory, story)) _dockIndicatorStory = null;
+        };
+        _dockIndicatorStory = story;
+        story.Begin();
     }
 
     private void DockItem_Click(object sender, RoutedEventArgs e)

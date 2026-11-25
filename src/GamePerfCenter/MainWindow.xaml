@@ -420,10 +420,14 @@
                         <Border Height="1" Margin="14,0" VerticalAlignment="Top" CornerRadius="1"
                                 Background="{ThemeResource TopEdgeBrush}" Opacity="0.65"
                                 IsHitTestVisible="False" />
-                        <Border x:Name="DockIndicator" Width="16" Height="2.5" CornerRadius="1.25"
+                        <Border x:Name="DockIndicator" Width="18" Height="3" CornerRadius="1.5"
                                 HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                                Margin="0" Background="{ThemeResource AccentBrush}"
-                                IsHitTestVisible="False" Opacity="0" />
+                                Margin="0" Background="{ThemeResource AccentGradientBrush}"
+                                IsHitTestVisible="False" Opacity="0">
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="DockIndicatorShift" X="0" />
+                            </Border.RenderTransform>
+                        </Border>
                     </Grid>
                 </Border>
 

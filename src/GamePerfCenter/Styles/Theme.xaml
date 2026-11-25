@@ -24,9 +24,34 @@
             <SolidColorBrush x:Key="DrawerSurfaceBrush" Color="#FF111823" />
             <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#F2131820" />
             <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#48515E" />
-            <LinearGradientBrush x:Key="CardSurfaceBrush" StartPoint="0,0" EndPoint="0.4,1">
-                <GradientStop Color="#D31B222C" Offset="0" />
-                <GradientStop Color="#C7161C25" Offset="1" />
+            <!-- 卡片表面：左上受光、右下收暗的对角渐变，给纯平面板一点玻璃厚度 -->
+            <LinearGradientBrush x:Key="CardSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#DB1F2833" Offset="0" />
+                <GradientStop Color="#C7161C25" Offset="0.55" />
+                <GradientStop Color="#CE1A222D" Offset="1" />
+            </LinearGradientBrush>
+            <!-- 卡片描边：受光侧更亮，形成一圈有方向感的 1px 亮边 -->
+            <LinearGradientBrush x:Key="CardStrokeBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#66768C" Offset="0" />
+                <GradientStop Color="#39424F" Offset="0.45" />
+                <GradientStop Color="#242B35" Offset="1" />
+            </LinearGradientBrush>
+            <!-- 主卡描边：左上角带一点强调色，只点亮视觉重心，不做满圈发光 -->
+            <LinearGradientBrush x:Key="HeroStrokeBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#A622D3EE" Offset="0" />
+                <GradientStop Color="#3822D3EE" Offset="0.32" />
+                <GradientStop Color="#2A323E" Offset="1" />
+            </LinearGradientBrush>
+            <!-- 大数字：白到浅青的竖向渐变，替代纯白以增加层次 -->
+            <LinearGradientBrush x:Key="ValueGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FFFFFF" Offset="0" />
+                <GradientStop Color="#A9EAF7" Offset="1" />
+            </LinearGradientBrush>
+            <!-- 按钮掠过的高光带：中间亮两侧透明 -->
+            <LinearGradientBrush x:Key="ButtonSheenBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#00FFFFFF" Offset="0" />
+                <GradientStop Color="#38FFFFFF" Offset="0.5" />
+                <GradientStop Color="#00FFFFFF" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="CardHoverBrush" Color="#171B21" />
             <SolidColorBrush x:Key="BorderBrush" Color="#353E4C" />
@@ -40,7 +65,8 @@
             <SolidColorBrush x:Key="AccentSoftBrush" Color="#0D2A31" />
             <SolidColorBrush x:Key="AccentForegroundBrush" Color="#04141A" />
             <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#2BE3EE" Offset="0" />
+                <GradientStop Color="#59F2FB" Offset="0" />
+                <GradientStop Color="#22D3EE" Offset="0.55" />
                 <GradientStop Color="#12AFC4" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="OkBrush" Color="#45E09A" />
@@ -184,7 +210,10 @@
             <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#22D3EE" />
             <SolidColorBrush x:Key="ProgressBarForeground" Color="#22D3EE" />
             <SolidColorBrush x:Key="ProgressBarBackground" Color="#303845" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#22D3EE" />
+            <LinearGradientBrush x:Key="ToggleSwitchFillOn" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#4FF0FB" Offset="0" />
+                <GradientStop Color="#12AFC4" Offset="1" />
+            </LinearGradientBrush>
             <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#22D3EE" />
             <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#2B3039" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#48515E" />
@@ -265,9 +294,29 @@
             <SolidColorBrush x:Key="DrawerSurfaceBrush" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FCFFFFFF" />
             <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#8996A9" />
-            <LinearGradientBrush x:Key="CardSurfaceBrush" StartPoint="0,0" EndPoint="0.4,1">
-                <GradientStop Color="#EDFFFFFF" Offset="0" />
-                <GradientStop Color="#E6F7FAFD" Offset="1" />
+            <LinearGradientBrush x:Key="CardSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F7FFFFFF" Offset="0" />
+                <GradientStop Color="#E6F7FAFD" Offset="0.55" />
+                <GradientStop Color="#EAF3F8FE" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CardStrokeBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#B9C9DB" Offset="0" />
+                <GradientStop Color="#C2CBD8" Offset="0.45" />
+                <GradientStop Color="#D2DBE6" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="HeroStrokeBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#9900738C" Offset="0" />
+                <GradientStop Color="#3300738C" Offset="0.32" />
+                <GradientStop Color="#B5C4D5" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ValueGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#0B1220" Offset="0" />
+                <GradientStop Color="#0A6276" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ButtonSheenBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#00FFFFFF" Offset="0" />
+                <GradientStop Color="#4DFFFFFF" Offset="0.5" />
+                <GradientStop Color="#00FFFFFF" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="CardHoverBrush" Color="#F1F5FA" />
             <SolidColorBrush x:Key="BorderBrush" Color="#C2CBD8" />
@@ -281,8 +330,9 @@
             <SolidColorBrush x:Key="AccentSoftBrush" Color="#DDF3F7" />
             <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF" />
             <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#00738C" Offset="0" />
-                <GradientStop Color="#0E7490" Offset="1" />
+                <GradientStop Color="#0A8AA5" Offset="0" />
+                <GradientStop Color="#00738C" Offset="0.55" />
+                <GradientStop Color="#0B5E73" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="OkBrush" Color="#10965C" />
             <SolidColorBrush x:Key="OkSoftBrush" Color="#E4F5EC" />
@@ -417,7 +467,10 @@
             <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#00738C" />
             <SolidColorBrush x:Key="ProgressBarForeground" Color="#00738C" />
             <SolidColorBrush x:Key="ProgressBarBackground" Color="#C2CBD8" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#00738C" />
+            <LinearGradientBrush x:Key="ToggleSwitchFillOn" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#0E8899" Offset="0" />
+                <GradientStop Color="#00596F" Offset="1" />
+            </LinearGradientBrush>
             <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#00738C" />
             <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#C8CED7" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#8996A9" />
@@ -494,6 +547,10 @@
             <SolidColorBrush x:Key="InsetBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CardBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CardSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CardStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="HeroStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ValueGradientBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ButtonSheenBrush" Color="Transparent" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="HeroSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="FloatSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -724,7 +781,7 @@
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
         <Setter Property="FontSize" Value="26" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource ValueGradientBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
     </Style>
 
@@ -734,7 +791,7 @@
         <Setter Property="FontSize" Value="32" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="CharacterSpacing" Value="-20" />
-        <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource ValueGradientBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="LineHeight" Value="38" />
     </Style>
@@ -743,7 +800,7 @@
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
         <Setter Property="FontSize" Value="40" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource ValueGradientBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="TextAlignment" Value="Center" />
     </Style>
@@ -760,7 +817,7 @@
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
         <Setter Property="FontSize" Value="40" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource ValueGradientBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="CharacterSpacing" Value="-20" />
     </Style>
@@ -776,7 +833,7 @@
     <!-- 常规卡片：圆角容器；切角只保留给品牌标记等少量记忆点 -->
     <Style x:Key="TechCardStyle" TargetType="controls:TechPanel">
         <Setter Property="Fill" Value="{ThemeResource CardSurfaceBrush}" />
-        <Setter Property="Stroke" Value="{ThemeResource BorderBrush}" />
+        <Setter Property="Stroke" Value="{ThemeResource CardStrokeBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Cut" Value="0" />
         <Setter Property="Radius" Value="14" />
@@ -788,7 +845,7 @@
 
     <Style x:Key="TechHeroStyle" TargetType="controls:TechPanel">
         <Setter Property="Fill" Value="{ThemeResource HeroSurfaceBrush}" />
-        <Setter Property="Stroke" Value="{ThemeResource HeroBorderBrush}" />
+        <Setter Property="Stroke" Value="{ThemeResource HeroStrokeBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Cut" Value="0" />
         <Setter Property="Radius" Value="18" />
@@ -829,17 +886,31 @@
     </Style>
 
     <!-- 按钮统一模板：基础背景由样式决定，hover / pressed 只叠一层中性遮罩，
-         这样强调色渐变不会被 WinUI 默认状态色冲掉。 -->
+         这样强调色渐变不会被 WinUI 默认状态色冲掉。
+         hover 时额外让一条柔和高光从左向右掠过，按下时整体轻微内缩，
+         光带只在指针悬停期间走一次，不做循环，避免界面一直闪。 -->
     <ControlTemplate x:Key="SoftButtonTemplate" TargetType="Button">
         <Grid x:Name="Root"
               Background="{TemplateBinding Background}"
               BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}"
-              CornerRadius="{TemplateBinding CornerRadius}">
+              CornerRadius="{TemplateBinding CornerRadius}"
+              RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1" />
+            </Grid.RenderTransform>
             <Border x:Name="HoverOverlay" CornerRadius="{TemplateBinding CornerRadius}"
                     Background="{ThemeResource ButtonHoverOverlayBrush}" Opacity="0" />
             <Border x:Name="PressOverlay" CornerRadius="{TemplateBinding CornerRadius}"
                     Background="{ThemeResource ButtonPressedOverlayBrush}" Opacity="0" />
+            <Border x:Name="Sheen" Width="92" HorizontalAlignment="Left" Opacity="0"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Background="{ThemeResource ButtonSheenBrush}"
+                    IsHitTestVisible="False">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="SheenShift" X="-120" />
+                </Border.RenderTransform>
+            </Border>
             <ContentPresenter x:Name="Presenter"
                               Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -849,12 +920,40 @@
                               AutomationProperties.AccessibilityView="Raw" />
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Normal">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sheen"
+                                             Storyboard.TargetProperty="Opacity"
+                                             To="0" Duration="0" />
+                            <DoubleAnimation Storyboard.TargetName="SheenShift"
+                                             Storyboard.TargetProperty="X"
+                                             To="-120" Duration="0" />
+                            <DoubleAnimation Storyboard.TargetName="RootScale"
+                                             Storyboard.TargetProperty="ScaleX"
+                                             To="1" Duration="0" />
+                            <DoubleAnimation Storyboard.TargetName="RootScale"
+                                             Storyboard.TargetProperty="ScaleY"
+                                             To="1" Duration="0" />
+                        </Storyboard>
+                    </VisualState>
                     <VisualState x:Name="PointerOver">
                         <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="HoverOverlay"
                                              Storyboard.TargetProperty="Opacity"
                                              To="1" Duration="0:0:0.12" />
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Sheen"
+                                                           Storyboard.TargetProperty="Opacity">
+                                <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                <LinearDoubleKeyFrame KeyTime="0:0:0.10" Value="0.85" />
+                                <LinearDoubleKeyFrame KeyTime="0:0:0.56" Value="0" />
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="SheenShift"
+                                             Storyboard.TargetProperty="X"
+                                             To="320" Duration="0:0:0.56">
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut" />
+                                </DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
                         </Storyboard>
                     </VisualState>
                     <VisualState x:Name="Pressed">
@@ -862,6 +961,12 @@
                             <DoubleAnimation Storyboard.TargetName="PressOverlay"
                                              Storyboard.TargetProperty="Opacity"
                                              To="1" Duration="0:0:0.08" />
+                            <DoubleAnimation Storyboard.TargetName="RootScale"
+                                             Storyboard.TargetProperty="ScaleX"
+                                             To="0.985" Duration="0:0:0.08" />
+                            <DoubleAnimation Storyboard.TargetName="RootScale"
+                                             Storyboard.TargetProperty="ScaleY"
+                                             To="0.985" Duration="0:0:0.08" />
                         </Storyboard>
                     </VisualState>
                     <!-- 禁用态改成中性底 + 禁用文字，避免强调色按钮变淡后仍像可点。 -->
@@ -877,6 +982,15 @@
                                 <DiscreteObjectKeyFrame KeyTime="0"
                                                         Value="{ThemeResource ButtonForegroundDisabled}" />
                             </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation Storyboard.TargetName="Sheen"
+                                             Storyboard.TargetProperty="Opacity"
+                                             To="0" Duration="0" />
+                            <DoubleAnimation Storyboard.TargetName="RootScale"
+                                             Storyboard.TargetProperty="ScaleX"
+                                             To="1" Duration="0" />
+                            <DoubleAnimation Storyboard.TargetName="RootScale"
+                                             Storyboard.TargetProperty="ScaleY"
+                                             To="1" Duration="0" />
                         </Storyboard>
                     </VisualState>
                 </VisualStateGroup>
