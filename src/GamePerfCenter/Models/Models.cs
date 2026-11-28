@@ -85,7 +85,16 @@ public sealed class ItemInfo : INotifyPropertyChanged
             OnPropertyChanged();
         }
     }
-    public string? Risk { get => _risk; set => Set(ref _risk, value); }
+    /// <summary>
+    /// 风险等级统一为 low / mid / high。引擎项目录里历史字段写的是 med，
+    /// 不做归一的话筛选和「中风险」标签全部落空，所以在入口处收敛一次。
+    /// </summary>
+    public string? Risk
+    {
+        get => _risk;
+        set => Set(ref _risk,
+            string.Equals(value, "med", StringComparison.OrdinalIgnoreCase) ? "mid" : value);
+    }
     public string? Target { get => _target; set => Set(ref _target, value); }
     public string? Status { get => _status; set => Set(ref _status, value); }
     public string? StatusText { get => _statusText; set => Set(ref _statusText, value); }
@@ -135,6 +144,10 @@ public sealed class ItemInfo : INotifyPropertyChanged
 
     [JsonIgnore]
     public string RebootText => Localization.T(NeedsReboot ? "需要重启后生效" : "无需重启");
+
+    /// <summary>概览待处理列表里的短角标，跟随语言。模板在切换语言后会重建，绑定比字面量可靠。</summary>
+    [JsonIgnore]
+    public string RebootBadge => Localization.T("重启");
 
     [JsonIgnore]
     public string DependencyText => !string.IsNullOrWhiteSpace(DepHint)

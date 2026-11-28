@@ -511,6 +511,11 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
             PendingCount.Text = "--";
             StatusRing.Value = 0;
             AppliedText.Text = Localization.T("已生效 -- 项");
+            PendingList.ItemsSource = null;
+            PendingList.Visibility = Visibility.Collapsed;
+            PendingEmpty.Text = Localization.T("正在读取待处理项...");
+            PendingEmpty.Visibility = Visibility.Visible;
+            PendingMore.Visibility = Visibility.Collapsed;
             RebootText.Text = Localization.T("重启状态：读取中");
             SecurityText.Text = Localization.T("正在检查...");
             LastApplyText.Text = Localization.T("正在读取优化记录...");
@@ -533,7 +538,8 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         var recommended = GetRecommendedIds();
         var s = snap.Summary;
         PendingCount.Text = s.Pending.ToString();
-        UpdateCompletion(s.Applied, s.Total, s.NotApplicable, s.Checking);
+        UpdateCompletion(s.Applied, s.Pending, s.Total, s.NotApplicable, s.Checking);
+        UpdatePendingList(s.Pending);
 
         StatusHeadline.Text = Localization.T(s.Pending == 0
             ? "整体状态良好"
@@ -672,11 +678,12 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         return match.Success ? $"{match.Groups[1].Value} MT/s" : fallback;
     }
 
-    /// <summary>圆环只表达优化完成度，数字留给待优化项数量。</summary>
-    private void UpdateCompletion(int applied, int total, int notApplicable, int checking)
+    /// <summary>圆环与中间的数字读同一个量：还有多少项没处理。
+    /// 早先圆环画完成度、数字写待优化数，两个指标叠在一个图形里，读者不知道该信哪个。</summary>
+    private void UpdateCompletion(int applied, int pending, int total, int notApplicable, int checking)
     {
         var effective = Math.Max(0, total - notApplicable);
-        var fraction = effective > 0 ? Math.Clamp((double)applied / effective, 0d, 1d) : 0d;
+        var fraction = effective > 0 ? Math.Clamp((double)pending / effective, 0d, 1d) : 0d;
         StatusRing.Value = fraction * 100;
 
         var line = effective > 0
@@ -685,9 +692,56 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         if (checking > 0) line += " · " + Localization.F("{0} 项检测中", checking);
         AppliedText.Text = line;
         ToolTipService.SetToolTip(StatusRing, effective > 0
-            ? Localization.F("优化完成度 {0}", fraction.ToString("P0"))
-            : Localization.T("优化完成度：正在读取本机状态"));
+            ? Localization.F("待优化占比 {0}", fraction.ToString("P0"))
+            : Localization.T("待优化占比：正在读取本机状态"));
     }
+
+    /// <summary>把待处理项按风险从低到高列出来，最多 5 行；再多就只报数量。</summary>
+    private void UpdatePendingList(int pending)
+    {
+        if (pending <= 0)
+        {
+            PendingList.ItemsSource = null;
+            PendingList.Visibility = Visibility.Collapsed;
+            PendingEmpty.Text = Localization.T("没有待处理的优化项。");
+            PendingEmpty.Visibility = Visibility.Visible;
+            PendingMore.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var items = App.Services.State.Items
+            .Where(i => i.Status is "no" or "checking")
+            .OrderBy(i => RiskRank(i.Risk))
+            .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        if (items.Count == 0)
+        {
+            PendingList.ItemsSource = null;
+            PendingList.Visibility = Visibility.Collapsed;
+            PendingEmpty.Text = Localization.F("打开优化项列表查看这 {0} 项。", pending);
+            PendingEmpty.Visibility = Visibility.Visible;
+            PendingMore.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        const int limit = 5;
+        PendingList.ItemsSource = items.Take(limit).ToList();
+        PendingList.Visibility = Visibility.Visible;
+        PendingEmpty.Visibility = Visibility.Collapsed;
+
+        var more = items.Count - Math.Min(items.Count, limit);
+        PendingMore.Text = more > 0 ? Localization.F("还有 {0} 项", more) : "";
+        PendingMore.Visibility = more > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static int RiskRank(string? risk) => risk switch
+    {
+        "low" => 0,
+        "mid" => 1,
+        "high" => 2,
+        _ => 3
+    };
 
     private void OnMetrics(LiveMetrics m)
     {
