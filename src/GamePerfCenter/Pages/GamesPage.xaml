@@ -82,14 +82,14 @@
                                     <Grid DoubleTapped="Row_DoubleTapped"
                                           Background="Transparent"
                                           BorderBrush="{ThemeResource BorderBrush}" BorderThickness="0,1,0,0">
-                                        <Grid x:Name="RowBody" Padding="4,8" Loaded="RowBody_Loaded">
+                                        <Grid x:Name="RowBody" Padding="4,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
-                                            <Border Width="30" Height="30" CornerRadius="7"
+                                            <Border Width="30" Height="30" CornerRadius="8"
                                                     Background="{ThemeResource InsetBrush}"
                                                     BorderBrush="{ThemeResource BorderStrongBrush}" BorderThickness="1"
                                                     VerticalAlignment="Center">
@@ -289,7 +289,7 @@
                     <StackPanel x:Name="DetailEmpty" VerticalAlignment="Center" HorizontalAlignment="Center"
                                 Spacing="8" MaxWidth="340">
                         <TextBlock Text="选择左侧的游戏" Style="{StaticResource BodyTextStyle}"
-                                   FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                   FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
                         <TextBlock Text="选中后会显示它的启动方案、路径与快捷操作。双击列表项可直接编辑。"
                                    Style="{StaticResource SecondaryTextStyle}" TextAlignment="Center" />
                         <Button Content="手动添加游戏" Style="{StaticResource SubtleButtonStyle}"
@@ -301,7 +301,7 @@
 
         <!-- 悬停预览：页面内覆盖层，位置由代码按行计算；不抢焦点、不参与命中测试 -->
         <Canvas x:Name="HoverLayer" Grid.RowSpan="3" IsHitTestVisible="False">
-            <Border x:Name="HoverPreview" Width="292" Padding="12,10" CornerRadius="10"
+            <Border x:Name="HoverPreview" Width="292" Padding="12,10" CornerRadius="12"
                     Visibility="Collapsed"
                     Background="{ThemeResource FloatSurfaceBrush}"
                     BorderBrush="{ThemeResource BorderStrongBrush}" BorderThickness="1">
@@ -311,7 +311,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28" CornerRadius="7"
+                        <Border Width="28" Height="28" CornerRadius="8"
                                 Background="{ThemeResource InsetBrush}"
                                 BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1"
                                 VerticalAlignment="Center">

@@ -77,7 +77,7 @@
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock Text="处理器" Style="{StaticResource TechLabelStyle}" />
-                                        <TextBlock x:Name="CpuFactValue" Text="读取中..." FontSize="15"
+                                        <TextBlock x:Name="CpuFactValue" Text="读取中..." FontSize="16"
                                                    FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                                    TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                                         <TextBlock x:Name="CpuFactSub" Text="CPU"
@@ -101,7 +101,7 @@
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock Text="显卡" Style="{StaticResource TechLabelStyle}" />
-                                        <TextBlock x:Name="GpuFactValue" Text="读取中..." FontSize="15"
+                                        <TextBlock x:Name="GpuFactValue" Text="读取中..." FontSize="16"
                                                    FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                                    TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                                         <TextBlock x:Name="GpuFactSub" Text="GPU"
@@ -125,7 +125,7 @@
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock Text="内存" Style="{StaticResource TechLabelStyle}" />
-                                        <TextBlock x:Name="RamFactValue" Text="读取中..." FontSize="15"
+                                        <TextBlock x:Name="RamFactValue" Text="读取中..." FontSize="16"
                                                    FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                                    TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                                         <TextBlock x:Name="RamFactSub" Text="RAM"
@@ -149,7 +149,7 @@
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock Text="显示器" Style="{StaticResource TechLabelStyle}" />
-                                        <TextBlock x:Name="DisplayFactValue" Text="读取中..." FontSize="15"
+                                        <TextBlock x:Name="DisplayFactValue" Text="读取中..." FontSize="16"
                                                    FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                                    TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                                         <TextBlock x:Name="DisplayFactSub" Text="显示输出"
@@ -163,7 +163,7 @@
 
                     <!-- 中：当前状态与唯一主操作 -->
                     <controls:TechPanel x:Name="StatusCard" Grid.Column="1"
-                                        Style="{StaticResource TechHeroStyle}" Padding="24,20">
+                                        Style="{StaticResource TechHeroStyle}" Padding="20,18">
                         <Grid>
                             <!-- 焦点光晕：给主卡的圆环铺一层底色，视觉中心落在待优化数量上 -->
                             <Border Background="{ThemeResource RingGlowBrush}" IsHitTestVisible="False" />
@@ -230,7 +230,7 @@
 
                     <!-- 右：实时资源 -->
                     <controls:TechPanel x:Name="ResourceCard" Grid.Column="2"
-                                        Style="{StaticResource TechCardStyle}" Padding="20,18"
+                                        Style="{StaticResource TechCardStyle}" Padding="16"
                                         VerticalAlignment="Top">
                         <StackPanel Spacing="16">
                             <StackPanel Spacing="3">
@@ -262,7 +262,7 @@
                                         <TextBlock Text="CPU" Style="{StaticResource TechLabelStyle}" />
                                         <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
                                             <TextBlock x:Name="CpuValue" Text="--"
-                                                       FontSize="30" FontWeight="SemiBold"
+                                                       FontSize="16" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource ValueGradientBrush}" />
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
@@ -284,7 +284,7 @@
                                         <TextBlock Text="GPU" Style="{StaticResource TechLabelStyle}" />
                                         <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
                                             <TextBlock x:Name="GpuValue" Text="--"
-                                                       FontSize="30" FontWeight="SemiBold"
+                                                       FontSize="16" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource ValueGradientBrush}" />
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
@@ -307,7 +307,7 @@
                                         <TextBlock Text="内存" Style="{StaticResource TechLabelStyle}" />
                                         <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
                                             <TextBlock x:Name="RamValue" Text="--"
-                                                       FontSize="30" FontWeight="SemiBold"
+                                                       FontSize="16" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource ValueGradientBrush}" />
                                             <TextBlock Text="%" Style="{StaticResource LiveUnitStyle}" />
                                         </StackPanel>
@@ -361,7 +361,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="2">
-                                <TextBlock Text="上次优化" FontSize="14" FontWeight="SemiBold"
+                                <TextBlock Text="上次优化" FontSize="13" FontWeight="SemiBold"
                                            Foreground="{ThemeResource TextBrush}" />
                                 <TextBlock x:Name="LastApplyText" Text="还没有优化记录"
                                            Style="{StaticResource SecondaryTextStyle}"
@@ -374,7 +374,7 @@
                     </controls:TechPanel>
 
                     <controls:TechPanel x:Name="GuardCard" Grid.Column="1"
-                                        Style="{StaticResource TechCardStyle}" Padding="18,14">
+                                        Style="{StaticResource TechCardStyle}" Padding="16">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -384,7 +384,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="7">
                                     <Ellipse x:Name="GuardDot" Width="7" Height="7"
                                              Fill="{ThemeResource SubTextBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="性能模式守护" FontSize="14" FontWeight="SemiBold"
+                                    <TextBlock Text="性能模式守护" FontSize="13" FontWeight="SemiBold"
                                                Foreground="{ThemeResource TextBrush}" />
                                 </StackPanel>
                                 <TextBlock x:Name="GuardStateText" Text="正在读取..."
@@ -407,14 +407,14 @@
                     </controls:TechPanel>
 
                     <controls:TechPanel x:Name="SecurityCard" Grid.Column="2"
-                                        Style="{StaticResource TechCardStyle}" Padding="18,14">
+                                        Style="{StaticResource TechCardStyle}" Padding="16">
                         <Grid ColumnSpacing="14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="2">
-                                <TextBlock Text="安全与存储" FontSize="14" FontWeight="SemiBold"
+                                <TextBlock Text="安全与存储" FontSize="13" FontWeight="SemiBold"
                                            Foreground="{ThemeResource TextBrush}" />
                                 <TextBlock x:Name="SecurityText" Text="正在检查..."
                                            Style="{StaticResource SecondaryTextStyle}"

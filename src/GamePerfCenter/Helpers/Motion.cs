@@ -4,8 +4,6 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.UI.ViewManagement;
 using System.Numerics;
@@ -42,7 +40,7 @@ public static class Motion
         => reduceMotion
             ? "已关闭：数值与列表直接呈现最终状态。"
             : SystemEnabled
-                ? "已启用：控件悬浮放大与按下回弹。"
+                ? "已启用：Dock 图标悬浮放大、按钮按下回弹。"
                 : "已启用：Windows 的“动画效果”处于关闭状态，本应用的控件反馈仍然生效。";
 
     /// <summary>
@@ -132,47 +130,8 @@ public static class Motion
         catch { }
     }
 
-    /// <summary>
-    /// 卡片式按钮的悬停上浮。用 RenderTransform 而不是 Composition 的 Offset：
-    /// Offset 归布局管理，ListView 复用到行、以及滚动和重排时会被写回基准，
-    /// 表现就是“设置成功但界面没有动”。平移变换只影响绘制与命中，不参与布局。
-    /// </summary>
-    public static void HoverLift(FrameworkElement? element, bool hover, double distance = 6d)
-    {
-        if (element is null) return;
-        try
-        {
-            if (element.RenderTransform is not TranslateTransform lift)
-            {
-                lift = new TranslateTransform();
-                element.RenderTransform = lift;
-            }
-
-            if (!Enabled)
-            {
-                lift.Y = 0;
-                return;
-            }
-
-            // 不设 From：新动画从当前动画值起步，快速进出时平滑反向。
-            var anim = new DoubleAnimation
-            {
-                To = hover ? -distance : 0d,
-                Duration = TimeSpan.FromMilliseconds(hover ? 180 : 140),
-                EasingFunction = EaseOut,
-                EnableDependentAnimation = true
-            };
-            Storyboard.SetTarget(anim, lift);
-            Storyboard.SetTargetProperty(anim, "Y");
-
-            var story = new Storyboard();
-            story.Children.Add(anim);
-            story.Begin();
-        }
-        catch { }
-    }
-
-    private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
+    // 悬停不再做位移：整屏只保留"换底色 + 图标轻微放大"两种反馈。
+    // 早先的 HoverLift 只服务设置页材质卡片，已随统一反馈一并移除。
 
     private sealed class HoverState
     {
@@ -181,131 +140,9 @@ public static class Motion
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, HoverState> States = new();
 
-    /// <summary>
-    /// 列表行的悬停反馈：只换背景，不移动内容。
-    /// 早先版本把行内容上移 6 DIP。内容在指针下方移动会让 XAML 重新判定命中目标，
-    /// 指针进出事件反复触发，动画永远停不下来，表现就是“没反应”；偶尔停下来的时候，
-    /// 内容又偏离行中轴，看起来就是“错位”。换背景不改命中区、不改布局，
-    /// 既不会抖，也不会破坏行内排版。列表虚拟化会复用行元素，卸载时还原背景。
-    /// </summary>
-    public static void AttachRowHover(FrameworkElement? rowBody)
-    {
-        if (rowBody is null) return;
-        var hitArea = VisualTreeHelper.GetParent(rowBody) as FrameworkElement ?? rowBody;
-        if (RowHooks.TryGetValue(hitArea, out _)) return;
-
-        var hook = new RowHoverHook(hitArea);
-        RowHooks.Add(hitArea, hook);
-        // 行内的按钮与勾选框会自己处理指针事件，这里必须连已处理的事件一起监听。
-        hitArea.AddHandler(UIElement.PointerEnteredEvent, hook.Entered, handledEventsToo: true);
-        hitArea.AddHandler(UIElement.PointerExitedEvent, hook.Exited, handledEventsToo: true);
-        hitArea.Unloaded += hook.Unloaded;
-    }
-
-    /// <summary>离屏截图与自动化检查用：不经过指针事件，直接切换某一行的悬停外观。</summary>
-    public static void SetRowHover(FrameworkElement? rowBody, bool hover)
-    {
-        if (rowBody is null) return;
-        var hitArea = VisualTreeHelper.GetParent(rowBody) as FrameworkElement ?? rowBody;
-        if (!RowHooks.TryGetValue(hitArea, out var hook)) return;
-        if (hover) hook.ApplyHover();
-        else hook.ApplyRestore();
-    }
-
-    private sealed class RowHoverHook
-    {
-        private readonly Brush? _originalBackground;
-        private readonly bool _originalIsLocal;
-        private bool _hoverOn;
-
-        public RowHoverHook(FrameworkElement hitArea)
-        {
-            HitArea = hitArea;
-            Entered = OnEntered;
-            Exited = OnExited;
-            Unloaded = OnUnloaded;
-            // 记录原始背景：样式给出的值要用 ClearValue 还原，本地值原样写回。
-            var local = ReadBackgroundLocal(hitArea);
-            _originalIsLocal = !Equals(local, DependencyProperty.UnsetValue);
-            _originalBackground = local as Brush ?? ReadBackground(hitArea);
-        }
-
-        public FrameworkElement HitArea { get; }
-        public PointerEventHandler Entered { get; }
-        public PointerEventHandler Exited { get; }
-        public RoutedEventHandler Unloaded { get; }
-
-        private void OnEntered(object sender, PointerRoutedEventArgs e) => ApplyHover();
-
-        private void OnExited(object sender, PointerRoutedEventArgs e) => ApplyRestore();
-
-        public void ApplyHover()
-        {
-            _hoverOn = true;
-            // 底色走 token，不在这里写死颜色；主题切换后下一次悬停自动用新值。
-            WriteBackground(HitArea, ThemeResources.Get("RowHoverBrush"));
-        }
-
-        public void ApplyRestore()
-        {
-            if (!_hoverOn) return;
-            _hoverOn = false;
-            if (_originalIsLocal && _originalBackground is not null) WriteBackground(HitArea, _originalBackground);
-            else if (!_originalIsLocal) ClearBackground(HitArea);
-            // 还原后仍为空说明原本就没有背景，此时必须补一个透明画刷，
-            // 否则这一行会失去命中测试，再也不会触发指针事件。
-            if (ReadBackground(HitArea) is null) WriteBackground(HitArea, TransparentBackground);
-        }
-
-        private void OnUnloaded(object sender, RoutedEventArgs e)
-        {
-            HitArea.RemoveHandler(UIElement.PointerEnteredEvent, Entered);
-            HitArea.RemoveHandler(UIElement.PointerExitedEvent, Exited);
-            HitArea.Unloaded -= Unloaded;
-            RowHooks.Remove(HitArea);
-            ApplyRestore();
-        }
-    }
-
-    private static object ReadBackgroundLocal(FrameworkElement element) => element switch
-    {
-        Panel panel => panel.ReadLocalValue(Panel.BackgroundProperty),
-        Border border => border.ReadLocalValue(Border.BackgroundProperty),
-        Control control => control.ReadLocalValue(Control.BackgroundProperty),
-        _ => DependencyProperty.UnsetValue
-    };
-
-    private static Brush? ReadBackground(FrameworkElement element) => element switch
-    {
-        Panel panel => panel.Background,
-        Border border => border.Background,
-        Control control => control.Background,
-        _ => null
-    };
-
-    private static void WriteBackground(FrameworkElement element, Brush brush)
-    {
-        switch (element)
-        {
-            case Panel panel: panel.Background = brush; break;
-            case Border border: border.Background = brush; break;
-            case Control control: control.Background = brush; break;
-        }
-    }
-
-    private static void ClearBackground(FrameworkElement element)
-    {
-        switch (element)
-        {
-            case Panel panel: panel.ClearValue(Panel.BackgroundProperty); break;
-            case Border border: border.ClearValue(Border.BackgroundProperty); break;
-            case Control control: control.ClearValue(Control.BackgroundProperty); break;
-        }
-    }
-
-    // 命中测试需要非空背景；透明画刷只用于兜底，颜色不写死。
-    private static readonly SolidColorBrush TransparentBackground = new(Microsoft.UI.Colors.Transparent);
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, RowHoverHook> RowHooks = new();
+    // 列表悬停不再由这里绘制：统一交给 ListViewItemPresenter 的 PointerOver 状态，
+    // 主题里 ListViewItemBackgroundPointerOver 已指向 RowHoverBrush。
+    // 两套机制并存时，悬停会叠加两层底色，深浅不一致；只保留模板那一套。
 
     /// <summary>
     /// 透明度 + 垂直位移的入场，200ms 以内，只用于容器出现。

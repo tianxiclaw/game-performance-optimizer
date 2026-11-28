@@ -141,7 +141,8 @@ public sealed partial class MainWindow
                     RootGrid.Background = ThemeResources.Get("AppBackdropBrush");
                     SheenLayer.Opacity = 0;
                     ApplyChrome(unified: false);
-                    StarLayer.Opacity = ThemeService.IsHighContrast ? 0 : (ThemeService.IsDark ? 1 : 0.55);
+                    // 网格压到几乎不可见：只负责给纯色底一点纵深，不参与造型。
+                    StarLayer.Opacity = ThemeService.IsHighContrast ? 0 : (ThemeService.IsDark ? 0.25 : 0.12);
                     break;
             }
         }
@@ -154,14 +155,17 @@ public sealed partial class MainWindow
             SheenLayer.Opacity = 0;
             ApplyChrome(unified: false);
             BloomLayer.Visibility = Visibility.Visible;
-            StarLayer.Opacity = ThemeService.IsHighContrast ? 0 : (ThemeService.IsDark ? 1 : 0.55);
+            StarLayer.Opacity = ThemeService.IsHighContrast ? 0 : (ThemeService.IsDark ? 0.25 : 0.12);
         }
     }
 
     private void ApplyChrome(bool unified)
     {
+        // 顶栏不再单独铺一层底色：它和内容同色，只靠底部 1px 分隔线定位。
+        // 整屏需要“浮起来”的只有底部 Dock。unified 参数保留给材质分支调用。
+        _ = unified;
         var clear = new SolidColorBrush(Colors.Transparent);
-        TitleBarDrag.Background = unified ? clear : ThemeResources.Get("PaneBrush");
+        TitleBarDrag.Background = clear;
         StatusBar.Background = clear;
     }
 

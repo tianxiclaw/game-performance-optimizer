@@ -4,7 +4,6 @@ using GamePerfCenter.Helpers;
 using GamePerfCenter.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.Windows.Storage.Pickers;
 using Windows.ApplicationModel.DataTransfer;
 
@@ -21,29 +20,8 @@ public sealed partial class SettingsPage : Page, IThemeAware
         InitializeComponent();
         Loaded += OnLoaded;
         Responsive.Watch(this, 900, ApplyWidth);
-        WireMaterialTileHover();
-    }
-
-    /// <summary>材质卡片本身就是按钮，悬浮时轻微上浮，明确“整块可点”。</summary>
-    private void WireMaterialTileHover()
-    {
-        foreach (var tile in new[] { MaterialDeepOption, MaterialMicaOption, MaterialMicaAltOption, MaterialGlassOption })
-        {
-            tile.AddHandler(UIElement.PointerEnteredEvent,
-                new PointerEventHandler(MaterialTile_PointerEntered), handledEventsToo: true);
-            tile.AddHandler(UIElement.PointerExitedEvent,
-                new PointerEventHandler(MaterialTile_PointerExited), handledEventsToo: true);
-        }
-    }
-
-    private void MaterialTile_PointerEntered(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is Button { IsEnabled: true } tile) Motion.HoverLift(tile, true);
-    }
-
-    private void MaterialTile_PointerExited(object sender, PointerRoutedEventArgs e)
-    {
-        Motion.HoverLift(sender as FrameworkElement, false);
+        // 材质卡片不再做上浮：悬浮只允许换底色，整屏保持同一套反馈。
+        // MaterialTileStyle 用的就是 SoftButtonTemplate，自带中性遮罩。
     }
 
     private void ApplyWidth(bool narrow)
@@ -244,7 +222,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
         MotionStateText.Text = Motion.Describe(reduce);
         Save();
         ShowInfo("动效已更新",
-            reduce ? "已关闭界面动效，数值与列表直接跳到最终状态。" : "已启用界面动效：控件悬浮放大、按下回弹与数值滚动。",
+            reduce ? "已关闭界面动效，数值与列表直接跳到最终状态。" : "已启用界面动效：Dock 图标悬浮放大、按下回弹与数值滚动。",
             InfoBarSeverity.Success);
     }
 

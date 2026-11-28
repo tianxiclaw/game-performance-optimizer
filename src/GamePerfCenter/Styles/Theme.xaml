@@ -14,10 +14,12 @@
             </LinearGradientBrush>
             <SolidColorBrush x:Key="PaneBrush" Color="#D9050608" />
             <SolidColorBrush x:Key="NavBgBrush" Color="#E6050608" />
-            <SolidColorBrush x:Key="SurfaceBrush" Color="#B8151A22" />
-            <SolidColorBrush x:Key="Surface2Brush" Color="#C2232B39" />
-            <SolidColorBrush x:Key="InsetBrush" Color="#8C11151C" />
-            <SolidColorBrush x:Key="CardBrush" Color="#C4171C24" />
+            <!-- 承载正文的表面必须接近不透明：玻璃只留给 Dock、抽屉与菜单，
+                 卡片本身再半透明就会把内容糊成一片，这是廉价感的主要来源。 -->
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#EF151A22" />
+            <SolidColorBrush x:Key="Surface2Brush" Color="#F2232B39" />
+            <SolidColorBrush x:Key="InsetBrush" Color="#D911151C" />
+            <SolidColorBrush x:Key="CardBrush" Color="#F2171C24" />
             <!-- 浮层（悬停预览、右键菜单）：需要压住下方内容，不能沿用半透明卡片底 -->
             <SolidColorBrush x:Key="FloatSurfaceBrush" Color="#F2131820" />
             <!-- 右侧控制台：内容密集且覆盖正文，必须完全不透明，避免下方文字透上来 -->
@@ -26,9 +28,9 @@
             <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#48515E" />
             <!-- 卡片表面：左上受光、右下收暗的对角渐变，给纯平面板一点玻璃厚度 -->
             <LinearGradientBrush x:Key="CardSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#DB1F2833" Offset="0" />
-                <GradientStop Color="#C7161C25" Offset="0.55" />
-                <GradientStop Color="#CE1A222D" Offset="1" />
+                <GradientStop Color="#F21F2833" Offset="0" />
+                <GradientStop Color="#F0161C25" Offset="0.55" />
+                <GradientStop Color="#F11A222D" Offset="1" />
             </LinearGradientBrush>
             <!-- 卡片描边：受光侧更亮，形成一圈有方向感的 1px 亮边 -->
             <LinearGradientBrush x:Key="CardStrokeBrush" StartPoint="0,0" EndPoint="1,1">
@@ -38,8 +40,8 @@
             </LinearGradientBrush>
             <!-- 主卡描边：左上角带一点强调色，只点亮视觉重心，不做满圈发光 -->
             <LinearGradientBrush x:Key="HeroStrokeBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#A622D3EE" Offset="0" />
-                <GradientStop Color="#3822D3EE" Offset="0.32" />
+                <GradientStop Color="#7A22D3EE" Offset="0" />
+                <GradientStop Color="#2422D3EE" Offset="0.32" />
                 <GradientStop Color="#2A323E" Offset="1" />
             </LinearGradientBrush>
             <!-- 大数字：白到浅青的竖向渐变，替代纯白以增加层次 -->
@@ -83,19 +85,20 @@
             <SolidColorBrush x:Key="TechGridBrush" Color="#0D22D3EE" />
             <SolidColorBrush x:Key="TopEdgeBrush" Color="#17FFFFFF" />
             <!-- 页面底色的柔光：在内容区角落铺一层极淡的青色，给纯黑背景一点景深 -->
+            <!-- 柔光只保留一层极淡的景深，不再承担“氛围”。整屏只允许 Dock 发光。 -->
             <RadialGradientBrush x:Key="BloomBrush" Center="1,0" GradientOrigin="0.82,0.02"
                                  RadiusX="0.78" RadiusY="0.86">
-                <GradientStop Color="#3B22D3EE" Offset="0" />
+                <GradientStop Color="#1422D3EE" Offset="0" />
                 <GradientStop Color="#0011A9BD" Offset="1" />
             </RadialGradientBrush>
             <RadialGradientBrush x:Key="BloomSoftBrush" Center="0,1" GradientOrigin="0.12,0.9"
                                  RadiusX="0.7" RadiusY="0.8">
-                <GradientStop Color="#241FD4EE" Offset="0" />
+                <GradientStop Color="#0C1FD4EE" Offset="0" />
                 <GradientStop Color="#00080C14" Offset="1" />
             </RadialGradientBrush>
             <RadialGradientBrush x:Key="RingGlowBrush" Center="0.5,0.4" GradientOrigin="0.5,0.4"
                                  RadiusX="0.55" RadiusY="0.55">
-                <GradientStop Color="#3822D3EE" Offset="0" />
+                <GradientStop Color="#1222D3EE" Offset="0" />
                 <GradientStop Color="#0022D3EE" Offset="1" />
             </RadialGradientBrush>
             <!-- 顶部 1px 高光：常规卡片用中性白，主卡用青色渐变，形成层次 -->
@@ -110,20 +113,20 @@
                 <GradientStop Color="#F20C1017" Offset="1" />
             </LinearGradientBrush>
             <RadialGradientBrush x:Key="RadarGlowBrush">
-                <GradientStop Color="#3322D3EE" Offset="0" />
+                <GradientStop Color="#1122D3EE" Offset="0" />
                 <GradientStop Color="#0011A9BD" Offset="1" />
             </RadialGradientBrush>
             <RadialGradientBrush x:Key="NebulaBrush">
-                <GradientStop Color="#2022D3EE" Offset="0" />
+                <GradientStop Color="#0A22D3EE" Offset="0" />
                 <GradientStop Color="#00080C14" Offset="1" />
             </RadialGradientBrush>
             <RadialGradientBrush x:Key="GaugeGlowBrush">
-                <GradientStop Color="#3322D3EE" Offset="0" />
+                <GradientStop Color="#1122D3EE" Offset="0" />
                 <GradientStop Color="#00101A28" Offset="1" />
             </RadialGradientBrush>
             <LinearGradientBrush x:Key="HeroSurfaceBrush" StartPoint="0,0" EndPoint="0.5,1">
-                <GradientStop Color="#E0222B38" Offset="0" />
-                <GradientStop Color="#CD191F29" Offset="1" />
+                <GradientStop Color="#F2222B38" Offset="0" />
+                <GradientStop Color="#EE191F29" Offset="1" />
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="HeroBorderBrush" StartPoint="0,0" EndPoint="1,1">
                 <GradientStop Color="#2C343F" Offset="0" />
@@ -248,11 +251,15 @@
             <SolidColorBrush x:Key="ContentDialogBackground" Color="#111317" />
             <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#303845" />
 
-            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#171B21" />
+            <!-- 列表反馈只有一套：悬停换 RowHoverBrush 底色，选中换底色。
+                 左侧 3px 指示条属于“同一状态的第二种写法”，正常主题下关闭。 -->
+            <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="RowHoverBrush" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#0E2A31" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#12343C" />
             <SolidColorBrush x:Key="ListViewItemForegroundPointerOver" Color="#F4F6F9" />
             <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="#F4F6F9" />
+            <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+            <CornerRadius x:Key="ListViewItemCornerRadius">0</CornerRadius>
 
             <!-- 滚动条：浮层式细条，轨道完全透明；深色下不再出现系统浅灰轨道与按钮 -->
             <SolidColorBrush x:Key="ScrollBarBackground" Color="Transparent" />
@@ -288,27 +295,24 @@
             </LinearGradientBrush>
             <SolidColorBrush x:Key="PaneBrush" Color="#E6FFFFFF" />
             <SolidColorBrush x:Key="NavBgBrush" Color="#EAE1E7EF" />
-            <SolidColorBrush x:Key="SurfaceBrush" Color="#E6F7F9FC" />
-            <SolidColorBrush x:Key="Surface2Brush" Color="#D9E8EEF6" />
-            <SolidColorBrush x:Key="InsetBrush" Color="#C7E4EAF2" />
-            <SolidColorBrush x:Key="CardBrush" Color="#EDFBFCFE" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#F4F7F9FC" />
+            <SolidColorBrush x:Key="Surface2Brush" Color="#F0E8EEF6" />
+            <SolidColorBrush x:Key="InsetBrush" Color="#E4E6ECF4" />
+            <SolidColorBrush x:Key="CardBrush" Color="#FCFFFFFF" />
             <SolidColorBrush x:Key="FloatSurfaceBrush" Color="#FCFFFFFF" />
             <SolidColorBrush x:Key="DrawerSurfaceBrush" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FCFFFFFF" />
             <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#8996A9" />
-            <LinearGradientBrush x:Key="CardSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#F7FFFFFF" Offset="0" />
-                <GradientStop Color="#E6F7FAFD" Offset="0.55" />
-                <GradientStop Color="#EAF3F8FE" Offset="1" />
-            </LinearGradientBrush>
+            <!-- 浅色卡片：实色近白，不再用渐变；描边保持中性灰蓝，负责分层。 -->
+            <SolidColorBrush x:Key="CardSurfaceBrush" Color="#FCFFFFFF" />
             <LinearGradientBrush x:Key="CardStrokeBrush" StartPoint="0,0" EndPoint="1,1">
                 <GradientStop Color="#B9C9DB" Offset="0" />
                 <GradientStop Color="#C2CBD8" Offset="0.45" />
                 <GradientStop Color="#D2DBE6" Offset="1" />
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="HeroStrokeBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#9900738C" Offset="0" />
-                <GradientStop Color="#3300738C" Offset="0.32" />
+                <GradientStop Color="#6600738C" Offset="0" />
+                <GradientStop Color="#2000738C" Offset="0.32" />
                 <GradientStop Color="#B5C4D5" Offset="1" />
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="ValueGradientBrush" StartPoint="0,0" EndPoint="0,1">
@@ -348,21 +352,10 @@
             <SolidColorBrush x:Key="TechLineBrush" Color="#1A00738C" />
             <SolidColorBrush x:Key="TechGridBrush" Color="#0D00738C" />
             <SolidColorBrush x:Key="TopEdgeBrush" Color="#B8FFFFFF" />
-            <RadialGradientBrush x:Key="BloomBrush" Center="1,0" GradientOrigin="0.82,0.02"
-                                 RadiusX="0.78" RadiusY="0.86">
-                <GradientStop Color="#1600738C" Offset="0" />
-                <GradientStop Color="#0000738C" Offset="1" />
-            </RadialGradientBrush>
-            <RadialGradientBrush x:Key="BloomSoftBrush" Center="0,1" GradientOrigin="0.12,0.9"
-                                 RadiusX="0.7" RadiusY="0.8">
-                <GradientStop Color="#1200738C" Offset="0" />
-                <GradientStop Color="#00EEF2F7" Offset="1" />
-            </RadialGradientBrush>
-            <RadialGradientBrush x:Key="RingGlowBrush" Center="0.5,0.4" GradientOrigin="0.5,0.4"
-                                 RadiusX="0.55" RadiusY="0.55">
-                <GradientStop Color="#1500738C" Offset="0" />
-                <GradientStop Color="#0000738C" Offset="1" />
-            </RadialGradientBrush>
+            <!-- 浅色下不再使用渐变光晕：层次交给实色卡片与中性描边，避免页面发灰。 -->
+            <SolidColorBrush x:Key="BloomBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="BloomSoftBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="RingGlowBrush" Color="Transparent" />
             <LinearGradientBrush x:Key="HeroTopLineBrush" StartPoint="0,0" EndPoint="1,0">
                 <GradientStop Color="#0000738C" Offset="0" />
                 <GradientStop Color="#B300738C" Offset="0.3" />
@@ -372,22 +365,10 @@
                 <GradientStop Color="#FEFFFFFF" Offset="0" />
                 <GradientStop Color="#F4F7FAFD" Offset="1" />
             </LinearGradientBrush>
-            <RadialGradientBrush x:Key="RadarGlowBrush">
-                <GradientStop Color="#2600738C" Offset="0" />
-                <GradientStop Color="#0000738C" Offset="1" />
-            </RadialGradientBrush>
-            <RadialGradientBrush x:Key="NebulaBrush">
-                <GradientStop Color="#1400738C" Offset="0" />
-                <GradientStop Color="#00EEF2F7" Offset="1" />
-            </RadialGradientBrush>
-            <RadialGradientBrush x:Key="GaugeGlowBrush">
-                <GradientStop Color="#1F00738C" Offset="0" />
-                <GradientStop Color="#00F6FBFF" Offset="1" />
-            </RadialGradientBrush>
-            <LinearGradientBrush x:Key="HeroSurfaceBrush" StartPoint="0,0" EndPoint="0.5,1">
-                <GradientStop Color="#F5FFFFFF" Offset="0" />
-                <GradientStop Color="#EBF4F9FD" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="RadarGlowBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="NebulaBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="GaugeGlowBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="HeroSurfaceBrush" Color="#FDFDFDFF" />
             <LinearGradientBrush x:Key="HeroBorderBrush" StartPoint="0,0" EndPoint="1,1">
                 <GradientStop Color="#C9D9E7" Offset="0" />
                 <GradientStop Color="#D8E3EF" Offset="1" />
@@ -506,11 +487,13 @@
             <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFFFFF" />
             <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#C2CBD8" />
 
-            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#EDF2F8" />
+            <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="RowHoverBrush" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#D7ECF1" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#CDE7EE" />
             <SolidColorBrush x:Key="ListViewItemForegroundPointerOver" Color="#111824" />
             <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="#111824" />
+            <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+            <CornerRadius x:Key="ListViewItemCornerRadius">0</CornerRadius>
 
             <!-- 滚动条：浅色下用中性灰蓝细条，轨道透明，不抢正文注意力 -->
             <SolidColorBrush x:Key="ScrollBarBackground" Color="Transparent" />
@@ -672,11 +655,13 @@
             <SolidColorBrush x:Key="ContentDialogBackground" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
-            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemColorWindowColor}" />
+            <!-- 高对比度必须让选中“看得见”：选中走系统高亮色，正文用高亮反色。
+                 左侧指示条在高对比度下保留，作为背景之外的第二重冗余提示。 -->
+            <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="RowHoverBrush" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="ListViewItemForegroundPointerOver" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="{ThemeResource SystemColorHighlightTextColor}" />
 
             <!-- 滚动条：高对比度下轨道透明，滑块与箭头走系统窗口文字色 -->
             <SolidColorBrush x:Key="ScrollBarBackground" Color="{ThemeResource SystemColorWindowColor}" />
@@ -716,11 +701,11 @@
 
     <Style x:Key="PageTitleStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
-        <Setter Property="FontSize" Value="26" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{ThemeResource TextBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
-        <Setter Property="CharacterSpacing" Value="-10" />
+        <Setter Property="CharacterSpacing" Value="-8" />
     </Style>
 
     <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
@@ -783,7 +768,7 @@
 
     <Style x:Key="MetricValueStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
-        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontSize" Value="22" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{ThemeResource ValueGradientBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
@@ -792,17 +777,17 @@
     <!-- 摘要数字：比正文大一档、收紧字距，用于驱动中心等页面顶部的统计条 -->
     <Style x:Key="StatValueStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
-        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontSize" Value="28" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="CharacterSpacing" Value="-20" />
+        <Setter Property="CharacterSpacing" Value="-16" />
         <Setter Property="Foreground" Value="{ThemeResource ValueGradientBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
-        <Setter Property="LineHeight" Value="38" />
+        <Setter Property="LineHeight" Value="34" />
     </Style>
 
     <Style x:Key="LiveValueStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
-        <Setter Property="FontSize" Value="40" />
+        <Setter Property="FontSize" Value="32" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{ThemeResource ValueGradientBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
@@ -819,7 +804,7 @@
 
     <Style x:Key="PendingValueStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
-        <Setter Property="FontSize" Value="40" />
+        <Setter Property="FontSize" Value="32" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{ThemeResource ValueGradientBrush}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
@@ -834,28 +819,27 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
-    <!-- 常规卡片：圆角容器；切角只保留给品牌标记等少量记忆点 -->
+    <!-- 常规卡片：只保留底色 + 1px 描边。顶部高光与切角一并去掉，
+         因为整屏只允许 Dock 一个元素承担装饰。 -->
     <Style x:Key="TechCardStyle" TargetType="controls:TechPanel">
         <Setter Property="Fill" Value="{ThemeResource CardSurfaceBrush}" />
         <Setter Property="Stroke" Value="{ThemeResource CardStrokeBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Cut" Value="0" />
-        <Setter Property="Radius" Value="14" />
-        <Setter Property="Padding" Value="18" />
-        <!-- 顶部 1px 高光：模仿 Fluent 卡片受光的上边缘，让平面卡片有轻微厚度 -->
-        <Setter Property="TopLineBrush" Value="{ThemeResource TopEdgeBrush}" />
-        <Setter Property="TopLineOpacity" Value="0.85" />
+        <Setter Property="Radius" Value="12" />
+        <Setter Property="Padding" Value="16" />
     </Style>
 
+    <!-- 主卡：仍然比常规卡片更亮、更宽，层级由体量和内边距表达，不靠发光。 -->
     <Style x:Key="TechHeroStyle" TargetType="controls:TechPanel">
         <Setter Property="Fill" Value="{ThemeResource HeroSurfaceBrush}" />
         <Setter Property="Stroke" Value="{ThemeResource HeroStrokeBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Cut" Value="0" />
-        <Setter Property="Radius" Value="18" />
-        <Setter Property="Padding" Value="22,20" />
+        <Setter Property="Radius" Value="12" />
+        <Setter Property="Padding" Value="20,18" />
         <Setter Property="TopLineBrush" Value="{ThemeResource HeroTopLineBrush}" />
-        <Setter Property="TopLineOpacity" Value="0.9" />
+        <Setter Property="TopLineOpacity" Value="0.7" />
     </Style>
 
     <Style x:Key="TechInsetStyle" TargetType="controls:TechPanel">
@@ -891,8 +875,8 @@
 
     <!-- 按钮统一模板：基础背景由样式决定，hover / pressed 只叠一层中性遮罩，
          这样强调色渐变不会被 WinUI 默认状态色冲掉。
-         hover 时额外让一条柔和高光从左向右掠过，按下时整体轻微内缩，
-         光带只在指针悬停期间走一次，不做循环，避免界面一直闪。 -->
+         按下时轻微内缩，是唯一保留的形变；掠过光带已删除——它只在被注意到时好看，
+         正常使用时只会让人分心。 -->
     <ControlTemplate x:Key="SoftButtonTemplate" TargetType="Button">
         <Grid x:Name="Root"
               Background="{TemplateBinding Background}"
@@ -907,14 +891,6 @@
                     Background="{ThemeResource ButtonHoverOverlayBrush}" Opacity="0" />
             <Border x:Name="PressOverlay" CornerRadius="{TemplateBinding CornerRadius}"
                     Background="{ThemeResource ButtonPressedOverlayBrush}" Opacity="0" />
-            <Border x:Name="Sheen" Width="92" HorizontalAlignment="Left" Opacity="0"
-                    CornerRadius="{TemplateBinding CornerRadius}"
-                    Background="{ThemeResource ButtonSheenBrush}"
-                    IsHitTestVisible="False">
-                <Border.RenderTransform>
-                    <TranslateTransform x:Name="SheenShift" X="-120" />
-                </Border.RenderTransform>
-            </Border>
             <ContentPresenter x:Name="Presenter"
                               Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -926,12 +902,6 @@
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualState x:Name="Normal">
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Sheen"
-                                             Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0" />
-                            <DoubleAnimation Storyboard.TargetName="SheenShift"
-                                             Storyboard.TargetProperty="X"
-                                             To="-120" Duration="0" />
                             <DoubleAnimation Storyboard.TargetName="RootScale"
                                              Storyboard.TargetProperty="ScaleX"
                                              To="1" Duration="0" />
@@ -945,19 +915,6 @@
                             <DoubleAnimation Storyboard.TargetName="HoverOverlay"
                                              Storyboard.TargetProperty="Opacity"
                                              To="1" Duration="0:0:0.12" />
-                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Sheen"
-                                                           Storyboard.TargetProperty="Opacity">
-                                <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0" />
-                                <LinearDoubleKeyFrame KeyTime="0:0:0.10" Value="0.85" />
-                                <LinearDoubleKeyFrame KeyTime="0:0:0.56" Value="0" />
-                            </DoubleAnimationUsingKeyFrames>
-                            <DoubleAnimation Storyboard.TargetName="SheenShift"
-                                             Storyboard.TargetProperty="X"
-                                             To="320" Duration="0:0:0.56">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
-                            </DoubleAnimation>
                         </Storyboard>
                     </VisualState>
                     <VisualState x:Name="Pressed">
@@ -986,9 +943,6 @@
                                 <DiscreteObjectKeyFrame KeyTime="0"
                                                         Value="{ThemeResource ButtonForegroundDisabled}" />
                             </ObjectAnimationUsingKeyFrames>
-                            <DoubleAnimation Storyboard.TargetName="Sheen"
-                                             Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0" />
                             <DoubleAnimation Storyboard.TargetName="RootScale"
                                              Storyboard.TargetProperty="ScaleX"
                                              To="1" Duration="0" />
@@ -1049,7 +1003,7 @@
         <Setter Property="Padding" Value="10,6" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
-        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template" Value="{StaticResource SoftButtonTemplate}" />
@@ -1066,7 +1020,7 @@
         <Setter Property="Padding" Value="10,6" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
-        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template" Value="{StaticResource SoftButtonTemplate}" />
@@ -1085,7 +1039,7 @@
         <Setter Property="Padding" Value="11,5" />
         <Setter Property="MinHeight" Value="30" />
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
-        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template" Value="{StaticResource SoftButtonTemplate}" />
@@ -1117,7 +1071,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource SubTextBrush}" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="6" />
         <Setter Property="Width" Value="30" />
         <Setter Property="Height" Value="28" />
@@ -1266,8 +1220,8 @@
                           CornerRadius="{TemplateBinding CornerRadius}">
                         <Border x:Name="HoverOverlay" Background="{ThemeResource Surface2Brush}"
                                 CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" />
+                        <!-- 选中只表达一次：换底色。不再叠描边。 -->
                         <Border x:Name="SelectedOverlay" Background="{ThemeResource AccentSoftBrush}"
-                                BorderBrush="{ThemeResource AccentDimBrush}" BorderThickness="1"
                                 CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" />
                         <ContentPresenter Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -1373,10 +1327,7 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <StackPanel x:Name="TitleBlock" Spacing="5" VerticalAlignment="Center">
-                            <!-- 标题上方的短强调条：统一页面的视觉起手式，也强化当前页的层级 -->
-                            <Border Width="30" Height="3" CornerRadius="1.5" HorizontalAlignment="Left"
-                                    Background="{ThemeResource AccentGradientBrush}" />
+                        <StackPanel x:Name="TitleBlock" Spacing="4" VerticalAlignment="Center">
                             <TextBlock x:Name="TitleText" Text="{TemplateBinding Title}"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Name="SubtitleText" Text="{TemplateBinding Subtitle}"

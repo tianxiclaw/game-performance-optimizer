@@ -110,7 +110,7 @@ public sealed partial class MainWindow : Window
                 new PointerEventHandler(DockButton_PointerExited), handledEventsToo: true);
         }
 
-        // 图标型按钮统一加悬浮放大 / 按下收缩；按钮布局尺寸不变，只动图标本身。
+        // Dock 图标悬浮放大；所有图标型按钮保留按下收缩，按钮布局尺寸不变。
         RegisterIconButtons(EnumerateIconButtons());
         InitPendingTip();
 
@@ -271,12 +271,11 @@ public sealed partial class MainWindow : Window
         return FindIcon(button, 0) ?? button.Content as FrameworkElement;
     }
 
+    // 放大是 Dock 独占的"浮起"表达：内容区返回 1，只保留按下回弹。
     private float IconScaleFor(Button button)
-        => ReferenceEquals(button, DockCommand) ? 1.18f
-            : ReferenceEquals(button, PendingButton) ? 1.14f
-            : _pageIconButtons.Contains(button) ? 1.16f
-            : IsDockItem(button) ? 1.30f
-            : 1.24f;
+        => IsDockItem(button) ? 1.12f
+            : ReferenceEquals(button, DockCommand) ? 1.10f
+            : 1f;
 
     private readonly HashSet<Button> _iconButtons = new();
     private readonly HashSet<Button> _hoveredIcons = new();
@@ -291,13 +290,13 @@ public sealed partial class MainWindow : Window
     /// <summary>统一复位所有图标，覆盖失焦、指针离开窗口、页面切换等场景。</summary>
     private void RefreshDockVisuals()
     {
-        var selectedFill = ThemeResources.Get("AccentSoftBrush");
+        // 选中态只用一个指示点表达：图标本身不提亮底色，否则同一状态被画两遍。
         var clear = new SolidColorBrush(Colors.Transparent);
         foreach (var button in EnumerateDockItems())
         {
             var active = string.Equals(button.Tag as string, _currentTag, StringComparison.Ordinal);
-            button.Background = active ? selectedFill : clear;
-            button.Foreground = ThemeResources.Get(active ? "AccentBrush" : "SubTextBrush");
+            button.Background = clear;
+            button.Foreground = ThemeResources.Get(active ? "TextBrush" : "SubTextBrush");
         }
         DockCommand.Background = ThemeResources.Get("AccentSoftBrush");
         DockCommand.Foreground = ThemeResources.Get("AccentBrush");
@@ -637,7 +636,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>页面内带图标的按钮同样获得悬浮反馈，只缩放图标，不缩放文字。</summary>
+    /// <summary>页面内带图标的按钮只登记按下反馈，悬浮交给底板换色。</summary>
     private readonly HashSet<Button> _pageIconButtons = new();
     private readonly HashSet<Page> _pageFeedbackHooked = new();
 

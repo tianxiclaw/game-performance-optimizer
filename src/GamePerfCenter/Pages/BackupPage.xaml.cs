@@ -23,9 +23,6 @@ public sealed partial class BackupPage : Page, IThemeAware
         Loaded += OnLoaded;
     }
 
-    /// <summary>行内容悬停上浮，行分隔线留在外层不动。</summary>
-    private void RowBody_Loaded(object sender, RoutedEventArgs e) => Motion.AttachRowHover(sender as FrameworkElement);
-
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         if (_loaded) return;

@@ -53,11 +53,13 @@ public sealed partial class MainWindow
         {
             if (!_hoveredIcons.Add(button)) return;
             ApplyDockHover(button, true);
+            // 形变只留给 Dock：内容区的悬浮反馈统一是底色变化，避免和 Dock 抢焦点。
             var scale = IconScaleFor(button);
+            if (scale <= 1f) return;
             if (!_motionTraceLogged)
             {
                 _motionTraceLogged = true;
-                AppLog.Write($"动效生效: 图标 1.00 -> {scale:0.00}，Windows 动画={(Motion.SystemEnabled ? "开" : "关")}");
+                AppLog.Write($"动效生效: Dock 图标 1.00 -> {scale:0.00}，Windows 动画={(Motion.SystemEnabled ? "开" : "关")}");
             }
             Motion.IconHover(IconTarget(button), true, scale);
             return;
@@ -65,10 +67,11 @@ public sealed partial class MainWindow
 
         if (!_hoveredIcons.Remove(button)) return;
         ApplyDockHover(button, false);
+        if (IconScaleFor(button) <= 1f) return;
         if (!_motionResetLogged)
         {
             _motionResetLogged = true;
-            AppLog.Write("动效复位: 图标 -> 1.00");
+            AppLog.Write("动效复位: Dock 图标 -> 1.00");
         }
         Motion.IconHover(IconTarget(button), false);
     }

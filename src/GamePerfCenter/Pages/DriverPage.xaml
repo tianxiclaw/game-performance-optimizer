@@ -60,7 +60,7 @@
                       HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="16" MaxWidth="1500" HorizontalAlignment="Stretch">
 
-                <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                     <Grid RowSpacing="14" ColumnSpacing="24">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -117,7 +117,7 @@
                     </Grid>
                 </controls:TechPanel>
 
-                <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                     <StackPanel Spacing="12">
                         <Grid>
                             <StackPanel Spacing="3">
@@ -133,7 +133,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:DriverInventoryRow">
                                     <Border Style="{StaticResource DataRowStyle}" Padding="4,12">
-                                        <Grid x:Name="RowBody" ColumnSpacing="16" Loaded="RowBody_Loaded">
+                                        <Grid x:Name="RowBody" ColumnSpacing="16">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
@@ -146,7 +146,7 @@
                                                         <TextBlock Text="{x:Bind Category}"
                                                                    Style="{StaticResource CaptionTextStyle}" />
                                                     </Border>
-                                                    <TextBlock Text="{x:Bind Name}" FontSize="14" FontWeight="SemiBold"
+                                                    <TextBlock Text="{x:Bind Name}" FontSize="13" FontWeight="SemiBold"
                                                                Foreground="{ThemeResource TextBrush}"
                                                                TextWrapping="Wrap" VerticalAlignment="Center" />
                                                 </StackPanel>
@@ -201,7 +201,7 @@
                         <ColumnDefinition Width="1*" />
                     </Grid.ColumnDefinitions>
 
-                    <controls:TechPanel x:Name="ChangeCard" Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel x:Name="ChangeCard" Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="12">
                             <StackPanel Spacing="3">
                                 <TextBlock Text="最近驱动变更" Style="{StaticResource SectionTitleStyle}" />
@@ -238,7 +238,7 @@
                         </StackPanel>
                     </controls:TechPanel>
 
-                    <controls:TechPanel x:Name="HistoryCard" Grid.Column="1" Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel x:Name="HistoryCard" Grid.Column="1" Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="12">
                             <StackPanel Spacing="3">
                                 <TextBlock Text="设备驱动档案" Style="{StaticResource SectionTitleStyle}" />

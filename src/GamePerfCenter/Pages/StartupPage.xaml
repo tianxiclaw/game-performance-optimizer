@@ -47,7 +47,7 @@
         <InfoBar x:Name="PageInfo" Grid.Row="1" IsOpen="False" Visibility="Collapsed" IsClosable="True" />
 
         <!-- 一眼看懂的摘要：自启数量、后台数量、Top 进程合计占用 -->
-        <Border Grid.Row="2" Background="{ThemeResource CardSurfaceBrush}" CornerRadius="14"
+        <Border Grid.Row="2" Background="{ThemeResource CardSurfaceBrush}" CornerRadius="12"
                 BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1" Padding="20,12">
             <Grid ColumnSpacing="20">
                 <Grid.ColumnDefinitions>

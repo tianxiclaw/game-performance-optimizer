@@ -36,7 +36,7 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel x:Name="LeftColumn" Spacing="10">
-                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="0">
                             <StackPanel Spacing="3" Margin="0,0,0,6">
                                 <TextBlock Text="外观" Style="{StaticResource SectionTitleStyle}" />
@@ -81,7 +81,7 @@
                                                 Click="MaterialOption_Click"
                                                 ToolTipService.ToolTip="纯本地渐变背景，不依赖系统合成层">
                                             <StackPanel Spacing="7">
-                                                <Border Height="34" CornerRadius="7"
+                                                <Border Height="34" CornerRadius="8"
                                                         Background="{ThemeResource DeepPreviewBrush}"
                                                         BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
                                                     <Border Height="1" Margin="9,0" VerticalAlignment="Top"
@@ -98,7 +98,7 @@
                                                 Click="MaterialOption_Click"
                                                 ToolTipService.ToolTip="使用 Windows 11 云母背景">
                                             <StackPanel Spacing="7">
-                                                <Border Height="34" CornerRadius="7"
+                                                <Border Height="34" CornerRadius="8"
                                                         Background="{ThemeResource MicaPreviewBrush}"
                                                         BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
                                                     <Border Height="1" Margin="9,0" VerticalAlignment="Top"
@@ -115,7 +115,7 @@
                                                 Click="MaterialOption_Click"
                                                 ToolTipService.ToolTip="Mica Alt：比云母更深的底色，文字与卡片对比更稳">
                                             <StackPanel Spacing="7">
-                                                <Border Height="34" CornerRadius="7"
+                                                <Border Height="34" CornerRadius="8"
                                                         Background="{ThemeResource MicaAltPreviewBrush}"
                                                         BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
                                                     <Border Height="1" Margin="9,0" VerticalAlignment="Top"
@@ -132,7 +132,7 @@
                                                 Click="MaterialOption_Click"
                                                 ToolTipService.ToolTip="使用系统亚克力与高光层模拟液态玻璃">
                                             <StackPanel Spacing="7">
-                                                <Border Height="34" CornerRadius="7"
+                                                <Border Height="34" CornerRadius="8"
                                                         Background="{ThemeResource GlassPreviewBrush}"
                                                         BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
                                                     <Border Height="1" Margin="9,0" VerticalAlignment="Top"
@@ -150,7 +150,7 @@
                         </StackPanel>
                 </controls:TechPanel>
 
-                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="0">
                             <StackPanel Spacing="3" Margin="0,0,0,6">
                                 <TextBlock Text="行为" Style="{StaticResource SectionTitleStyle}" />
@@ -193,7 +193,7 @@
                         </StackPanel>
                 </controls:TechPanel>
 
-                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="0">
                             <StackPanel Spacing="3" Margin="0,0,0,6">
                                 <TextBlock Text="无障碍" Style="{StaticResource SectionTitleStyle}" />
@@ -243,7 +243,7 @@
                 </StackPanel>
 
                 <StackPanel x:Name="RightColumn" Grid.Column="1" Spacing="10">
-                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="12">
                             <TextBlock Text="存储与配置" Style="{StaticResource SectionTitleStyle}" />
 
@@ -301,7 +301,7 @@
                         </StackPanel>
                 </controls:TechPanel>
 
-                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="11">
                             <TextBlock Text="分享与便携包" Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Text="一键导出当前程序为便携 ZIP，自动排除本机设置、备份、诊断与日志。"
@@ -317,7 +317,7 @@
                         </StackPanel>
                 </controls:TechPanel>
 
-                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="12">
                             <TextBlock Text="版本与更新" Style="{StaticResource SectionTitleStyle}" />
                             <StackPanel Spacing="4">
@@ -333,14 +333,14 @@
                                         Style="{StaticResource AccentButtonStyle}" Click="CheckUpdate_Click" />
                                 <Button Content="打开项目主页" Style="{StaticResource GhostButtonStyle}" Click="OpenRepo_Click" />
                             </StackPanel>
-                            <Border Background="{ThemeResource Surface2Brush}" CornerRadius="10" Padding="12,10">
+                            <Border Background="{ThemeResource Surface2Brush}" CornerRadius="8" Padding="12,10">
                                 <TextBlock Text="更新通过 GitHub Releases 发布。便携版直接解压覆盖即可，配置与备份会保留在程序目录。"
                                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>
                 </controls:TechPanel>
 
-                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="12">
                             <TextBlock Text="重置" Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Text="仅重置外观与行为设置，不会删除备份、日志或游戏库。"

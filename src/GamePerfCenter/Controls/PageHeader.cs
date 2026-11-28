@@ -113,8 +113,8 @@ public sealed class PageHeader : ContentControl
 
         if (compact)
         {
-            _title.FontSize = 22;
-            _title.CharacterSpacing = -6;
+            _title.FontSize = 18;
+            _title.CharacterSpacing = -5;
             _subtitle.Visibility = Visibility.Collapsed;
             _root.ColumnSpacing = 12;
 
@@ -127,8 +127,8 @@ public sealed class PageHeader : ContentControl
             return;
         }
 
-        _title.FontSize = 26;
-        _title.CharacterSpacing = -10;
+        _title.FontSize = 22;
+        _title.CharacterSpacing = -8;
         _subtitle.Visibility = Visibility.Visible;
         // 说明最多两行：宁可让页头长 20px，也不要把后半句截成省略号。
         _subtitle.MaxLines = 2;

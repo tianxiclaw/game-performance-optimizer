@@ -54,9 +54,6 @@ public sealed partial class GamesPage : Page, IThemeAware
         Unloaded += (_, _) => HideHoverPreview();
     }
 
-    /// <summary>行内容悬停上浮，行分隔线留在外层不动。</summary>
-    private void RowBody_Loaded(object sender, RoutedEventArgs e) => Motion.AttachRowHover(sender as FrameworkElement);
-
     /// <summary>
     /// 悬停按“游戏”去重：容器回收会反复触发指针事件，
     /// 每次进入都重置计时器的话预览永远不会出现。

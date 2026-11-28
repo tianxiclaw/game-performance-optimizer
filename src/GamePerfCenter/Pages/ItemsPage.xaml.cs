@@ -42,9 +42,6 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
             ViewCountText.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible);
     }
 
-    /// <summary>行内容悬停上浮，行分隔线留在外层不动。</summary>
-    private void RowBody_Loaded(object sender, RoutedEventArgs e) => Motion.AttachRowHover(sender as FrameworkElement);
-
     /// <summary>
     /// 窄窗口把筛选条折成两行，保证搜索框不会被下拉框挤成 0 宽；
     /// 矮窗口收紧内外边距并隐藏重复的状态计数，把高度留给列表本身。
@@ -442,8 +439,6 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
         if (index < 0 || index >= View.Count) return;
         if (ItemsList.ContainerFromIndex(index) is not DependencyObject container) return;
         if (container is Control control) VisualStateManager.GoToState(control, "PointerOver", false);
-        var body = FindDescendant<FrameworkElement>(container, f => f.Name == "RowBody");
-        if (body is not null) Motion.SetRowHover(body, true);
     }
 #endif
 

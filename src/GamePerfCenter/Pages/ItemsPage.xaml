@@ -132,8 +132,7 @@
                                 </Grid.RowDefinitions>
 
                                 <!-- 主行：点击任意空白处展开，按钮与勾选框保持独立 -->
-                                <Grid x:Name="RowBody" ColumnSpacing="12" Padding="4,8"
-                                      Loaded="RowBody_Loaded">
+                                <Grid x:Name="RowBody" ColumnSpacing="12" Padding="4,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="38" />
                                         <ColumnDefinition Width="*" />
@@ -153,7 +152,7 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" FontSize="14" FontWeight="SemiBold"
+                                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" FontSize="13" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource TextBrush}" MaxLines="1"
                                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                                        ToolTipService.ToolTip="{x:Bind Name, Mode=OneWay}" />

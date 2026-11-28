@@ -21,7 +21,7 @@
                       HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="16" MaxWidth="1500" HorizontalAlignment="Stretch">
 
-                <controls:TechPanel Style="{StaticResource TechHeroStyle}" Padding="22,20">
+                <controls:TechPanel Style="{StaticResource TechHeroStyle}" Padding="20,18">
                     <Grid x:Name="HeroGrid" ColumnSpacing="20">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -83,7 +83,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- 支持作者：商业化入口，必须始终可见 -->
-                    <controls:TechPanel x:Name="SupportCard" Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel x:Name="SupportCard" Style="{StaticResource TechCardStyle}" Padding="16">
                         <Grid ColumnSpacing="20">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -119,7 +119,7 @@
                         </Grid>
                     </controls:TechPanel>
 
-                    <controls:TechPanel x:Name="CapabilityCard" Grid.Column="1" Style="{StaticResource TechCardStyle}" Padding="18,16">
+                    <controls:TechPanel x:Name="CapabilityCard" Grid.Column="1" Style="{StaticResource TechCardStyle}" Padding="16">
                         <StackPanel Spacing="12">
                             <TextBlock Text="能力范围" Style="{StaticResource SectionTitleStyle}" />
                             <ItemsControl x:Name="CapabilityList">
