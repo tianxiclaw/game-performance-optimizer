@@ -135,7 +135,7 @@
                                             <TextBlock Text="{x:Bind Name}" FontSize="13" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource TextBrush}" TextWrapping="NoWrap"
                                                        TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind Source}" Style="{StaticResource CaptionTextStyle}"
+                                            <TextBlock Grid.Column="1" Text="{x:Bind SourceText}" Style="{StaticResource CaptionTextStyle}"
                                                        VerticalAlignment="Center" TextWrapping="NoWrap" />
                                         </Grid>
                                         <TextBlock Text="{x:Bind Command}" Style="{StaticResource MonoTextStyle}" FontSize="11"

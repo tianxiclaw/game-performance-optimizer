@@ -148,11 +148,35 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <InfoBar x:Name="EngineInfoBar" Grid.Row="0" IsOpen="False" Severity="Error"
+                <!-- 只读模式常驻提示：标准用户下浏览与预演照常可用，写入一律被拒绝，
+                     与其等用户点“应用”再报错，不如进门就说清楚并给出提权入口。 -->
+                <Border x:Name="ReadOnlyBar" Grid.Row="0" Visibility="Collapsed"
+                        Margin="22,12,22,0" Padding="12,8" CornerRadius="8"
+                        Background="{ThemeResource WarnSoftBrush}"
+                        BorderBrush="{ThemeResource BorderBrush}" BorderThickness="1">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE7BA;" FontSize="13"
+                                  Foreground="{ThemeResource WarnBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ReadOnlyText" Grid.Column="1"
+                                   Text="当前以标准用户运行：优化项只能查看和预览，应用优化需要管理员权限。"
+                                   FontSize="12" Foreground="{ThemeResource TextBrush}"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button x:Name="ElevateButton" Grid.Column="2" Content="以管理员身份重启"
+                                Style="{StaticResource SubtleButtonStyle}" Padding="10,4" MinHeight="28"
+                                VerticalAlignment="Center" Click="ElevateButton_Click" />
+                    </Grid>
+                </Border>
+                <InfoBar x:Name="EngineInfoBar" Grid.Row="1" IsOpen="False" Severity="Error"
                          Visibility="Collapsed" Margin="22,12,22,0" Title="引擎错误" IsClosable="True" />
-                <Frame x:Name="ContentFrame" Grid.Row="1" Background="Transparent" />
+                <Frame x:Name="ContentFrame" Grid.Row="2" Background="Transparent" />
             </Grid>
 
             <!-- 右侧控制台：默认收起，展开时不挤压页面，覆盖在内容上方 -->

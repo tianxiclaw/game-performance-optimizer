@@ -333,6 +333,36 @@ Check("FieldsContain 命中任一字段", TextMatch.FieldsContain("hags", "示�
 Check("FieldsContain 不跨字段拼接", !TextMatch.FieldsContain("示例 HAGS", "示例", "HAGS"));
 
 // 仓库级一致性检查：引擎 Kind、界面文案
+// RestoreVerification: 还原回读比对（纯比较，不触碰注册表）
+Check("回读 DWord 一致",
+    RestoreVerification.CompareRegistry("Start",
+        new RegistryValueSnapshot(true, 2, RegistryValueKind.DWord),
+        "DWord", JsonSerializer.SerializeToElement(2u), true) is null);
+Check("回读 DWord 不一致会报差异",
+    RestoreVerification.CompareRegistry("Start",
+        new RegistryValueSnapshot(true, 3, RegistryValueKind.DWord),
+        "DWord", JsonSerializer.SerializeToElement(2u), true)?.Contains("期望 2") == true);
+Check("回读 期望缺失且确实缺失",
+    RestoreVerification.CompareRegistry("Autorun",
+        new RegistryValueSnapshot(false, null, RegistryValueKind.Unknown),
+        "DWord", JsonSerializer.SerializeToElement(1u), false) is null);
+Check("回读 期望缺失但仍存在",
+    RestoreVerification.CompareRegistry("Autorun",
+        new RegistryValueSnapshot(true, 1, RegistryValueKind.DWord),
+        "DWord", null, false)?.Contains("仍存在") == true);
+Check("回读 字符串忽略大小写",
+    RestoreVerification.CompareRegistry("GpuPreference",
+        new RegistryValueSnapshot(true, "GpuPreference=2;", RegistryValueKind.String),
+        "String", JsonSerializer.SerializeToElement("gpupreference=2;"), true) is null);
+Check("回读 字符串不一致会报差异",
+    RestoreVerification.CompareRegistry("GpuPreference",
+        new RegistryValueSnapshot(true, "GpuPreference=2;", RegistryValueKind.String),
+        "String", JsonSerializer.SerializeToElement("GpuPreference=0;"), true)?.Contains("期望") == true);
+Check("回读 数值期望但实际缺失",
+    RestoreVerification.CompareRegistry("Start",
+        new RegistryValueSnapshot(false, null, RegistryValueKind.Unknown),
+        "DWord", JsonSerializer.SerializeToElement(4u), true)?.Contains("缺失") == true);
+
 var repoRoot = FindRepoRoot();
 Check("定位仓库根目录", repoRoot is not null);
 if (repoRoot is not null)
@@ -351,6 +381,33 @@ if (repoRoot is not null)
     Check("诊断包包含界面日志与最近应用结果",
         engineText.Contains("winui.log") && engineText.Contains("crash.log")
         && engineText.Contains("state_last_apply.json"));
+
+    // 引擎元数据英文覆盖：AO 定义与网卡规格表里的中文都必须有英文映射，
+    // 否则英文界面会出现半中半英。新增引擎条目没写翻译会在这里失败。
+    var termField = new Regex(@"\b(Cat|Name|TL|D)\s*=\s*(?:'([^']*)'|""((?:[^""\\]|\\.)*)"")");
+    var missingTerms = new List<string>();
+    foreach (var line in engineText.Split('\n'))
+    {
+        var isItem = line.Contains("AO @{") || (line.Contains("Id=") && line.Contains("Name="));
+        if (!isItem) continue;
+        foreach (Match m in termField.Matches(line))
+        {
+            var field = m.Groups[1].Value;
+            var value = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value;
+            if (!ContainsChinese(value)) continue;
+            var translated = field switch
+            {
+                "Cat" => EngineTerms.Category(value, true),
+                "Name" => EngineTerms.Name(value, true),
+                "TL" => EngineTerms.Target(value, true),
+                _ => EngineTerms.Description(value, true)
+            };
+            if (translated is null || ContainsChinese(translated))
+                missingTerms.Add($"{field}={value}");
+        }
+    }
+    Check("引擎元数据均有英文映射", missingTerms.Count == 0,
+        string.Join(" | ", missingTerms.Distinct().Take(6)));
 
     // 主链路（预演/应用/备份列表/还原）只允许走 Core。
     // 这里做源码级守卫，防止以后又把 PowerShell 回退加回来。

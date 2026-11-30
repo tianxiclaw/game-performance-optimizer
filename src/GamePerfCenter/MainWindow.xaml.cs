@@ -76,6 +76,9 @@ public sealed partial class MainWindow : Window
         ApplyTheme();
         SizeWindow();
 
+        // 标准用户下常驻只读提示；管理员运行时不占版面。
+        ReadOnlyBar.Visibility = App.RuntimeElevated ? Visibility.Collapsed : Visibility.Visible;
+
         Activated += OnWindowActivated;
 
         App.Services.State.StatusChanged += OnStatusChanged;
@@ -182,6 +185,14 @@ public sealed partial class MainWindow : Window
         _sizedOnActivate = true;
         await Task.Delay(120);
         SizeWindow();
+    }
+
+    /// <summary>只读横幅上的提权入口：成功时新进程接管并退出当前进程，失败则留在只读模式。</summary>
+    private void ElevateButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (App.TryRelaunchElevated()) return;
+        ShowInfo("无法获取管理员权限", "已取消提权或系统拒绝请求，界面仍以只读模式运行。",
+            InfoBarSeverity.Warning);
     }
 
     /// <summary>
@@ -582,6 +593,37 @@ public sealed partial class MainWindow : Window
     /// <summary>离屏截图等自检流程读取当前页面实例，避免暴露 ContentFrame。</summary>
     internal object? CurrentPage => ContentFrame.Content;
 
+    /// <summary>诊断：输出内容区各行的实际位置，用于核对横幅与页面是否重叠。</summary>
+    internal void QaDumpLayout(string path)
+    {
+        var lines = new List<string>();
+        void Dump(string name, FrameworkElement element)
+        {
+            var point = element.TransformToVisual(RootGrid).TransformPoint(new Windows.Foundation.Point(0, 0));
+            lines.Add($"{name}: y={point.Y:0.0} h={element.ActualHeight:0.0} " +
+                      $"row={Grid.GetRow(element)} vis={element.Visibility}");
+        }
+        Dump("ReadOnlyBar", ReadOnlyBar);
+        Dump("EngineInfoBar", EngineInfoBar);
+        Dump("ContentFrame", ContentFrame);
+        if (ContentFrame.Content is FrameworkElement page) Dump("Page:" + page.GetType().Name, page);
+
+        var parent = VisualTreeHelper.GetParent(ContentFrame) as FrameworkElement;
+        lines.Add($"ContentFrame parent: {parent?.GetType().Name} name={(parent as FrameworkElement)?.Name} " +
+                  $"rows={(parent as Grid)?.RowDefinitions.Count}");
+        if (parent is Grid grid)
+        {
+            foreach (var row in grid.RowDefinitions)
+                lines.Add($"  row: height={row.Height} actual={row.ActualHeight:0.0}");
+        }
+        var slot = Microsoft.UI.Xaml.Controls.Primitives.LayoutInformation.GetLayoutSlot(ReadOnlyBar);
+        lines.Add($"ReadOnlyBar slot: {slot.X:0.0},{slot.Y:0.0} {slot.Width:0.0}x{slot.Height:0.0}");
+        var frameSlot = Microsoft.UI.Xaml.Controls.Primitives.LayoutInformation.GetLayoutSlot(ContentFrame);
+        lines.Add($"ContentFrame slot: {frameSlot.X:0.0},{frameSlot.Y:0.0} " +
+                  $"{frameSlot.Width:0.0}x{frameSlot.Height:0.0}");
+        File.WriteAllLines(path, lines);
+    }
+
     private void Navigate(string tag)
     {
         Type pageType = tag switch
@@ -682,10 +724,13 @@ public sealed partial class MainWindow : Window
         if (!Motion.Enabled) return;
         try
         {
+            // 位移必须走 Translation：直接改写 visual.Offset 会接管布局偏移，
+            // 动画结束后页面会固定在行首，横幅或提示条一出现就与页头重叠。
+            ElementCompositionPreview.SetIsTranslationEnabled(ContentFrame, true);
             var visual = ElementCompositionPreview.GetElementVisual(ContentFrame);
             var compositor = visual.Compositor;
             visual.Opacity = 0f;
-            visual.Offset = new Vector3(0, 20, 0);
+            visual.Properties.InsertVector3("Translation", new Vector3(0, 20, 0));
 
             // 页面入场带一点从中心放大的收缩感；尺寸还没算出来时只做淡入，避免从左上角缩放。
             // 0.988 与原 10px 位移在实际观感里几乎不可见，这里提到 0.94 / 20px / 240ms。
@@ -723,14 +768,14 @@ public sealed partial class MainWindow : Window
 
             var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
             visual.StartAnimation("Opacity", fade);
-            visual.StartAnimation("Offset", slide);
+            visual.StartAnimation("Translation", slide);
             if (canScale) visual.StartAnimation("Scale", zoom);
             batch.Completed += (_, _) =>
             {
                 try
                 {
                     visual.Opacity = 1f;
-                    visual.Offset = Vector3.Zero;
+                    visual.Properties.InsertVector3("Translation", Vector3.Zero);
                     visual.StopAnimation("Scale");
                     visual.Scale = Vector3.One;
                     visual.CenterPoint = Vector3.Zero;

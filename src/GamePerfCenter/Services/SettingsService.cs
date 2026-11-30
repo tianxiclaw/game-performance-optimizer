@@ -17,10 +17,14 @@ public sealed class SettingsService
     public string Language { get; set; } = DefaultLanguage();
     public bool MinimizeToTray { get; set; }
     public bool NotifyDriver { get; set; } = true;
+    /// <summary>启动时是否弹出 UAC 请求管理员权限；关闭后固定以标准用户进入只读模式。</summary>
+    public bool RequestElevation { get; set; } = true;
     /// <summary>关闭界面动效：数值滚动与入场淡入直接跳到终态。</summary>
     public bool ReduceMotion { get; set; }
     /// <summary>上一次便携包的导出目录；为空时“打开导出位置”回退到桌面。</summary>
     public string LastExportDir { get; set; } = "";
+    /// <summary>最近一次成功检查更新的 UTC 时间（ISO 8601），失败提示里用作参照。</summary>
+    public string LastUpdateCheckUtc { get; set; } = "";
     /// <summary>清理旧备份时保留的份数（5/10/20/30）。</summary>
     public int BackupKeep { get; set; } = GamePerfCenter.Core.Services.BackupPolicy.DefaultKeep;
 
@@ -55,8 +59,10 @@ public sealed class SettingsService
             Language = GetString(nameof(Language), DefaultLanguage()).ToLowerInvariant() == "en" ? "en" : "zh";
             MinimizeToTray = GetBool(nameof(MinimizeToTray), false);
             NotifyDriver = GetBool(nameof(NotifyDriver), true);
+            RequestElevation = GetBool(nameof(RequestElevation), true);
             ReduceMotion = GetBool(nameof(ReduceMotion), false);
             LastExportDir = GetString(nameof(LastExportDir), "");
+            LastUpdateCheckUtc = GetString(nameof(LastUpdateCheckUtc), "");
             BackupKeep = GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(
                 GetInt(nameof(BackupKeep), GamePerfCenter.Core.Services.BackupPolicy.DefaultKeep));
 
@@ -90,8 +96,10 @@ public sealed class SettingsService
             _root[nameof(Language)] = Language;
             _root[nameof(MinimizeToTray)] = MinimizeToTray;
             _root[nameof(NotifyDriver)] = NotifyDriver;
+            _root[nameof(RequestElevation)] = RequestElevation;
             _root[nameof(ReduceMotion)] = ReduceMotion;
             _root[nameof(LastExportDir)] = LastExportDir;
+            _root[nameof(LastUpdateCheckUtc)] = LastUpdateCheckUtc;
             _root[nameof(BackupKeep)] = GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(BackupKeep);
             var recents = new JsonArray();
             foreach (var id in CommandRecents) recents.Add(id);
@@ -106,6 +114,27 @@ public sealed class SettingsService
         {
             AppLog.Write("保存设置失败: " + ex.Message);
             return false;
+        }
+    }
+
+    /// <summary>
+    /// 在 AppServices 构造之前读取“启动时请求管理员权限”。
+    /// 文件缺失、损坏或字段未写入时按开启处理，保证默认行为与旧版本一致。
+    /// </summary>
+    public static bool PeekRequestElevation()
+    {
+        try
+        {
+            if (!File.Exists(AppPaths.SettingsPath)) return true;
+            var text = File.ReadAllText(AppPaths.SettingsPath, Encoding.UTF8).TrimStart('\uFEFF');
+            if (string.IsNullOrWhiteSpace(text)) return true;
+            if (JsonNode.Parse(text) is not JsonObject root) return true;
+            return root[nameof(RequestElevation)]?.GetValue<bool>() ?? true;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("读取提权设置失败，按默认开启处理: " + ex.Message);
+            return true;
         }
     }
 

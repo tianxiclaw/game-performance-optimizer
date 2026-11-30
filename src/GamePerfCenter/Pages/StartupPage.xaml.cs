@@ -8,7 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class StartupPage : Page, IThemeAware
+public sealed partial class StartupPage : Page, IThemeAware, ILanguageAware
 {
     private const int TopProcesses = 14;
 
@@ -85,8 +85,7 @@ public sealed partial class StartupPage : Page, IThemeAware
                 _background.Add(proc);
             }
 
-            StartupHint.Text = _startup.Count == 0 ? "" : $"{_startup.Count} 项";
-            BackgroundHint.Text = _background.Count == 0 ? "" : $"共 {_background.Count} 个";
+            UpdateHints();
             StartupCountText.Text = _startup.Count.ToString();
             BackgroundCountText.Text = _background.Count.ToString();
             BackgroundTotalText.Text = FormatMemory(_background.Sum(p => p.MemMB));
@@ -102,6 +101,24 @@ public sealed partial class StartupPage : Page, IThemeAware
         {
             App.Services.State.SetStatus("就绪");
         }
+    }
+
+    private void UpdateHints()
+    {
+        StartupHint.Text = _startup.Count == 0 ? "" : Localization.F("{0} 项", _startup.Count);
+        BackgroundHint.Text = _background.Count == 0 ? "" : Localization.F("共 {0} 个", _background.Count);
+    }
+
+    /// <summary>行内来源与进程状态在模型上按当前语言取值，切换语言后重建列表让 x:Bind 重新求值。</summary>
+    public void OnLanguageChanged()
+    {
+        UpdateHints();
+        var startup = _startup.ToList();
+        _startup.Clear();
+        foreach (var entry in startup) _startup.Add(entry);
+        var background = _background.ToList();
+        _background.Clear();
+        foreach (var proc in background) _background.Add(proc);
     }
 
     private static string FormatMemory(double mb) =>

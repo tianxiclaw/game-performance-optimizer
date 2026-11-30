@@ -174,7 +174,7 @@
                                 </Grid>
                             </Border>
 
-                            <Border Style="{StaticResource SettingsRowStyle}" BorderThickness="0">
+                            <Border Style="{StaticResource SettingsRowStyle}">
                                 <Grid ColumnSpacing="16">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -187,6 +187,23 @@
                                     </StackPanel>
                                     <ToggleSwitch x:Name="DriverNotifySwitch" Grid.Column="1"
                                                   AutomationProperties.Name="驱动变化提醒"
+                                                  Toggled="Setting_Toggled" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource SettingsRowStyle}" BorderThickness="0">
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="启动时请求管理员权限" Style="{StaticResource BodyTextStyle}" />
+                                        <TextBlock Text="启动时弹出 UAC 提权；关闭后固定以标准用户进入只读模式"
+                                                   Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="ElevationSwitch" Grid.Column="1"
+                                                  AutomationProperties.Name="启动时请求管理员权限"
                                                   Toggled="Setting_Toggled" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>

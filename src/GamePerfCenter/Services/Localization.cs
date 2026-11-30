@@ -1009,6 +1009,20 @@ public static class Localization
             "Privileges: Standard user (read-only; applying optimizations requires administrator)",
         ["当前以标准用户运行，应用优化需要管理员权限。请关闭应用后右键选择“以管理员身份运行”。"] =
             "Running as a standard user; applying optimizations requires administrator rights. Close the app and choose \"Run as administrator\".",
+        ["当前以标准用户运行：优化项只能查看和预览，应用优化需要管理员权限。"] =
+            "Running as a standard user: you can browse and preview optimizations, but applying them requires administrator rights.",
+        ["以管理员身份重启"] = "Restart as administrator",
+        ["无法获取管理员权限"] = "Could not get administrator rights",
+        ["已取消提权或系统拒绝请求，界面仍以只读模式运行。"] =
+            "Elevation was cancelled or denied; the app keeps running in read-only mode.",
+        ["启动时请求管理员权限"] = "Request administrator rights at startup",
+        ["启动时弹出 UAC 提权；关闭后固定以标准用户进入只读模式"] =
+            "Shows a UAC prompt at startup; when off, the app always runs read-only as a standard user",
+        ["已保存提权设置"] = "Elevation setting saved",
+        ["下次启动会弹出 UAC 请求管理员权限。"] =
+            "The next launch will prompt for administrator rights via UAC.",
+        ["下次启动将以标准用户进入只读模式，不再弹出 UAC。"] =
+            "The next launch will run read-only as a standard user without a UAC prompt.",
         ["界面框架 WinUI 3（Windows App SDK）"] =
             "UI WinUI 3 (Windows App SDK)",
         ["界面框架 WinUI 3（Windows App SDK） · 引擎 PowerShell 7"] =
@@ -1034,7 +1048,16 @@ public static class Localization
         ["当前 v{0} 已经是最新发布版本。"] = "v{0} is the latest release.",
         ["检查更新失败"] = "Update check failed",
         ["GitHub Releases 没有返回发布信息。"] = "GitHub Releases did not return release information.",
+        ["GitHub Releases 没有返回发布信息。请稍后重试，或打开项目主页手动查看。"] =
+            "GitHub Releases did not return release information. Try again later, or check Releases on the project page.",
         ["无法访问 GitHub Releases：{0}"] = "Could not reach GitHub Releases: {0}",
+        ["请求超时：当前网络访问 GitHub 过慢，请稍后再试。"] =
+            "The request timed out: GitHub is slow on this network. Try again later.",
+        ["网络不可达或被代理拦截。请确认浏览器能打开 github.com；公司或校园网络可能需要代理。"] =
+            "Network unreachable or blocked by a proxy. Check that a browser can open github.com; corporate or campus networks may need a proxy.",
+        ["请稍后重试；如果持续失败，可以打开项目主页手动查看 Releases。"] =
+            "Try again later; if it keeps failing, check Releases on the project page manually.",
+        ["上次成功检查：{0}。"] = "Last successful check: {0}.",
         ["发现新版本 {0}"] = "New version {0}",
         ["当前版本 v{0}，最新版本 v{1}。"] = "Current v{0}, latest v{1}.",
         ["发布于 {0}"] = "Published {0}",
@@ -1044,6 +1067,11 @@ public static class Localization
         ["稍后"] = "Later",
         ["无法打开下载页"] = "Could not open the download page",
         ["恢复默认设置"] = "Restore defaults",
+        ["恢复默认"] = "Restore defaults",
+        ["将外观与行为设置恢复为默认值（深色主题、深空材质、关闭托盘、开启驱动提醒、启动时请求管理员权限、关闭减弱动效）。\n\n备份、日志与游戏库不会受影响。"] =
+            "Reset appearance and behavior to defaults (dark theme, Deep Space material, tray off, driver alerts on, request administrator rights at startup, reduce motion off).\n\nBackups, logs and the game library are not affected.",
+        ["已恢复默认设置"] = "Defaults restored",
+        ["外观与行为设置已重置。"] = "Appearance and behavior settings were reset.",
         ["纯本地渐变背景，不依赖系统合成层"] = "Local gradient background; no system composition",
         ["使用 Windows 11 云母背景"] = "Windows 11 Mica background",
         ["Mica Alt：比云母更深的底色，文字与卡片对比更稳"] = "Mica Alt: deeper base with steadier text and card contrast",
@@ -1147,6 +1175,16 @@ public static class Localization
             "May be blocked by permissions. Click Refresh to retry, or check Task Manager.",
         ["启动文件夹"] = "Startup folder",
         ["任务管理器"] = "Task Manager",
+        // 引擎输出的来源标签与进程状态
+        ["注册表 · 本机"] = "Registry · This PC",
+        ["注册表 · 本机(32位)"] = "Registry · This PC (32-bit)",
+        ["注册表 · 当前用户"] = "Registry · Current user",
+        ["注册表 · 仅一次"] = "Registry · Once",
+        ["有窗口"] = "Windowed",
+        ["后台"] = "Background",
+        ["无窗口标题"] = "No window title",
+        ["{0} 项"] = "{0} item(s)",
+        ["共 {0} 个"] = "{0} total",
 
         // 顶栏筛选 / 通用
         ["刷新"] = "Refresh",

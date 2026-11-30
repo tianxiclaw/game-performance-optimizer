@@ -43,18 +43,29 @@ public sealed partial class MainWindow
         }
     }
 
-    private void RestoreFromTray()
+    private void RestoreFromTray() => BringToFront();
+
+    /// <summary>
+    /// 把窗口带回前台：托盘隐藏、最小化、窗口在别的虚拟桌面或已被遮挡都统一处理。
+    /// 托盘菜单与二次启动共用这条路径。
+    /// </summary>
+    internal void BringToFront()
     {
         try
         {
             _tray?.Hide();
             AppWindow.Show();
+            if (AppWindow.Presenter is OverlappedPresenter presenter &&
+                presenter.State == OverlappedPresenterState.Minimized)
+            {
+                presenter.Restore();
+            }
             Activate();
             ResumeMetrics();
         }
         catch (Exception ex)
         {
-            AppLog.Write("从托盘恢复失败: " + ex.Message);
+            AppLog.Write("激活主窗口失败: " + ex.Message);
         }
     }
 

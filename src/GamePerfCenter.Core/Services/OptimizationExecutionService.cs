@@ -278,7 +278,14 @@ public sealed class OptimizationExecutionService
         {
             try
             {
-                if (!dryRun) RestoreRecord(record);
+                if (!dryRun)
+                {
+                    RestoreRecord(record);
+                    // 写入不抛异常不等于值真的回来了：回读一次，与备份原值对照。
+                    var mismatch = InspectRestoreRecord(record);
+                    if (mismatch is not null)
+                        throw new InvalidOperationException("回读不一致：" + mismatch);
+                }
                 result.Ok++;
             }
             catch (Exception ex)
@@ -992,6 +999,194 @@ public sealed class OptimizationExecutionService
     {
         if (existed && value is not null) WriteValue(path, name, value, type);
         else DeleteValue(path, name);
+    }
+
+    // ───────────────────────────────────────────────────────
+    // 还原回读：确认目标值真的回到了备份里的原样
+    // ───────────────────────────────────────────────────────
+    private string? InspectRestoreRecord(OptimizationBackupRecord r)
+    {
+        switch (r.Kind ?? "")
+        {
+            case "reg":
+            {
+                var path = r.GetString("P", "Path");
+                var name = r.GetString("V", "Name", "Value");
+                if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(name)) return null;
+                return CheckRegistry(path!, name!, r.GetString("VT") ?? "DWord", r.GetElement("OV"), r.OE ?? false);
+            }
+            case "reg2":
+            {
+                var path = r.GetString("P", "Path");
+                if (string.IsNullOrWhiteSpace(path)) return null;
+                var type = r.GetString("VT") ?? "DWord";
+                var first = r.GetString("V", "Name");
+                if (!string.IsNullOrWhiteSpace(first))
+                {
+                    var diff = CheckRegistry(path!, first!, type, r.GetElement("OV"), r.OE ?? false);
+                    if (diff is not null) return diff;
+                }
+                var second = r.GetString("V2", "Name2");
+                if (!string.IsNullOrWhiteSpace(second))
+                    return CheckRegistry(path!, second!, type, r.GetElement("OV2"), r.OE2 ?? false);
+                return null;
+            }
+            case "regdel":
+                // 只有“原本存在”的才写回，其余情况还原不会动它，因此没有可校验项。
+                if (!(r.OE ?? false) || r.OV is null) return null;
+                var regdelPath = r.GetString("P", "Path");
+                var regdelName = r.GetString("V", "Name");
+                return string.IsNullOrWhiteSpace(regdelPath) || string.IsNullOrWhiteSpace(regdelName)
+                    ? null
+                    : CheckRegistry(regdelPath!, regdelName!, null, r.GetElement("OV"), true);
+            case "drr":
+                return CheckRegistry(r.GetString("P", "Path") ?? GraphicsDrivers, "DrrMigrationControl",
+                    "DWord", r.GetElement("OV"), r.OE ?? false);
+            case "pnpclean":
+                return CheckRegistry(r.GetString("P", "Path") ?? PnpCleanPath, "Autorun",
+                    "DWord", r.GetElement("OV"), r.OE ?? false);
+            case "tdrdelay":
+                return CheckRegistry(r.GetString("P", "Path") ?? GraphicsDrivers, "TdrDelay",
+                    "DWord", r.GetElement("OV"), r.OE ?? false);
+            case "inteldps":
+            {
+                var path = r.GetString("SK", "SubKey");
+                return string.IsNullOrWhiteSpace(path)
+                    ? null
+                    : CheckRegistry(path!, "DisplayPowerSavings", "DWord", r.GetElement("OV"), r.OE ?? false);
+            }
+            case "svc":
+            {
+                var map = ReadServiceMap(r.GetElement("SV", "Services"));
+                foreach (var (service, value) in map)
+                {
+                    var want = StartValue(value);
+                    // 与 RestoreRecord 一致：旧备份里的 DiagTrack=4 会被拦截，不校验。
+                    if (string.Equals(service, "DiagTrack", StringComparison.OrdinalIgnoreCase) && want == 4)
+                        continue;
+                    var got = ReadValue($@"HKLM:\SYSTEM\CurrentControlSet\Services\{service}", "Start").AsUInt32();
+                    if (got != want) return $"{service} 的 Start 期望 {want}，实际 {got}";
+                }
+                return null;
+            }
+            case "svcquota":
+            {
+                var map = ReadServiceMap(r.GetElement("SV", "Services"));
+                foreach (var (service, _) in map)
+                {
+                    var key = $@"HKLM:\SYSTEM\CurrentControlSet\Services\{service}";
+                    if (ReadValue(key, "Priority").Exists) return $"{service} 的 Priority 仍存在";
+                    if (ReadValue(key, "DelayedAutoStart").Exists) return $"{service} 的 DelayedAutoStart 仍存在";
+                }
+                return null;
+            }
+            case "power":
+            {
+                var sub = r.GetString("Sub", "SK");
+                var setting = r.GetString("Set", "SE");
+                if (string.IsNullOrWhiteSpace(sub) || string.IsNullOrWhiteSpace(setting)) return null;
+                var query = PowerCfg.QueryValue(sub!, setting!);
+                if (!query.Ok) return null; // 读不到时不误报，避免把“查不了”当成“没还原”。
+                var wantAc = JsonValue.ToUInt32(r.GetElement("OAC"));
+                var wantDc = JsonValue.ToUInt32(r.GetElement("ODC"));
+                if (wantAc is not null && query.Ac != wantAc)
+                    return $"电源设置 {setting} 交流值期望 {wantAc}，实际 {query.Ac}";
+                if (wantDc is not null && query.Dc != wantDc)
+                    return $"电源设置 {setting} 电池值期望 {wantDc}，实际 {query.Dc}";
+                return null;
+            }
+            case "scheme":
+            {
+                if ((r.UC ?? false) || string.IsNullOrWhiteSpace(r.OG)) return null;
+                var active = PowerCfg.GetActiveScheme();
+                return string.Equals(active, r.OG, StringComparison.OrdinalIgnoreCase)
+                    ? null
+                    : $"活动电源方案期望 {r.OG}，实际 {active ?? "未知"}";
+            }
+            case "display":
+            {
+                var device = r.GetString("DID");
+                var want = JsonValue.ToInt32(r.GetElement("RR"));
+                if (string.IsNullOrWhiteSpace(device) || want is null or <= 0) return null;
+                var got = DisplaySettings.GetRefreshRate(device!);
+                return got is null || got == want ? null : $"刷新率期望 {want}Hz，实际 {got}Hz";
+            }
+            case "gpupref":
+            {
+                var exe = r.GetString("Exe");
+                return string.IsNullOrWhiteSpace(exe)
+                    ? null
+                    : CheckRegistry(_gpuPreferencesPath, exe!, "String", r.GetElement("OV"), r.OE ?? false);
+            }
+            case "intelpnp":
+            case "gpupnp":
+                return CheckBitMask(r, "PnPCapabilities");
+            case "intelftc":
+                return CheckBitMask(r, "FeatureTestControl");
+            case "inteldpst":
+                return CheckClearBit(r, "FeatureTestControl", DpstBit);
+            case "intelpsr":
+                return CheckClearBit(r, "FeatureTestControl", PsrBit);
+            case "nic":
+            {
+                var adapter = r.GetString("A", "Adapter");
+                var keyword = r.GetString("K", "Keyword");
+                if (string.IsNullOrWhiteSpace(adapter) || string.IsNullOrWhiteSpace(keyword)) return null;
+                var got = ReadNicValue(adapter!, keyword!);
+                var expected = r.GetElement("OV");
+                var same = expected is null ? got is null : ValueMatches(got, expected, null);
+                return same ? null : $"{keyword} 与备份原值不一致";
+            }
+            case "nicpower":
+            {
+                var value = JsonValue.ToUInt32(r.GetElement("OV")) ?? 0;
+                var path = r.GetString("R", "RegPath");
+                if (string.IsNullOrWhiteSpace(path))
+                {
+                    var adapter = r.GetString("A", "Adapter");
+                    if (string.IsNullOrWhiteSpace(adapter)) return null;
+                    var resolved = ResolveNicPower(adapter!);
+                    if (!resolved.Supported || string.IsNullOrWhiteSpace(resolved.Path)) return null;
+                    path = resolved.Path;
+                }
+                var actual = ReadValue(path!, "PnPCapabilities");
+                var ok = value == 0
+                    ? !actual.Exists
+                    : actual.Exists && actual.AsUInt32() == value;
+                return ok
+                    ? null
+                    : $"PnPCapabilities 期望 {(value == 0 ? "缺失" : value.ToString(CultureInfo.InvariantCulture))}，" +
+                      $"实际 {(actual.Exists ? actual.AsUInt32().ToString(CultureInfo.InvariantCulture) : "缺失")}";
+            }
+            default:
+                return null;
+        }
+    }
+
+    private static string? CheckRegistry(string path, string name, string? type, JsonElement? expected, bool existed) =>
+        RestoreVerification.CompareRegistry(name, ReadValue(path, name), type, expected, existed);
+
+    private string? CheckBitMask(OptimizationBackupRecord r, string valueName)
+    {
+        var path = r.GetString("SK", "SubKey", "Path");
+        if (string.IsNullOrWhiteSpace(path)) return null;
+
+        var actual = ReadValue(path!, valueName);
+        var bits = r.AB ?? r.BM;
+        if (bits is null)
+            return RestoreVerification.CompareRegistry(valueName, actual, "DWord", r.GetElement("OV"), r.OE ?? false);
+
+        var want = (JsonValue.ToUInt32(r.GetElement("OV")) ?? 0) & bits.Value;
+        var got = actual.AsUInt32() & bits.Value;
+        return want == got ? null : $"{valueName} 期望位 0x{want:X}，实际 0x{got:X}";
+    }
+
+    private string? CheckClearBit(OptimizationBackupRecord r, string valueName, uint bit)
+    {
+        var path = r.GetString("SK", "SubKey");
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        var got = ReadValue(path!, valueName).AsUInt32();
+        return (got & bit) == 0 ? null : $"{valueName} 的 0x{bit:X} 位仍置位";
     }
 
     // ───────────────────────────────────────────────────────

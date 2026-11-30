@@ -71,6 +71,14 @@ public sealed class AppState
             var snap = JsonSerializer.Deserialize<SnapshotInfo>(json, JsonOptions);
             if (snap is null || snap.Items.Count == 0) return false;
             if (!string.IsNullOrEmpty(snap.Version) && snap.Version != AppPaths.Version) return false;
+            // 版本号没变但引擎脚本换过时，旧快照里的项目与状态可能已经对不上。
+            if (!string.IsNullOrEmpty(snap.EngineHash) &&
+                !string.IsNullOrEmpty(AppPaths.EngineFingerprint) &&
+                !string.Equals(snap.EngineHash, AppPaths.EngineFingerprint, StringComparison.OrdinalIgnoreCase))
+            {
+                AppLog.Write("引擎脚本已变化，丢弃旧快照缓存");
+                return false;
+            }
 
             Snapshot = snap;
             MergeItems(snap.Items);
@@ -93,6 +101,7 @@ public sealed class AppState
         try
         {
             Directory.CreateDirectory(AppPaths.DataDir);
+            snap.EngineHash = AppPaths.EngineFingerprint;
             var json = JsonSerializer.Serialize(snap, JsonOptions);
             var temp = SnapshotCachePath + ".tmp";
             File.WriteAllText(temp, json, new UTF8Encoding(false));
@@ -138,6 +147,8 @@ public sealed class AppState
                 TimeSpan.FromMinutes(6), ct);
             var snap = data.Deserialize<SnapshotInfo>(JsonOptions);
             if (snap is null) throw new EngineException("状态数据为空");
+            if (!string.IsNullOrWhiteSpace(snap.Version) && snap.Version != AppPaths.Version)
+                AppLog.Write($"引擎版本与界面版本不一致: engine={snap.Version}, app={AppPaths.Version}");
             Snapshot = snap;
             MergeItems(snap.Items);
             IsFromCache = false;
@@ -181,7 +192,10 @@ public sealed class AppState
             }
             else
             {
-                merged.Add(next);
+                // 新项先复制一份再翻译，原始快照保持引擎给的中文，切语言时可以重新合并。
+                var display = new ItemInfo();
+                display.UpdateFrom(next);
+                merged.Add(display);
             }
         }
 
@@ -192,6 +206,13 @@ public sealed class AppState
 
         Items.Clear();
         foreach (var item in merged) Items.Add(item);
+    }
+
+    /// <summary>语言切换后按新语言重算展示文案；原始快照与备份记录都不受影响。</summary>
+    public void Relocalize()
+    {
+        if (Snapshot is null) return;
+        MergeItems(Snapshot.Items);
     }
 
     public async Task<ApplyResult> ApplyAsync(IEnumerable<string> ids, bool dryRun, bool restorePoint = false,

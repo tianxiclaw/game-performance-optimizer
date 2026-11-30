@@ -6,6 +6,8 @@
     - 构建中间产物统一放在 dist\build，不再散落在 dist 根目录
     - 最终发布件固定输出到「release\GamePerfCenter」，与程序目录放在一起
     - 每次同时生成带版本号的 zip 和固定名称的「GamePerfCenter_portable.zip」
+      （后者是前者的硬链接，同一份数据两个名字，不额外占一份体积）
+    - 打包前跑一次离屏界面冒烟（scripts\ui-smoke.ps1），可用 -SkipUiSmoke 跳过
     - 只发布 WinUI 3 主程序；旧版 WinForms 入口已归档，不再随包分发
     - CLI 以单文件方式发布，附带引擎脚本
     - 生成 SHA256.txt；可选调用 signtool 对主程序签名
@@ -33,6 +35,7 @@ param(
     [switch]$SkipWinUI,
     [switch]$SkipCli,
     [switch]$SkipTests,
+    [switch]$SkipUiSmoke,
     [switch]$NoZip,
     [switch]$Force,
     [switch]$Sign,
@@ -335,6 +338,22 @@ if (-not $SkipWinUI) {
         Write-Host '    未携带 PowerShell 7：目标机器需要已安装 pwsh，或回退到系统 5.1。' -ForegroundColor Yellow
     }
 
+    if (-not $SkipUiSmoke) {
+        Write-Step '离屏界面冒烟'
+        & (Join-Path $PSScriptRoot 'ui-smoke.ps1') -Exe (Join-Path $stage 'GamePerfCenter.exe')
+        if ($LASTEXITCODE -ne 0) { throw "界面冒烟失败，退出码 $LASTEXITCODE。已停止发布。" }
+        # 冒烟进程按便携版规则在程序目录写运行状态；这些不属于发布件，打包前清掉。
+        foreach ($name in @('data', 'backups', 'diagnostics')) {
+            $path = Join-Path $stage $name
+            if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+        }
+        $smokeSettings = Join-Path $stage 'gui-settings.json'
+        if (Test-Path -LiteralPath $smokeSettings) { Remove-Item -LiteralPath $smokeSettings -Force }
+        Write-Ok '界面冒烟通过'
+    } else {
+        Write-Host '    已跳过界面冒烟（-SkipUiSmoke）' -ForegroundColor Yellow
+    }
+
     Write-Step '生成 SHA256.txt'
     $root = (Get-Item -LiteralPath $stage).FullName
     $lines = foreach ($file in (Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName)) {
@@ -350,9 +369,16 @@ if (-not $SkipWinUI) {
         }
         Write-Step '打包便携版 zip'
         Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal -Force
-        Copy-Item -LiteralPath $zip -Destination $latestZip -Force
+        # 固定入口用硬链接指向带版本号的 zip，同一份数据两个名字；不再多存一份同样大小的副本。
+        if (Test-Path -LiteralPath $latestZip) { Remove-Item -LiteralPath $latestZip -Force }
+        try {
+            New-Item -ItemType HardLink -Path $latestZip -Target $zip -ErrorAction Stop | Out-Null
+        } catch {
+            Copy-Item -LiteralPath $zip -Destination $latestZip -Force
+            Write-Host "    硬链接不可用，已改用完整复制：$($_.Exception.Message)" -ForegroundColor Yellow
+        }
         Write-Ok "$zip ($([math]::Round((Get-Item -LiteralPath $zip).Length / 1MB, 1)) MB)"
-        Write-Ok "最新：$latestZip"
+        Write-Ok "最新：$latestZip（硬链接）"
     }
 
     # 桌面快捷方式指向稳定安装目录，复用安装脚本同步程序文件并修正快捷方式。

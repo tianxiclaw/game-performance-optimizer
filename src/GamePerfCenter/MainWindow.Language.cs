@@ -43,6 +43,9 @@ public sealed partial class MainWindow
     {
         Localization.Configure(next);
 
+        // 优化项名称/说明来自引擎，不经过字典；先按新语言重算，再让页面刷新绑定。
+        App.Services.State.Relocalize();
+
         Localization.Apply(RootGrid);
         if (ContentFrame.Content is Page current && current is ILanguageAware languageAware)
             languageAware.OnLanguageChanged();

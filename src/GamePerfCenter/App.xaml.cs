@@ -57,7 +57,10 @@ public partial class App : Application
         LangAudit = cmd.Any(a => a.Equals("--lang-audit", StringComparison.OrdinalIgnoreCase));
         Shot = cmd.Any(a => a.Equals("--shot", StringComparison.OrdinalIgnoreCase));
         RuntimeElevated = IsElevated();
-        if (!RuntimeElevated && !noElevate && !SelfTest && !Preview && !LangAudit && !Shot && !Debugger.IsAttached)
+        // 设置里可以关掉启动提权：关闭后固定以标准用户进入只读模式，不再弹 UAC。
+        var requestElevation = SettingsService.PeekRequestElevation();
+        if (!RuntimeElevated && requestElevation && !noElevate &&
+            !SelfTest && !Preview && !LangAudit && !Shot && !Debugger.IsAttached)
         {
             // 用户取消 UAC 时不再直接退出：以标准用户进入只读模式，
             // 浏览、诊断与备份查看仍可用，应用优化时再提示需要管理员权限。
@@ -68,7 +71,11 @@ public partial class App : Application
         var isQaMode = SelfTest || Preview || LangAudit || Shot || Debugger.IsAttached;
         if (!isQaMode && !TryAcquireSingleInstance())
         {
-            AppLog.Write("已有实例在运行，本次启动直接退出。");
+            // 已有实例：先请求它把窗口带回前台，再退出本进程。
+            var signaled = ActivationChannel.TrySignalExisting();
+            AppLog.Write(signaled
+                ? "已有实例在运行，已通知它激活窗口。"
+                : "已有实例在运行，但未能通知它激活窗口，本次启动直接退出。");
             Environment.Exit(0);
             return;
         }
@@ -80,7 +87,7 @@ public partial class App : Application
         Motion.Configure(Services.Settings.ReduceMotion);
         // 系统“动画效果”在不少游戏机上默认关闭；它不再直接停用应用内反馈，
         // 但写进日志，方便判断“为什么没看到动效”。
-        AppLog.Write($"动效配置: 应用内={(Motion.Enabled ? "开" : "关")} 减弱动效={Services.Settings.ReduceMotion} Windows动画={(Motion.SystemEnabled ? "开" : "关")} 提权={IsElevated()}");
+        AppLog.Write($"动效配置: 应用内={(Motion.Enabled ? "开" : "关")} 减弱动效={Services.Settings.ReduceMotion} Windows动画={(Motion.SystemEnabled ? "开" : "关")} 提权={IsElevated()} 启动请求提权={requestElevation}");
         // 引擎冷启动主要花在解释器启动与硬件探测上，和窗口构造互不依赖。
         // 先拉起来，首屏导航时通常已经就绪，省掉一段空等。
         _ = WarmEngineAsync();
@@ -105,6 +112,15 @@ public partial class App : Application
         {
             _ = RunPreviewAsync(window, cmd);
             return;
+        }
+        // 正常模式才监听二次启动；QA 模式不参与单实例，也不抢这条通道。
+        if (!isQaMode)
+        {
+            ActivationChannel.StartListening(() =>
+            {
+                if (!window.DispatcherQueue.TryEnqueue(window.BringToFront))
+                    AppLog.Write("无法切换到界面线程，二次启动未激活窗口。");
+            });
         }
         window.Activate();
     }
@@ -282,6 +298,21 @@ public partial class App : Application
 #endif
             window.NavigateTo(page);
             await Task.Delay(2500);
+
+            // QA：按指定语言渲染，用于核对英文界面与引擎元数据；不写回设置文件。
+            var langArg = cmd.FirstOrDefault(a => a.StartsWith("--lang=", StringComparison.OrdinalIgnoreCase))?
+                .Substring("--lang=".Length).ToLowerInvariant();
+            if (langArg is "zh" or "en" && Services.Settings.Language != langArg)
+            {
+                Services.Settings.Language = langArg;
+                window.SwitchLanguageForAudit(langArg);
+                await Task.Delay(900);
+            }
+
+            // QA：输出内容区各行的实际位置，用于定位横幅与页面重叠。
+            var dumpArg = cmd.FirstOrDefault(a => a.StartsWith("--dump-layout=", StringComparison.OrdinalIgnoreCase))?
+                .Substring("--dump-layout=".Length);
+            if (!string.IsNullOrEmpty(dumpArg)) window.QaDumpLayout(Path.GetFullPath(dumpArg));
 #if DEBUG
             // QA：在离屏窗口里展开指定行，便于检查展开态渲染，不需要真实点击。
             if (int.TryParse(expandArg, out var expandIndex) &&
@@ -488,8 +519,11 @@ public partial class App : Application
         }
     }
 
-    /// <summary>尝试以管理员身份重新启动；失败（例如用户取消 UAC）时返回 false。</summary>
-    private static bool TryRelaunchElevated()
+    /// <summary>
+    /// 尝试以管理员身份重新启动；成功时当前进程直接退出，失败（例如用户取消 UAC）时返回 false。
+    /// 启动流程与界面上的“以管理员身份重启”共用这一条路径。
+    /// </summary>
+    public static bool TryRelaunchElevated()
     {
         try
         {

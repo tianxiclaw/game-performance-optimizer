@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using GamePerfCenter.Core.Services;
 using GamePerfCenter.Services;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -10,6 +11,8 @@ namespace GamePerfCenter.Models;
 public sealed class SnapshotInfo
 {
     public string? Version { get; set; }
+    /// <summary>生成这份快照的 engine.ps1 指纹，只写进本地缓存，引擎不会输出该字段。</summary>
+    public string? EngineHash { get; set; }
     public string? Time { get; set; }
     public string? Machine { get; set; }
     public bool IsLaptop { get; set; }
@@ -177,16 +180,20 @@ public sealed class ItemInfo : INotifyPropertyChanged
         OnPropertyChanged(nameof(Risk));
     }
 
-    /// <summary>快照刷新时就地更新已有实例，保留列表容器、勾选与展开状态。</summary>
+    /// <summary>
+    /// 快照刷新时就地更新已有实例，保留列表容器、勾选与展开状态。
+    /// 引擎给的中文元数据在这里翻成当前语言；原始快照保持不变，切语言时重新合并即可。
+    /// </summary>
     public void UpdateFrom(ItemInfo source)
     {
+        var en = Localization.IsEnglish;
         Id = source.Id;
-        Cat = source.Cat;
-        Name = source.Name;
-        Desc = source.Desc;
+        Cat = EngineTerms.Category(source.Cat, en);
+        Name = EngineTerms.Name(source.Name, en);
+        Desc = EngineTerms.Description(source.Desc, en);
         Kind = source.Kind;
         Risk = source.Risk;
-        Target = source.Target;
+        Target = EngineTerms.Target(source.Target, en);
         Status = source.Status;
         StatusText = source.StatusText;
         NeedsReboot = source.NeedsReboot;
@@ -391,6 +398,10 @@ public sealed class StartupEntry
     public string? Command { get; set; }
     public string? Source { get; set; }
     public string? Location { get; set; }
+
+    /// <summary>来源标签来自引擎（注册表 · 本机 / 启动文件夹…），按当前界面语言翻译后展示。</summary>
+    [JsonIgnore]
+    public string SourceText => Localization.T(Source ?? "");
 }
 
 public sealed class BackgroundProc
@@ -411,10 +422,12 @@ public sealed class BackgroundProc
     public string PidText => "PID " + Id;
 
     [JsonIgnore]
-    public string StateText => Foreground ? "有窗口" : "后台";
+    public string StateText => Localization.T(Foreground ? "有窗口" : "后台");
 
     [JsonIgnore]
-    public string TitleText => string.IsNullOrWhiteSpace(Title) ? "无窗口标题" : Title;
+    public string TitleText => string.IsNullOrWhiteSpace(Title)
+        ? Localization.T("无窗口标题")
+        : Title!;
 }
 
 public sealed class DriverChange

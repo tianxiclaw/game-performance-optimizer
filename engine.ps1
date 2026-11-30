@@ -3195,7 +3195,8 @@ function Get-TxSnapshot {
     $pwr = $null
     try { $pwr = PWRST } catch {}
     return [PSCustomObject]@{
-        Version = 'v5.0'
+        # 与应用同源：客户端用它核对引擎脚本是否配套，写死脚本内部版本会让快照缓存永远失效。
+        Version = $script:AppVersion
         Time = (Get-Date).ToString('s')
         Machine = $(if ($CI) { "$($CI.Manufacturer) $($CI.Model)".Trim() } else { 'Unknown' })
         IsLaptop = [bool]$IL

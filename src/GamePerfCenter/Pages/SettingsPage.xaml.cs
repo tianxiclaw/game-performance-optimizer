@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using GamePerfCenter.Core.Services;
 using GamePerfCenter.Helpers;
 using GamePerfCenter.Services;
@@ -118,6 +119,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
                 : MaterialGlassOption.IsEnabled ? "使用系统亚克力与高光层模拟液态玻璃" : "当前系统不支持液态玻璃");
             TraySwitch.IsOn = settings.MinimizeToTray;
             DriverNotifySwitch.IsOn = settings.NotifyDriver;
+            ElevationSwitch.IsOn = settings.RequestElevation;
             ReduceMotionSwitch.IsOn = settings.ReduceMotion;
             var keep = BackupPolicy.NormalizeKeep(settings.BackupKeep);
             foreach (var option in BackupKeepBox.Items.OfType<ComboBoxItem>())
@@ -206,11 +208,24 @@ public sealed partial class SettingsPage : Page, IThemeAware
 
     private void Setting_Toggled(object sender, RoutedEventArgs e)
     {
-        if (_loading || TraySwitch is null || DriverNotifySwitch is null) return;
+        if (_loading || TraySwitch is null || DriverNotifySwitch is null || ElevationSwitch is null) return;
         var settings = App.Services.Settings;
         settings.MinimizeToTray = TraySwitch.IsOn;
         settings.NotifyDriver = DriverNotifySwitch.IsOn;
+
+        var elevationChanged = settings.RequestElevation != ElevationSwitch.IsOn;
+        settings.RequestElevation = ElevationSwitch.IsOn;
         Save();
+
+        // 提权开关只影响下一次启动，当场说清楚，避免用户以为要重启界面才生效。
+        if (elevationChanged)
+        {
+            ShowInfo("已保存提权设置",
+                ElevationSwitch.IsOn
+                    ? "下次启动会弹出 UAC 请求管理员权限。"
+                    : "下次启动将以标准用户进入只读模式，不再弹出 UAC。",
+                InfoBarSeverity.Success);
+        }
     }
 
     private void ReduceMotion_Toggled(object sender, RoutedEventArgs e)
@@ -384,9 +399,15 @@ public sealed partial class SettingsPage : Page, IThemeAware
             var result = await UpdateService.CheckAsync(App.Services.Http, AppPaths.Version);
             if (result.Release is not { } release)
             {
-                ShowInfo("检查更新失败", "GitHub Releases 没有返回发布信息。", InfoBarSeverity.Warning);
+                ShowInfo("检查更新失败",
+                    "GitHub Releases 没有返回发布信息。请稍后重试，或打开项目主页手动查看。",
+                    InfoBarSeverity.Warning);
                 return;
             }
+
+            // 只有真正拿到发布信息才算一次成功检查；失败提示里用它给出“上次成功”的参照。
+            App.Services.Settings.LastUpdateCheckUtc = DateTime.UtcNow.ToString("O");
+            App.Services.Settings.Save();
 
             if (!result.HasUpdate)
             {
@@ -401,13 +422,33 @@ public sealed partial class SettingsPage : Page, IThemeAware
         }
         catch (Exception ex)
         {
-            ShowInfo("检查更新失败", Localization.F("无法访问 GitHub Releases：{0}", ex.Message),
+            AppLog.Write("检查更新失败: " + ex);
+            // raw .NET 异常对用户没有指导意义：按类型给出能照着做的下一步，并附上次成功时间。
+            var reason = ex switch
+            {
+                TaskCanceledException => Localization.T("请求超时：当前网络访问 GitHub 过慢，请稍后再试。"),
+                HttpRequestException => Localization.T(
+                    "网络不可达或被代理拦截。请确认浏览器能打开 github.com；公司或校园网络可能需要代理。"),
+                _ => Localization.T("请稍后重试；如果持续失败，可以打开项目主页手动查看 Releases。")
+            };
+            var last = DescribeLastUpdateCheck();
+            ShowInfo("检查更新失败",
+                string.IsNullOrEmpty(last) ? reason : reason + " " + last,
                 InfoBarSeverity.Error);
         }
         finally
         {
             CheckUpdateButton.IsEnabled = true;
         }
+    }
+
+    /// <summary>最近一次成功检查更新的本地时间；从未成功过时返回空串，不虚构时间。</summary>
+    private static string DescribeLastUpdateCheck()
+    {
+        var text = App.Services.Settings.LastUpdateCheckUtc;
+        if (!DateTime.TryParse(text, CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind, out var at)) return "";
+        return Localization.F("上次成功检查：{0}。", at.ToLocalTime().ToString("yyyy/M/d HH:mm"));
     }
 
     /// <summary>发现新版本时展示版本号与发布说明，只提供下载入口，不在应用内自动安装。</summary>
@@ -476,15 +517,15 @@ public sealed partial class SettingsPage : Page, IThemeAware
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "恢复默认设置",
+            Title = Localization.T("恢复默认设置"),
             Content = new TextBlock
             {
-                Text = "将外观与行为设置恢复为默认值（深色主题、深空材质、关闭托盘、开启驱动提醒、关闭减弱动效）。\n\n备份、日志与游戏库不会受影响。",
+                Text = Localization.T("将外观与行为设置恢复为默认值（深色主题、深空材质、关闭托盘、开启驱动提醒、启动时请求管理员权限、关闭减弱动效）。\n\n备份、日志与游戏库不会受影响。"),
                 TextWrapping = TextWrapping.Wrap,
                 LineHeight = 22
             },
-            PrimaryButtonText = "恢复默认",
-            CloseButtonText = "取消",
+            PrimaryButtonText = Localization.T("恢复默认"),
+            CloseButtonText = Localization.T("取消"),
             DefaultButton = ContentDialogButton.Close
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
@@ -494,6 +535,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
         settings.Material = "deep";
         settings.MinimizeToTray = false;
         settings.NotifyDriver = true;
+        settings.RequestElevation = true;
         settings.ReduceMotion = false;
         Motion.Configure(false);
         Save();
