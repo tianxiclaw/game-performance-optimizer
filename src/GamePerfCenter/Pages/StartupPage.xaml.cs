@@ -66,8 +66,8 @@ public sealed partial class StartupPage : Page, IThemeAware, ILanguageAware
         try
         {
             App.Services.State.SetStatus("正在读取启动项与进程...");
-            var startupTask = App.Services.State.GetStartupAsync();
-            var backgroundTask = App.Services.State.GetBackgroundAsync(TopProcesses);
+            var startupTask = App.Services.Commands.GetStartupAsync();
+            var backgroundTask = App.Services.Commands.GetBackgroundAsync(TopProcesses);
             await Task.WhenAll(startupTask, backgroundTask);
 
             _startup.Clear();

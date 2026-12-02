@@ -138,7 +138,7 @@ public sealed partial class DriverPage : Page, IThemeAware
     {
         try
         {
-            var history = await App.Services.State.GetDriverHistoryAsync();
+            var history = await App.Services.Commands.GetDriverHistoryAsync();
             _changes.Clear();
             foreach (var change in history.LastChanges.Take(8)) _changes.Add(change);
             _history.Clear();

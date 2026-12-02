@@ -190,7 +190,7 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
     {
         try
         {
-            var profiles = await App.Services.State.GetProfilesAsync();
+            var profiles = await App.Services.Commands.GetProfilesAsync();
             _profiles = profiles;
             _loadingProfiles = true;
             ProfileBox.ItemsSource = profiles;
@@ -215,7 +215,7 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
         var risk = SelectedTag(RiskBox);
 
         // 上次应用时间来自快照，不随单项刷新变化；先写回模型，行内详情直接绑定。
-        var lastApply = App.Services.State.Snapshot?.LastApply;
+        var lastApply = App.Services.Snapshots.Current?.LastApply;
         foreach (var item in App.Services.State.Items)
         {
             var hit = lastApply?.Items?.FirstOrDefault(x => x.Id == item.Id);
@@ -368,7 +368,7 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
         }
         try
         {
-            await App.Services.State.SaveProfileAsync(name, selected.Select(i => i.Id!));
+            await App.Services.Commands.SaveProfileAsync(name, selected.Select(i => i.Id!));
             await LoadProfilesAsync();
             ShowInfo("方案已保存", Localization.F("「{0}」包含 {1} 项，已保存到本机 profiles.json。",
                     name, selected.Count),

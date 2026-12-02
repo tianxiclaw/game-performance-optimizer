@@ -208,7 +208,7 @@ public sealed partial class GamesPage : Page, IThemeAware
         try
         {
             App.Services.State.SetStatus(force ? "正在扫描游戏库..." : "正在读取游戏库...");
-            var games = await App.Services.State.GetGamesAsync(force);
+            var games = await App.Services.Commands.GetGamesAsync(force);
             _all.Clear();
             _all.AddRange(games);
             InitFilters();
@@ -638,11 +638,11 @@ public sealed partial class GamesPage : Page, IThemeAware
         try
         {
             App.Services.State.SetStatus("正在保存游戏方案...");
-            await App.Services.State.SaveGameProfileAsync(game.Exe ?? "", profile);
+            await App.Services.Commands.SaveGameProfileAsync(game.Exe ?? "", profile);
             var applied = false;
             if (result == ContentDialogResult.Secondary)
             {
-                var appliedResult = await App.Services.State.ApplyGameProfileAsync(game.Exe ?? "", profile);
+                var appliedResult = await App.Services.Commands.ApplyGameProfileAsync(game.Exe ?? "", profile);
                 applied = !appliedResult.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
             }
             ShowInfo("方案已保存", applied
@@ -670,7 +670,7 @@ public sealed partial class GamesPage : Page, IThemeAware
         try
         {
             App.Services.State.SetStatus("正在启动游戏...");
-            var result = await App.Services.State.StartGameAsync(game.Exe ?? "", game.Profile);
+            var result = await App.Services.Commands.StartGameAsync(game.Exe ?? "", game.Profile);
             var ok = !result.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
             var message = result.TryGetProperty("Message", out var msg) ? msg.ToString() : "";
             ShowInfo(ok ? "已启动" : "启动失败",
@@ -776,7 +776,7 @@ public sealed partial class GamesPage : Page, IThemeAware
 
                 var name = nameBox.Text?.Trim() ?? "";
                 if (string.IsNullOrEmpty(name)) name = Path.GetFileNameWithoutExtension(exe);
-                await App.Services.State.AddGameAsync(name, exe);
+                await App.Services.Commands.AddGameAsync(name, exe);
                 added = true;
             }
             catch (Exception ex)
@@ -817,7 +817,7 @@ public sealed partial class GamesPage : Page, IThemeAware
 
         try
         {
-            await App.Services.State.RemoveManualGameAsync(game.Exe ?? "");
+            await App.Services.Commands.RemoveManualGameAsync(game.Exe ?? "");
             _selected = null;
             ShowInfo("已移除", game.Name + " 已从游戏库移除。", InfoBarSeverity.Success);
             await LoadAsync(false);

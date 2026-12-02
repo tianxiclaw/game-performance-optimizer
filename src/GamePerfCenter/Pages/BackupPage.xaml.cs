@@ -51,7 +51,7 @@ public sealed partial class BackupPage : Page, IThemeAware
 
     private void UpdateLastApply()
     {
-        var last = App.Services.State.Snapshot?.LastApply;
+        var last = App.Services.Snapshots.Current?.LastApply;
         if (last is null || string.IsNullOrEmpty(last.Time))
         {
             LastApplyTime.Text = "暂无记录";

@@ -9,6 +9,10 @@ public sealed class AppServices
     // 仅用于更新检查等少量网络请求；超时短，失败由调用方提示。
     public HttpClient Http { get; } = new() { Timeout = TimeSpan.FromSeconds(15) };
     public AppState State { get; }
+    /// <summary>引擎命令面：请求名与超时集中在 EngineCommands。</summary>
+    public EngineCommands Commands { get; }
+    /// <summary>快照的唯一 owner：缓存、失效与版本校验。</summary>
+    public SnapshotStore Snapshots { get; }
     public DriverService Drivers { get; } = new();
     public DriverInventoryService DriverInventory { get; } = new();
     public DriverOperationService DriverOperations { get; } = new();
@@ -23,6 +27,12 @@ public sealed class AppServices
         OptimizationCatalog = new OptimizationCatalogService(AppPaths.BaseDir, AppPaths.EnginePath);
         OptimizationExecution = new OptimizationExecutionService(AppPaths.BaseDir, AppPaths.BackupDir,
             AppPaths.UserSid);
-        State = new AppState(Engine, Settings, OptimizationCatalog, OptimizationExecution);
+        Commands = new EngineCommands(Engine);
+        Snapshots = new SnapshotStore(
+            (payload, ct) => Engine.RequestAsync("snapshot", payload, TimeSpan.FromMinutes(6), ct),
+            Path.Combine(AppPaths.DataDir, "last-snapshot.json"),
+            AppPaths.Version,
+            AppPaths.EngineFingerprint);
+        State = new AppState(Engine, OptimizationCatalog, OptimizationExecution, Snapshots);
     }
 }

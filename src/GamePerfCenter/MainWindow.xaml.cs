@@ -459,7 +459,7 @@ public sealed partial class MainWindow : Window
             SetStatus("正在读取硬件信息...", true);
             // 只有首屏来自磁盘缓存时才强制刷新；否则复用概览页已经发起/完成的那次请求，
             // 避免启动阶段连续跑两遍 snapshot。
-            await App.Services.State.EnsureSnapshotAsync(force: App.Services.State.IsFromCache);
+            await App.Services.State.EnsureSnapshotAsync(force: App.Services.Snapshots.IsFromCache);
             UpdateShellInfo();
             SetStatus("就绪", false);
         }

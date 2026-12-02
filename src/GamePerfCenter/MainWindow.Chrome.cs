@@ -339,7 +339,7 @@ public sealed partial class MainWindow
     {
         ApplyTheme();
         // 悬浮清单的标题与项目文字是代码里赋 brushes 的，换主题后需要重新取色。
-        UpdatePendingTip(App.Services.State.Snapshot);
+        UpdatePendingTip(App.Services.Snapshots.Current);
         if (ContentFrame.Content is Page page && page is IThemeAware aware)
             aware.OnThemeChanged();
     }

@@ -83,7 +83,7 @@ public sealed partial class MainWindow
 
     private void UpdateShellInfo()
     {
-        var snap = App.Services.State.Snapshot;
+        var snap = App.Services.Snapshots.Current;
         if (snap is not null && !string.IsNullOrWhiteSpace(snap.Machine))
         {
             PaneDeviceName.Text = snap.Machine;

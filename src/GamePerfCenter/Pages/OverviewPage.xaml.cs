@@ -502,7 +502,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
 
     private void RefreshUi()
     {
-        var snap = App.Services.State.Snapshot;
+        var snap = App.Services.Snapshots.Current;
         if (snap is null)
         {
             StatusHeadline.Text = Localization.T("正在读取本机状态...");

@@ -9,35 +9,29 @@ namespace GamePerfCenter.Services;
 
 public sealed class AppState
 {
-    private static readonly string SnapshotCachePath = Path.Combine(AppPaths.DataDir, "last-snapshot.json");
-
     private readonly EngineBridge _engine;
-    private readonly SettingsService _settings;
     private readonly OptimizationCatalogService _catalog;
     private readonly OptimizationExecutionService _execution;
+    private readonly SnapshotStore _snapshots;
     private readonly SemaphoreSlim _snapshotLock = new(1, 1);
     private Task? _snapshotTask;
 
     public ObservableCollection<ItemInfo> Items { get; } = new();
-    public SnapshotInfo? Snapshot { get; private set; }
-    /// <summary>当前 Snapshot 来自磁盘缓存，尚未向引擎确认。启动刷新应先走 force。</summary>
-    public bool IsFromCache { get; private set; }
     /// <summary>按当前语言渲染最后一次状态；切换语言后重新读取即可得到新语言的文案。</summary>
     public string StatusText => _statusRender();
     public bool IsBusy { get; private set; }
     public string? LastError { get; private set; }
-    public DateTime LastRefresh { get; private set; }
     public event Action? Changed;
     public event Action? StatusChanged;
     private Func<string> _statusRender = () => Localization.T("正在启动引擎...");
 
-    public AppState(EngineBridge engine, SettingsService settings, OptimizationCatalogService catalog,
-        OptimizationExecutionService execution)
+    public AppState(EngineBridge engine, OptimizationCatalogService catalog,
+        OptimizationExecutionService execution, SnapshotStore snapshots)
     {
         _engine = engine;
-        _settings = settings;
         _catalog = catalog;
         _execution = execution;
+        _snapshots = snapshots;
         _engine.LogReceived += line => AppLog.Write(line);
         _engine.Crashed += failure => SetStatusFormat("引擎连接中断: {0}", failure.Summary);
     }
@@ -61,71 +55,22 @@ public sealed class AppState
     /// </summary>
     public bool TryLoadCachedSnapshot()
     {
-        try
-        {
-            if (!File.Exists(SnapshotCachePath)) return false;
-            var info = new FileInfo(SnapshotCachePath);
-            if (DateTime.UtcNow - info.LastWriteTimeUtc > TimeSpan.FromDays(7)) return false;
+        if (!_snapshots.TryLoadCache() || _snapshots.Current is null) return false;
 
-            var json = File.ReadAllText(SnapshotCachePath, Encoding.UTF8);
-            var snap = JsonSerializer.Deserialize<SnapshotInfo>(json, JsonOptions);
-            if (snap is null || snap.Items.Count == 0) return false;
-            if (!string.IsNullOrEmpty(snap.Version) && snap.Version != AppPaths.Version) return false;
-            // 版本号没变但引擎脚本换过时，旧快照里的项目与状态可能已经对不上。
-            if (!string.IsNullOrEmpty(snap.EngineHash) &&
-                !string.IsNullOrEmpty(AppPaths.EngineFingerprint) &&
-                !string.Equals(snap.EngineHash, AppPaths.EngineFingerprint, StringComparison.OrdinalIgnoreCase))
-            {
-                AppLog.Write("引擎脚本已变化，丢弃旧快照缓存");
-                return false;
-            }
-
-            Snapshot = snap;
-            MergeItems(snap.Items);
-            IsFromCache = true;
-            LastError = null;
-            LastRefresh = info.LastWriteTime;
-            SetStatus("已显示上次状态，正在刷新...");
-            Changed?.Invoke();
-            return true;
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write("读取上次快照失败: " + ex.Message);
-            return false;
-        }
-    }
-
-    private static void SaveSnapshotCache(SnapshotInfo snap)
-    {
-        try
-        {
-            Directory.CreateDirectory(AppPaths.DataDir);
-            snap.EngineHash = AppPaths.EngineFingerprint;
-            var json = JsonSerializer.Serialize(snap, JsonOptions);
-            var temp = SnapshotCachePath + ".tmp";
-            File.WriteAllText(temp, json, new UTF8Encoding(false));
-            File.Move(temp, SnapshotCachePath, true);
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write("保存快照缓存失败: " + ex.Message);
-        }
-    }
-
-    private static void ClearSnapshotCache()
-    {
-        try { if (File.Exists(SnapshotCachePath)) File.Delete(SnapshotCachePath); }
-        catch (Exception ex) { AppLog.Write("清理快照缓存失败: " + ex.Message); }
+        MergeItems(_snapshots.Current.Items);
+        LastError = null;
+        SetStatus("已显示上次状态，正在刷新...");
+        Changed?.Invoke();
+        return true;
     }
 
     public async Task EnsureSnapshotAsync(bool force = false, CancellationToken ct = default)
     {
-        if (Snapshot is not null && !force) return;
+        if (_snapshots.Current is not null && !force) return;
         await _snapshotLock.WaitAsync(ct);
         try
         {
-            if (Snapshot is not null && !force) return;
+            if (_snapshots.Current is not null && !force) return;
             if (_snapshotTask is not null)
             {
                 await _snapshotTask;
@@ -143,21 +88,11 @@ public sealed class AppState
         SetBusy(true, "正在读取硬件与优化项状态...");
         try
         {
-            var data = await _engine.RequestAsync("snapshot", new { provisional = false },
-                TimeSpan.FromMinutes(6), ct);
-            var snap = data.Deserialize<SnapshotInfo>(JsonOptions);
-            if (snap is null) throw new EngineException("状态数据为空");
-            if (!string.IsNullOrWhiteSpace(snap.Version) && snap.Version != AppPaths.Version)
-                AppLog.Write($"引擎版本与界面版本不一致: engine={snap.Version}, app={AppPaths.Version}");
-            Snapshot = snap;
+            var snap = await _snapshots.FetchAsync(ct);
             MergeItems(snap.Items);
-            IsFromCache = false;
-            LastRefresh = DateTime.Now;
             LastError = null;
             SetStatusFormat("已加载 {0} 个优化项 · {1}", snap.Items.Count, snap.Machine);
             AppLog.Write($"快照完成: {snap.Items.Count} 项, {snap.Machine}");
-            // 落盘只影响下次启动的首屏，失败不影响本次流程。
-            _ = Task.Run(() => SaveSnapshotCache(snap));
         }
         catch (Exception ex)
         {
@@ -176,10 +111,10 @@ public sealed class AppState
     private void MergeItems(List<ItemInfo> incoming)
     {
         // 计数由同一套状态词汇推导，避免引擎 summary、页面重算与待处理列表各说各话。
-        if (Snapshot is not null)
+        if (_snapshots.Current is not null)
         {
             var counts = OptimizationStatus.Count(incoming.Select(i => i.Status));
-            Snapshot.Summary = new SummaryInfo
+            _snapshots.Current.Summary = new SummaryInfo
             {
                 Total = counts.Total,
                 Applied = counts.Applied,
@@ -225,8 +160,8 @@ public sealed class AppState
     /// <summary>语言切换后按新语言重算展示文案；原始快照与备份记录都不受影响。</summary>
     public void Relocalize()
     {
-        if (Snapshot is null) return;
-        MergeItems(Snapshot.Items);
+        if (_snapshots.Current is null) return;
+        MergeItems(_snapshots.Current.Items);
     }
 
     public async Task<OptimizationApplyResult> ApplyAsync(IEnumerable<string> ids, bool dryRun,
@@ -267,9 +202,7 @@ public sealed class AppState
             if (!dryRun)
             {
                 // 状态即将变化，先丢掉旧缓存，避免应用后异常退出、下次启动显示过期结论。
-                Snapshot = null;
-                IsFromCache = false;
-                ClearSnapshotCache();
+                _snapshots.Invalidate();
                 _ = EnsureSnapshotAsync(true);
             }
             return result;
@@ -289,33 +222,6 @@ public sealed class AppState
     /// <summary>删除一份备份文件；返回 false 表示路径不在备份目录或文件无法删除。</summary>
     public Task<bool> DeleteBackupAsync(string path, CancellationToken ct = default)
         => Task.Run(() => _execution.DeleteBackup(path), ct);
-
-    public Task<List<ProfileInfo>> GetProfilesAsync(CancellationToken ct = default)
-        => _engine.RequestAsync<List<ProfileInfo>>("profiles", null, TimeSpan.FromMinutes(2), ct);
-
-    public Task<string> SaveProfileAsync(string name, IEnumerable<string> ids, CancellationToken ct = default)
-        => _engine.RequestAsync<string>("save_profile", new { name, ids = ids.ToArray() }, TimeSpan.FromMinutes(2), ct);
-
-    public Task<List<GameInfo>> GetGamesAsync(bool force, CancellationToken ct = default)
-        => _engine.RequestAsync<List<GameInfo>>("games", new { force }, TimeSpan.FromMinutes(5), ct);
-
-    public Task<List<DiagEntry>> GetDiagnosticsAsync(CancellationToken ct = default)
-        => _engine.RequestAsync<List<DiagEntry>>("diagnostics", null, TimeSpan.FromMinutes(8), ct);
-
-    public Task<List<StartupEntry>> GetStartupAsync(CancellationToken ct = default)
-        => _engine.RequestAsync<List<StartupEntry>>("startup", null, TimeSpan.FromMinutes(3), ct);
-
-    public Task<List<BackgroundProc>> GetBackgroundAsync(int top = 14, CancellationToken ct = default)
-        => _engine.RequestAsync<List<BackgroundProc>>("background", new { top }, TimeSpan.FromMinutes(3), ct);
-
-    public Task<DriverHistoryWrapper> GetDriverHistoryAsync(CancellationToken ct = default)
-        => _engine.RequestAsync<DriverHistoryWrapper>("driver_history", null, TimeSpan.FromMinutes(2), ct);
-
-    public Task<string> ExportReportAsync(CancellationToken ct = default)
-        => _engine.RequestAsync<string>("report", null, TimeSpan.FromMinutes(5), ct);
-
-    public Task<string> ExportBundleAsync(CancellationToken ct = default)
-        => _engine.RequestAsync<string>("bundle", null, TimeSpan.FromMinutes(8), ct);
 
     public async Task<JsonElement> RestoreAsync(string? path, CancellationToken ct = default)
     {
@@ -367,24 +273,6 @@ public sealed class AppState
         return JsonSerializer.SerializeToElement(new { Ok = ok, Message = message });
     }
 
-    public Task<JsonElement> SaveGameProfileAsync(string exe, GameProfile profile, CancellationToken ct = default)
-        => _engine.RequestAsync<JsonElement>("game_save", new { exe, profile }, TimeSpan.FromMinutes(2), ct);
-
-    public Task<JsonElement> ApplyGameProfileAsync(string exe, GameProfile profile, CancellationToken ct = default)
-        => _engine.RequestAsync<JsonElement>("game_apply", new { exe, profile }, TimeSpan.FromMinutes(2), ct);
-
-    public Task<JsonElement> RemoveGameProfileAsync(string exe, CancellationToken ct = default)
-        => _engine.RequestAsync<JsonElement>("game_remove", new { exe }, TimeSpan.FromMinutes(2), ct);
-
-    public Task<JsonElement> StartGameAsync(string exe, GameProfile profile, CancellationToken ct = default)
-        => _engine.RequestAsync<JsonElement>("game_start", new { exe, profile }, TimeSpan.FromMinutes(2), ct);
-
-    public Task<string> AddGameAsync(string name, string exe, CancellationToken ct = default)
-        => _engine.RequestAsync<string>("game_add", new { name, exe }, TimeSpan.FromMinutes(2), ct);
-
-    public Task<JsonElement> RemoveManualGameAsync(string exe, CancellationToken ct = default)
-        => _engine.RequestAsync<JsonElement>("game_delete", new { exe }, TimeSpan.FromMinutes(2), ct);
-
     private void SetBusy(bool busy, string? status)
     {
         IsBusy = busy;
@@ -392,11 +280,6 @@ public sealed class AppState
         Changed?.Invoke();
     }
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
-    };
 }
 
 public static class AppLog

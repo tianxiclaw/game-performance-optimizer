@@ -88,7 +88,7 @@ public sealed partial class DiagnosticsPage : Page, IThemeAware, ILanguageAware
         try
         {
             App.Services.State.SetStatus("正在执行系统诊断...");
-            var entries = await App.Services.State.GetDiagnosticsAsync();
+            var entries = await App.Services.Commands.GetDiagnosticsAsync();
             _entries.Clear();
             _entries.AddRange(entries);
             UpdateSummary();
@@ -228,7 +228,7 @@ private async void Run_Click(object sender, RoutedEventArgs e) => await RunDiagn
         try
         {
             App.Services.State.SetStatus("正在生成诊断报告...");
-            var path = await App.Services.State.ExportReportAsync();
+            var path = await App.Services.Commands.ExportReportAsync();
             SetExport("诊断报告已生成", path);
             ShowInfo("导出完成", "报告已保存：" + path, InfoBarSeverity.Success);
         }
@@ -247,7 +247,7 @@ private async void Run_Click(object sender, RoutedEventArgs e) => await RunDiagn
         try
         {
             App.Services.State.SetStatus("正在打包诊断信息...");
-            var path = await App.Services.State.ExportBundleAsync();
+            var path = await App.Services.Commands.ExportBundleAsync();
             SetExport("诊断包已生成", path);
             ShowInfo("打包完成", "诊断包已保存：" + path, InfoBarSeverity.Success);
         }

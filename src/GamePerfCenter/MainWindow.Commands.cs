@@ -214,7 +214,7 @@ public sealed partial class MainWindow
         _paletteGamesLoading = true;
         try
         {
-            _paletteGames = await App.Services.State.GetGamesAsync(false);
+            _paletteGames = await App.Services.Commands.GetGamesAsync(false);
             _paletteGamesAt = DateTime.Now;
         }
         catch (Exception ex)
@@ -235,7 +235,7 @@ public sealed partial class MainWindow
         try
         {
             SetStatus("正在启动游戏...", true);
-            var result = await App.Services.State.StartGameAsync(game.Exe ?? "", game.Profile);
+            var result = await App.Services.Commands.StartGameAsync(game.Exe ?? "", game.Profile);
             var ok = !result.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
             var message = result.TryGetProperty("Message", out var msg) ? msg.ToString() : "";
             ShowInfo(ok ? "已启动" : "启动失败",
