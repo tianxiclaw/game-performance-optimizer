@@ -933,6 +933,10 @@ public static class Localization
         ["打开完整诊断报告"] = "Open the full diagnostics report",
         ["显卡"] = "GPU",
         ["显卡 3D 负载"] = "GPU 3D load",
+        ["集成显卡"] = "Integrated GPU",
+        ["独立显卡"] = "Dedicated GPU",
+        ["整体状态良好"] = "Everything looks good",
+        ["还有可优化空间"] = "Room to improve",
         ["显示器"] = "Display",
         ["显示输出"] = "Display output",
         ["查看全部优化项"] = "View all optimizations",
@@ -992,6 +996,10 @@ public static class Localization
         ["加深底色"] = "Deeper base",
         ["液态玻璃"] = "Liquid Glass",
         ["实时透光"] = "Live translucency",
+        ["卡片同步降为半透明，让桌面与窗口背后真正透上来。"] =
+            "Cards turn translucent too, letting the desktop and what's behind the window show through.",
+        ["卡片保持实色，材质只作用于窗口背景与留白。"] =
+            "Cards stay solid; the material only affects the window background and margins.",
         ["行为"] = "Behavior",
         ["控制窗口生命周期与提醒"] = "Window lifecycle and notifications",
         ["关闭时最小化到托盘"] = "Minimize to tray when closed",
@@ -1216,6 +1224,7 @@ public static class Localization
         ["后台"] = "Background",
         ["无窗口标题"] = "No window title",
         ["{0} 项"] = "{0} item(s)",
+        ["{0} 个结果"] = "{0} result(s)",
         ["共 {0} 个"] = "{0} total",
 
         // 顶栏筛选 / 通用

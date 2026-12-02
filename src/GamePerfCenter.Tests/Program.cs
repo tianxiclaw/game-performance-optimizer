@@ -445,7 +445,7 @@ if (repoRoot is not null)
     var dictStart = localizationText.IndexOf(
         "private static readonly Dictionary<string, string> English", StringComparison.Ordinal);
     var dictText = dictStart >= 0 ? localizationText[dictStart..] : "";
-    var keys = Regex.Matches(dictText, @"\[""((?:[^""\\]|\\.)*)""\]\s*=\s*""")
+    var keys = Regex.Matches(dictText, @"\[@?""((?:[^""\\]|\\.)*)""\]\s*=\s*@?""")
         .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
     var missingXaml = new List<string>();
@@ -469,16 +469,23 @@ if (repoRoot is not null)
                  "*.cs", SearchOption.AllDirectories))
     {
         if (IsBuildPath(file)) continue;
-        foreach (Match m in Regex.Matches(File.ReadAllText(file),
-                     @"Localization\.(?:T|F)\(\s*""((?:[^""\\]|\\.)*)"""))
+        var text = File.ReadAllText(file);
+        foreach (Match call in Regex.Matches(text, @"Localization\.(?:T|F)\s*\("))
         {
-            var value = m.Groups[1].Value;
-            if (!ContainsChinese(value) || keys.Contains(value)) continue;
-            missingCode.Add($"{Path.GetFileName(file)}: {value}");
+            // 实参可能是跨行条件表达式或 switch；按括号配对取整段再找中文字面量，
+            // 避免 “Localization.T(条件 ? "中文" : "中文")” 这类写法漏检。
+            var callArgs = string.Join("\n", ReadCallArguments(text, call.Index + call.Length - 1));
+            foreach (Match lit in Regex.Matches(callArgs, @"""((?:[^""\\]|\\.)*)"""))
+            {
+                var value = lit.Groups[1].Value;
+                if (!ContainsChinese(value) || keys.Contains(value)) continue;
+                var line = text[..call.Index].Count(c => c == '\n') + 1;
+                missingCode.Add($"{Path.GetFileName(file)}:{line}: {value}");
+            }
         }
     }
     Check("代码中文文案均有英文词条", missingCode.Count == 0,
-        string.Join(" | ", missingCode.Distinct().Take(5)));
+        string.Join(" | ", missingCode.Distinct().Take(6)));
 
     // 门禁：模型展示文本必须经过词表，不允许裸中文字面量。
     // 测试项目只引用 Core，无法运行时实例化 App 模型，这里用源码扫描守住同一条约束。

@@ -589,7 +589,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         var cpu = snap.Diagnostics.FirstOrDefault(d => d.Group == "系统" && d.Name == "CPU");
         var cpuFact = SplitFact(cpu?.Value, Localization.T("处理器"));
         CpuFactValue.Text = FriendlyName(cpuFact.Main);
-        CpuFactSub.Text = cpuFact.Sub;
+        CpuFactSub.Text = EngineTerms.Value(cpuFact.Sub, Localization.IsEnglish) ?? cpuFact.Sub;
         ToolTipService.SetToolTip(CpuFactValue, cpuFact.Main);
 
         var gpu = snap.Gpus
@@ -616,7 +616,9 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         var ramFact = SplitFact(ram?.Value, Localization.T("内存"));
         RamFactValue.Text = ramFact.Main;
         var freq = snap.Diagnostics.FirstOrDefault(d => d.Group == "系统" && d.Name == "内存频率");
-        RamFactSub.Text = freq is null ? ramFact.Sub : MemorySpeed(freq.Value, ramFact.Sub);
+        RamFactSub.Text = freq is null
+            ? EngineTerms.Value(ramFact.Sub, Localization.IsEnglish) ?? ramFact.Sub
+            : MemorySpeed(freq.Value, ramFact.Sub);
 
         var display = snap.Displays.FirstOrDefault();
         if (display is not null && display.Width > 0 && display.Height > 0)

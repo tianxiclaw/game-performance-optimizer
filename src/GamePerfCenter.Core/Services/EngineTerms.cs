@@ -178,12 +178,28 @@ public static class EngineTerms
     private static readonly Regex GpuMemory = new(@"^GPU自管理显存调度, 适用于 (.+) \(需重启\)$", RegexOptions.Compiled);
     // 减少浮窗资源占用. [已安装且已启用]
     private static readonly Regex Overlay = new(@"^减少浮窗资源占用\.\s*(.+)$", RegexOptions.Compiled);
+    // 诊断值：14核14线程 / 2 根
+    private static readonly Regex CpuTopology = new(@"^(\d+)\s*核\s*(\d+)\s*线程$", RegexOptions.Compiled);
+    private static readonly Regex MemoryModules = new(@"^(\d+)\s*根$", RegexOptions.Compiled);
 
     public static string? Category(string? text, bool english) => Map(Categories, text, english);
 
     public static string? Group(string? text, bool english) => Map(Groups, text, english);
 
     public static string? Target(string? text, bool english) => Map(Targets, text, english);
+
+    /// <summary>诊断值里的固定中文单位（如“14核14线程”）；动态数字原样保留。</summary>
+    public static string? Value(string? text, bool english)
+    {
+        if (!english || string.IsNullOrEmpty(text)) return text;
+
+        var cpu = CpuTopology.Match(text);
+        if (cpu.Success)
+            return $"{cpu.Groups[1].Value} cores / {cpu.Groups[2].Value} threads";
+
+        var modules = MemoryModules.Match(text);
+        return modules.Success ? $"{modules.Groups[1].Value} module(s)" : text;
+    }
 
     public static string? Name(string? text, bool english)
     {
