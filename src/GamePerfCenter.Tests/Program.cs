@@ -386,11 +386,15 @@ if (repoRoot is not null)
 {
     var engineText = File.ReadAllText(Path.Combine(repoRoot, "engine.ps1"));
     var coreText = File.ReadAllText(Path.Combine(repoRoot,
-        "src", "GamePerfCenter.Core", "Services", "OptimizationExecutionService.cs"));
+        "src", "GamePerfCenter.Core", "Services", "OptimizationExecutionService.cs"))
+        + File.ReadAllText(Path.Combine(repoRoot,
+            "src", "GamePerfCenter.Core", "Services", "OptimizationExecutionService.Kinds.cs"));
     var engineKinds = Regex.Matches(engineText, @"Kind\s*=\s*['""]([a-z0-9]+)['""]")
         .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
-    var coreKinds = Regex.Matches(coreText, @"case ""([a-z0-9]+)"":")
-        .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+    var coreKinds = Regex.Matches(coreText,
+            @"case ""([a-z0-9]+)"":|\[""([a-z0-9]+)""\]\s*=\s*new KindHandler")
+        .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
+        .ToHashSet(StringComparer.Ordinal);
     var missingKinds = engineKinds.Except(coreKinds).OrderBy(k => k).ToArray();
     Check("引擎 Kind 均有 Core 处理器", missingKinds.Length == 0,
         string.Join(",", missingKinds));
