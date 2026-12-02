@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GamePerfCenter.Core.Models;
 using GamePerfCenter.Core.Services;
 using GamePerfCenter.Models;
 using GamePerfCenter.Services;
@@ -539,7 +540,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         var s = snap.Summary;
         PendingCount.Text = s.Pending.ToString();
         UpdateCompletion(s.Applied, s.Pending, s.Total, s.NotApplicable, s.Checking);
-        UpdatePendingList(s.Pending);
+        UpdatePendingList(s.Actionable);
 
         StatusHeadline.Text = Localization.T(s.Pending == 0
             ? "整体状态良好"
@@ -710,8 +711,8 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         }
 
         var items = App.Services.State.Items
-            .Where(i => i.Status is "no" or "checking")
-            .OrderBy(i => RiskRank(i.Risk))
+            .Where(i => OptimizationStatus.IsActionable(i.Status))
+            .OrderBy(i => OptimizationStatus.RiskRank(i.Risk))
             .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
@@ -734,14 +735,6 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         PendingMore.Text = more > 0 ? Localization.F("还有 {0} 项", more) : "";
         PendingMore.Visibility = more > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
-
-    private static int RiskRank(string? risk) => risk switch
-    {
-        "low" => 0,
-        "mid" => 1,
-        "high" => 2,
-        _ => 3
-    };
 
     private void OnMetrics(LiveMetrics m)
     {
@@ -811,7 +804,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
     private List<string> GetRecommendedIds()
     {
         return App.Services.State.Items
-            .Where(i => i.Risk == "low" && i.Status is "no" or "checking")
+            .Where(i => OptimizationStatus.IsRecommended(i.Risk, i.Status))
             .Select(i => i.Id)
             .Where(id => !string.IsNullOrWhiteSpace(id))
             .Select(id => id!)

@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
+using GamePerfCenter.Core.Models;
 using GamePerfCenter.Helpers;
 using GamePerfCenter.Models;
 using GamePerfCenter.Services;
@@ -263,9 +264,10 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
             ? "正在读取当前系统状态，通常需要几秒。"
             : "试试清空搜索词，或把分类、风险筛选恢复为全部。");
 
-        var applied = all.Count(i => i.Status == "ok");
-        var pending = all.Count(i => i.Status == "no");
-        var na = all.Count(i => i.Status == "na");
+        var counts = OptimizationStatus.Count(all.Select(i => i.Status));
+        var applied = counts.Applied;
+        var pending = counts.Pending;
+        var na = counts.NotApplicable;
         AppliedChip.Text = initializing ? Localization.T("已生效 —") : Localization.F("已生效 {0}", applied);
         PendingChip.Text = initializing ? Localization.T("待优化 —") : Localization.F("待优化 {0}", pending);
         NaChip.Text = initializing ? Localization.T("不适用 —") : Localization.F("不适用 {0}", na);
@@ -288,9 +290,9 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
         }
         else
         {
-            var low = selected.Count(i => i.Risk == "low");
-            var mid = selected.Count(i => i.Risk == "mid");
-            var high = selected.Count(i => i.Risk == "high");
+            var low = selected.Count(i => OptimizationStatus.NormalizeRisk(i.Risk) == "low");
+            var mid = selected.Count(i => OptimizationStatus.NormalizeRisk(i.Risk) == "mid");
+            var high = selected.Count(i => OptimizationStatus.NormalizeRisk(i.Risk) == "high");
             ActionSummary.Text = Localization.F("已选 {0} 项 · 低风险 {1} · 中风险 {2} · 高风险 {3}",
                 selected.Count, low, mid, high);
         }
@@ -311,7 +313,7 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
     private void SelectRecommended_Click(object sender, RoutedEventArgs e)
     {
         foreach (var item in App.Services.State.Items)
-            item.Selected = item.Risk == "low" && item.Status is "no" or "checking";
+            item.Selected = OptimizationStatus.IsRecommended(item.Risk, item.Status);
         UpdateSelectionSummary();
         ShowInfo("已选择推荐项", "已勾选全部待优化的低风险项目。", InfoBarSeverity.Informational);
     }
@@ -624,13 +626,8 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
         });
     }
 
-    private static string RiskLabel(string? risk) => Localization.T(risk switch
-    {
-        "low" => "低风险",
-        "mid" => "中风险",
-        "high" => "高风险",
-        _ => "未知风险"
-    });
+    private static string RiskLabel(string? risk)
+        => Localization.T(OptimizationStatus.RiskTextKey(risk));
 
     private List<string> SelectedIds()
         => App.Services.State.Items.Where(i => i.Selected && !string.IsNullOrEmpty(i.Id))
@@ -655,7 +652,7 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
             ShowInfo("没有选中项", "请先勾选要应用的优化项。", InfoBarSeverity.Warning);
             return;
         }
-        var high = App.Services.State.Items.Count(i => i.Selected && i.Risk == "high");
+        var high = App.Services.State.Items.Count(i => i.Selected && OptimizationStatus.IsHighRisk(i.Risk));
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,

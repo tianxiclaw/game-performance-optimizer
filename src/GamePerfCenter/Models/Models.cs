@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using GamePerfCenter.Core.Models;
 using GamePerfCenter.Core.Services;
 using GamePerfCenter.Services;
 using System.Runtime.CompilerServices;
@@ -95,8 +96,7 @@ public sealed class ItemInfo : INotifyPropertyChanged
     public string? Risk
     {
         get => _risk;
-        set => Set(ref _risk,
-            string.Equals(value, "med", StringComparison.OrdinalIgnoreCase) ? "mid" : value);
+        set => Set(ref _risk, OptimizationStatus.NormalizeRisk(value));
     }
     public string? Target { get => _target; set => Set(ref _target, value); }
     public string? Status { get => _status; set => Set(ref _status, value); }
@@ -221,6 +221,9 @@ public sealed class SummaryInfo
     public int Pending { get; set; }
     public int NotApplicable { get; set; }
     public int Checking { get; set; }
+
+    [JsonIgnore]
+    public int Actionable => Pending + Checking;
 }
 
 public sealed class PendingRebootInfo
@@ -254,14 +257,7 @@ public sealed class DiagEntry
     public string? Hint { get; set; }
 
     [JsonIgnore]
-    public string LevelText => Level?.ToLowerInvariant() switch
-    {
-        "ok" or "green" => Localization.T("正常"),
-        "warn" or "yellow" => Localization.T("注意"),
-        "bad" or "red" or "error" => Localization.T("警告"),
-        "info" or "blue" => Localization.T("信息"),
-        _ => ""
-    };
+    public string LevelText => Localization.T(DiagnosticLevel.TextKey(Level));
 }
 
 public sealed class ApplyResult

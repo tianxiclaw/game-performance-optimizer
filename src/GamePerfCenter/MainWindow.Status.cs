@@ -16,6 +16,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Windows.Graphics;
 using Windows.System;
 using GamePerfCenter.Controls;
+using GamePerfCenter.Core.Models;
 using GamePerfCenter.Helpers;
 using GamePerfCenter.Models;
 using GamePerfCenter.Pages;
@@ -110,7 +111,7 @@ public sealed partial class MainWindow
     {
         var total = snap?.Summary.Pending ?? 0;
         var names = snap?.Items
-            .Where(i => i.Status == "no")
+            .Where(i => OptimizationStatus.IsPending(i.Status))
             .Select(i => string.IsNullOrWhiteSpace(i.Name) ? i.Id : i.Name)
             .Where(n => !string.IsNullOrWhiteSpace(n))
             .Take(6)

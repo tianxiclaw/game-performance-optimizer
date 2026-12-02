@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using GamePerfCenter.Core.Models;
 using GamePerfCenter.Services;
 
 namespace GamePerfCenter.Helpers;
@@ -23,11 +24,11 @@ public sealed class StatusToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        return (value as string) switch
+        return OptimizationStatus.Normalize(value as string) switch
         {
-            "ok" => UiPalette.Ok(),
-            "no" => UiPalette.Warn(),
-            "checking" => UiPalette.Info(),
+            OptimizationStatus.Applied => UiPalette.Ok(),
+            OptimizationStatus.Pending => UiPalette.Warn(),
+            OptimizationStatus.Checking => UiPalette.Info(),
             _ => UiPalette.Muted()
         };
     }
@@ -39,15 +40,7 @@ public sealed class StatusToBrushConverter : IValueConverter
 public sealed class StatusToTextConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
-    {
-        return Localization.T((value as string) switch
-        {
-            "ok" => "已生效",
-            "no" => "待优化",
-            "checking" => "检测中",
-            _ => "不适用"
-        });
-    }
+        => Localization.T(OptimizationStatus.TextKey(value as string));
 
     public object ConvertBack(object value, Type targetType, object parameter, string language)
         => throw new NotSupportedException();
@@ -57,7 +50,7 @@ public sealed class RiskToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        return (value as string) switch
+        return OptimizationStatus.NormalizeRisk(value as string) switch
         {
             "low" => UiPalette.Muted(),
             "mid" => UiPalette.Warn(),
@@ -73,15 +66,7 @@ public sealed class RiskToBrushConverter : IValueConverter
 public sealed class RiskToTextConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
-    {
-        return Localization.T((value as string) switch
-        {
-            "low" => "低风险",
-            "mid" => "中风险",
-            "high" => "高风险",
-            _ => "未知"
-        });
-    }
+        => Localization.T(OptimizationStatus.RiskTextKey(value as string));
 
     public object ConvertBack(object value, Type targetType, object parameter, string language)
         => throw new NotSupportedException();
@@ -91,12 +76,12 @@ public sealed class LevelToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        return (value as string)?.ToLowerInvariant() switch
+        return DiagnosticLevel.Normalize(value as string) switch
         {
-            "green" => UiPalette.Ok(),
-            "yellow" => UiPalette.Warn(),
-            "red" => UiPalette.Danger(),
-            "cyan" => UiPalette.Accent(),
+            "ok" => UiPalette.Ok(),
+            "warn" => UiPalette.Warn(),
+            "bad" => UiPalette.Danger(),
+            "info" => UiPalette.Accent(),
             _ => UiPalette.Muted()
         };
     }

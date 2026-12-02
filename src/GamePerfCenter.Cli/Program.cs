@@ -259,7 +259,8 @@ internal static class Program
                 var probe = execution.Probe(item, catalog.Context);
                 satisfied = probe.Supported && probe.Satisfied;
                 current = probe.Current;
-                status = !probe.Supported ? "na" : probe.Satisfied ? "ok" : "no";
+                status = !probe.Supported ? OptimizationStatus.NotApplicable
+                    : probe.Satisfied ? OptimizationStatus.Applied : OptimizationStatus.Pending;
             }
 
             rows.Add(new
@@ -300,10 +301,10 @@ internal static class Program
             foreach (var item in group)
             {
                 var mark = item.DefaultEnabled ? "[推荐]" : "[可选]";
-                var risk = item.Risk?.ToLowerInvariant() switch
+                var risk = OptimizationStatus.NormalizeRisk(item.Risk) switch
                 {
                     "low" => "低",
-                    "med" => "中",
+                    "mid" => "中",
                     "high" => "高",
                     _ => "-"
                 };
@@ -311,7 +312,9 @@ internal static class Program
                 if (withStatus)
                 {
                     var probe = execution.Probe(item, catalog.Context);
-                    var state = !probe.Supported ? "不可用" : probe.Satisfied ? "已生效" : "待处理";
+                    var state = !probe.Supported
+                        ? "不适用"
+                        : probe.Satisfied ? "已生效" : "待优化";
                     Console.Write($"  · {state} ({probe.Current})");
                 }
                 Console.WriteLine();
@@ -331,7 +334,7 @@ internal static class Program
         {
             ids = HasFlag(args, "--all")
                 ? catalog.Items.Select(i => i.Id).ToList()
-                : catalog.Items.Where(i => string.Equals(i.Risk, "low", StringComparison.OrdinalIgnoreCase))
+                : catalog.Items.Where(i => OptimizationStatus.IsLowRisk(i.Risk))
                     .Select(i => i.Id).ToList();
         }
         if (ids.Count == 0)

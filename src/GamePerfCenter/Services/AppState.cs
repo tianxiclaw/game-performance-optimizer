@@ -175,6 +175,20 @@ public sealed class AppState
 
     private void MergeItems(List<ItemInfo> incoming)
     {
+        // 计数由同一套状态词汇推导，避免引擎 summary、页面重算与待处理列表各说各话。
+        if (Snapshot is not null)
+        {
+            var counts = OptimizationStatus.Count(incoming.Select(i => i.Status));
+            Snapshot.Summary = new SummaryInfo
+            {
+                Total = counts.Total,
+                Applied = counts.Applied,
+                Pending = counts.Pending,
+                NotApplicable = counts.NotApplicable,
+                Checking = counts.Checking
+            };
+        }
+
         // 按 Id 复用已有实例：只有字段变化时才发通知，列表容器、勾选与展开状态都不丢。
         var existing = new Dictionary<string, ItemInfo>(StringComparer.Ordinal);
         foreach (var item in Items)

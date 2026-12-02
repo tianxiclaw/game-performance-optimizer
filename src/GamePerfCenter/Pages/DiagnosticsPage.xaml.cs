@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using GamePerfCenter.Core.Models;
 using GamePerfCenter.Helpers;
 using GamePerfCenter.Models;
 using GamePerfCenter.Services;
@@ -106,9 +107,9 @@ public sealed partial class DiagnosticsPage : Page, IThemeAware, ILanguageAware
 
     private void UpdateSummary()
 {
-    var bad = _entries.Count(e => IsBad(e.Level));
-    var warn = _entries.Count(e => IsWarn(e.Level));
-    var ok = _entries.Count(e => IsOk(e.Level));
+    var bad = _entries.Count(e => DiagnosticLevel.IsBad(e.Level));
+    var warn = _entries.Count(e => DiagnosticLevel.IsWarn(e.Level));
+    var ok = _entries.Count(e => DiagnosticLevel.IsOk(e.Level));
 
     FilterAll.Content = Localization.F("全部 {0}", _entries.Count);
     FilterAttention.Content = Localization.F("需关注 {0}", bad + warn);
@@ -129,8 +130,8 @@ private void ApplyFilter()
     foreach (var group in filtered.GroupBy(e => e.Group ?? "其他"))
     {
         var items = group.ToList();
-        var warn = items.Count(e => IsWarn(e.Level));
-        var bad = items.Count(e => IsBad(e.Level));
+        var warn = items.Count(e => DiagnosticLevel.IsWarn(e.Level));
+        var bad = items.Count(e => DiagnosticLevel.IsBad(e.Level));
         _groups.Add(new DiagGroup
         {
             Name = GroupLabel(group.Key),
@@ -172,8 +173,8 @@ private static string GroupLabel(string name) => !Localization.IsEnglish ? name 
 
 private bool MatchLevel(DiagEntry entry) => _level switch
 {
-    "attention" => IsBad(entry.Level) || IsWarn(entry.Level),
-    "ok" => IsOk(entry.Level),
+    "attention" => DiagnosticLevel.IsBad(entry.Level) || DiagnosticLevel.IsWarn(entry.Level),
+    "ok" => DiagnosticLevel.IsOk(entry.Level),
     _ => true
 };
 
@@ -186,19 +187,6 @@ private static bool MatchQuery(DiagEntry entry, string query)
 
 private static bool Contains(string? value, string query) =>
     value is not null && value.Contains(query, StringComparison.OrdinalIgnoreCase);
-
-private static bool IsBad(string? level) =>
-    string.Equals(level, "bad", StringComparison.OrdinalIgnoreCase) ||
-    string.Equals(level, "error", StringComparison.OrdinalIgnoreCase) ||
-    string.Equals(level, "red", StringComparison.OrdinalIgnoreCase);
-
-private static bool IsWarn(string? level) =>
-    string.Equals(level, "warn", StringComparison.OrdinalIgnoreCase) ||
-    string.Equals(level, "yellow", StringComparison.OrdinalIgnoreCase);
-
-private static bool IsOk(string? level) =>
-    string.Equals(level, "ok", StringComparison.OrdinalIgnoreCase) ||
-    string.Equals(level, "green", StringComparison.OrdinalIgnoreCase);
 
 private void PaintChips()
 {

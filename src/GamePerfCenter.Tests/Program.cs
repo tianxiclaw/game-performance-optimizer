@@ -62,6 +62,23 @@ Equal("BackupPolicy 接受 20", 20, BackupPolicy.NormalizeKeep(20));
 Equal("BackupPolicy 非法值回退默认", 10, BackupPolicy.NormalizeKeep(12));
 Equal("BackupPolicy 负数回退默认", 10, BackupPolicy.NormalizeKeep(-5));
 
+// OptimizationStatus: 状态与风险的唯一解码口
+Equal("Status 归一 ok", "ok", OptimizationStatus.Normalize(" OK "));
+Equal("Status 归一 med 风险", "mid", OptimizationStatus.NormalizeRisk("med"));
+Equal("Status 待优化文案", "待优化", OptimizationStatus.TextKey("no"));
+Check("Status checking 需要关注", OptimizationStatus.IsActionable("checking"));
+Check("Status low + checking 算推荐", OptimizationStatus.IsRecommended("low", "checking"));
+Check("Status 高风险不推荐", !OptimizationStatus.IsRecommended("high", "no"));
+var statusCounts = OptimizationStatus.Count(new[] { "ok", "no", "checking", "na", "weird" });
+Equal("Counts total", 5, statusCounts.Total);
+Equal("Counts applied", 1, statusCounts.Applied);
+Equal("Counts pending", 1, statusCounts.Pending);
+Equal("Counts checking", 1, statusCounts.Checking);
+Equal("Counts not applicable", 1, statusCounts.NotApplicable);
+Equal("Counts actionable", 2, statusCounts.Actionable);
+Equal("Diag Yellow 归一 warn", "warn", DiagnosticLevel.Normalize("Yellow"));
+Check("Diag Gray 不算异常", !DiagnosticLevel.IsBad("Gray") && !DiagnosticLevel.IsWarn("Gray"));
+
 // PerformanceGuardService: 启动项状态、启停与日志心跳
 var guardRoot = Path.Combine(Path.GetTempPath(), "gpc-guard-" + Guid.NewGuid().ToString("N"));
 var guardStartup = Path.Combine(guardRoot, "Startup");
