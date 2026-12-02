@@ -9,8 +9,10 @@ namespace GamePerfCenter.Pages;
 public sealed partial class LogPage : Page, IThemeAware
 {
     private const int TailLines = 900;
-    private const string EmptyPlaceholder = "暂无日志。执行优化、恢复或诊断后会在此显示引擎输出。";
-    private const string NoMatchPlaceholder = "没有匹配当前筛选的日志行。换个关键词或关闭“仅看失败”。";
+    private static string EmptyPlaceholder =>
+        Localization.T("暂无日志。执行优化、恢复或诊断后会在此显示引擎输出。");
+    private static string NoMatchPlaceholder =>
+        Localization.T("没有匹配当前筛选的日志行。换个关键词或关闭“仅看失败”。");
 
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private readonly List<string> _lines = new();
@@ -51,7 +53,9 @@ public sealed partial class LogPage : Page, IThemeAware
             {
                 _lines.Clear();
                 Render();
-                LogMetaText.Text = _cleared ? "日志已清理 · 新的记录会自动写入" : "日志文件尚未生成";
+                LogMetaText.Text = _cleared
+                    ? Localization.T("日志已清理 · 新的记录会自动写入")
+                    : Localization.T("日志文件尚未生成");
                 return;
             }
 
@@ -60,12 +64,16 @@ public sealed partial class LogPage : Page, IThemeAware
             _lines.Clear();
             _lines.AddRange(ReadTail(AppPaths.AppLogPath, TailLines));
             Render();
-            LogMetaText.Text = $"{info.Length / 1024.0:0.0} KB · 更新于 {info.LastWriteTime:MM-dd HH:mm:ss}"
-                               + (AutoRefresh.IsOn ? " · 每 3 秒刷新" : " · 已暂停自动刷新");
+            LogMetaText.Text = Localization.F("{0} KB · 更新于 {1}",
+                                   (info.Length / 1024.0).ToString("0.0"),
+                                   info.LastWriteTime.ToString("MM-dd HH:mm:ss"))
+                               + (AutoRefresh.IsOn
+                                   ? " · " + Localization.T("每 3 秒刷新")
+                                   : " · " + Localization.T("已暂停自动刷新"));
         }
         catch (Exception ex)
         {
-            LogMetaText.Text = "读取日志失败: " + ex.Message;
+            LogMetaText.Text = Localization.F("读取日志失败：{0}", ex.Message);
         }
     }
 
@@ -97,8 +105,10 @@ public sealed partial class LogPage : Page, IThemeAware
         }
 
         LogCount.Text = filtering
-            ? $"显示 {shown.Count} / {_lines.Count} 行"
-            : _lines.Count == 0 ? "暂无记录" : $"共 {_lines.Count} 行";
+            ? Localization.F("显示 {0} / {1} 行", shown.Count, _lines.Count)
+            : _lines.Count == 0
+                ? Localization.T("暂无记录")
+                : Localization.F("共 {0} 行", _lines.Count);
     }
 
     private static bool IsFailure(string line) =>
@@ -168,10 +178,10 @@ public sealed partial class LogPage : Page, IThemeAware
             var dialog = new ContentDialog
             {
                 XamlRoot = XamlRoot,
-                Title = "清理运行日志？",
-                Content = "将删除 data 目录下的 winui.log 与 winui.log.1，清理后无法恢复。备份、游戏库与优化记录不受影响。",
-                PrimaryButtonText = "清理日志",
-                CloseButtonText = "取消",
+                Title = Localization.T("清理运行日志？"),
+                Content = Localization.T("将删除 data 目录下的 winui.log 与 winui.log.1，清理后无法恢复。备份、游戏库与优化记录不受影响。"),
+                PrimaryButtonText = Localization.T("清理日志"),
+                CloseButtonText = Localization.T("取消"),
                 DefaultButton = ContentDialogButton.Close
             };
 
@@ -179,7 +189,7 @@ public sealed partial class LogPage : Page, IThemeAware
 
             if (!AppLog.Clear())
             {
-                LogMetaText.Text = "清理失败：日志文件可能被占用，请稍后重试";
+                LogMetaText.Text = Localization.T("清理失败：日志文件可能被占用，请稍后重试");
                 return;
             }
 
@@ -188,7 +198,7 @@ public sealed partial class LogPage : Page, IThemeAware
             // 不要提前清空 _lastText：Render 依赖它与旧文本的差异来刷新文本框，
             // 提前置空会让 text == _lastText 成立，界面继续显示清理前的日志。
             Render();
-            LogMetaText.Text = "日志已清理 · 新的记录会自动写入";
+            LogMetaText.Text = Localization.T("日志已清理 · 新的记录会自动写入");
         }
         finally
         {
@@ -202,7 +212,7 @@ public sealed partial class LogPage : Page, IThemeAware
         {
             if (_lastText.Length == 0)
             {
-                LogMetaText.Text = "当前视图没有内容可复制";
+                LogMetaText.Text = Localization.T("当前视图没有内容可复制");
                 return;
             }
 
@@ -210,12 +220,12 @@ public sealed partial class LogPage : Page, IThemeAware
             package.SetText(_lastText);
             Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
             LogMetaText.Text = _onlyErrors || _query.Length > 0
-                ? "已复制当前筛选视图"
-                : "日志已复制到剪贴板";
+                ? Localization.T("已复制当前筛选视图")
+                : Localization.T("日志已复制到剪贴板");
         }
         catch (Exception ex)
         {
-            LogMetaText.Text = "复制失败: " + ex.Message;
+            LogMetaText.Text = Localization.F("复制失败：{0}", ex.Message);
         }
     }
 

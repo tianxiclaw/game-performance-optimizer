@@ -58,7 +58,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
         ConfigPathText.Text = AppPaths.SettingsPath;
         ToolTipService.SetToolTip(BaseDirText, AppPaths.BaseDir);
         ToolTipService.SetToolTip(ConfigPathText, AppPaths.SettingsPath);
-        VersionText.Text = $"游戏性能优化中心 v{AppPaths.Version}";
+        VersionText.Text = Localization.F("游戏性能优化中心 v{0}", AppPaths.Version);
         ElevationText.Text = Localization.T(App.RuntimeElevated
             ? "权限：管理员"
             : "权限：标准用户（只读模式，应用优化需要管理员权限）");
@@ -79,8 +79,8 @@ public sealed partial class SettingsPage : Page, IThemeAware
         if (host is null) return Localization.T("界面框架 WinUI 3（Windows App SDK） · 未找到 PowerShell 引擎");
         var name = GamePerfCenter.Core.Infrastructure.PowerShellHost.IsPowerShell7(host)
             ? "PowerShell 7"
-            : "Windows PowerShell 5.1（已弃用）";
-        return Localization.T($"界面框架 WinUI 3（Windows App SDK） · 引擎 {name}");
+            : Localization.T("Windows PowerShell 5.1（已弃用）");
+        return Localization.F("界面框架 WinUI 3（Windows App SDK） · 引擎 {0}", name);
     }
 
     private void LoadIntoUi()
@@ -109,14 +109,14 @@ public sealed partial class SettingsPage : Page, IThemeAware
             MaterialMicaAltOption.IsEnabled = micaAltSupported && !highContrast;
             MaterialGlassOption.IsEnabled = glassSupported && !highContrast;
             ToolTipService.SetToolTip(MaterialMicaOption,
-                highContrast ? "高对比度开启时停用窗口材质"
-                : MaterialMicaOption.IsEnabled ? "使用 Windows 11 云母背景" : "当前系统不支持云母材质");
+                highContrast ? Localization.T("高对比度开启时停用窗口材质")
+                : MaterialMicaOption.IsEnabled ? Localization.T("使用 Windows 11 云母背景") : Localization.T("当前系统不支持云母材质"));
             ToolTipService.SetToolTip(MaterialMicaAltOption,
-                highContrast ? "高对比度开启时停用窗口材质"
-                : MaterialMicaAltOption.IsEnabled ? "Mica Alt：比云母更深的底色，文字与卡片对比更稳" : "当前系统不支持云母材质");
+                highContrast ? Localization.T("高对比度开启时停用窗口材质")
+                : MaterialMicaAltOption.IsEnabled ? Localization.T("Mica Alt：比云母更深的底色，文字与卡片对比更稳") : Localization.T("当前系统不支持云母材质"));
             ToolTipService.SetToolTip(MaterialGlassOption,
-                highContrast ? "高对比度开启时停用窗口材质"
-                : MaterialGlassOption.IsEnabled ? "使用系统亚克力与高光层模拟液态玻璃" : "当前系统不支持液态玻璃");
+                highContrast ? Localization.T("高对比度开启时停用窗口材质")
+                : MaterialGlassOption.IsEnabled ? Localization.T("使用系统亚克力与高光层模拟液态玻璃") : Localization.T("当前系统不支持液态玻璃"));
             TraySwitch.IsOn = settings.MinimizeToTray;
             DriverNotifySwitch.IsOn = settings.NotifyDriver;
             ElevationSwitch.IsOn = settings.RequestElevation;
@@ -128,8 +128,8 @@ public sealed partial class SettingsPage : Page, IThemeAware
             }
             MotionStateText.Text = Motion.Describe(settings.ReduceMotion);
             HighContrastText.Text = highContrast
-                ? "已开启：界面改用 Windows 系统色，窗口材质停用。"
-                : "跟随 Windows 高对比度设置；开启时使用系统色并停用窗口材质。";
+                ? Localization.T("已开启：界面改用 Windows 系统色，窗口材质停用。")
+                : Localization.T("跟随 Windows 高对比度设置；开启时使用系统色并停用窗口材质。");
         }
         finally
         {
@@ -159,7 +159,9 @@ public sealed partial class SettingsPage : Page, IThemeAware
         App.Services.Settings.Theme = theme;
         Save();
         if (App.MainWindow is MainWindow main) main.RefreshTheme();
-        ShowInfo("主题已切换", ThemeService.DisplayName(theme) + " 已应用。", InfoBarSeverity.Success);
+        ShowInfo("主题已切换",
+            Localization.F("{0} 已应用。", Localization.T(ThemeService.DisplayName(theme))),
+            InfoBarSeverity.Success);
     }
 
     private void MaterialOption_Click(object sender, RoutedEventArgs e)
@@ -186,7 +188,9 @@ public sealed partial class SettingsPage : Page, IThemeAware
         Save();
         UpdateMaterialTiles(material);
         if (App.MainWindow is MainWindow main) main.RefreshMaterial();
-        ShowInfo("材质已切换", MaterialService.DisplayName(material) + " 已应用。", InfoBarSeverity.Success);
+        ShowInfo("材质已切换",
+            Localization.F("{0} 已应用。", Localization.T(MaterialService.DisplayName(material))),
+            InfoBarSeverity.Success);
     }
 
     private void UpdateMaterialTiles(string material)
@@ -292,20 +296,21 @@ public sealed partial class SettingsPage : Page, IThemeAware
         _exporting = true;
         ExportButton.IsEnabled = false;
         OpenExportButton.IsEnabled = false;
-        ExportStatus.Text = "正在导出，请稍候…";
+        ExportStatus.Text = Localization.T("正在导出，请稍候…");
         try
         {
             var (count, bytes) = await PortableExportService.ExportAsync(targetPath);
             _lastExportDir = Path.GetDirectoryName(targetPath) ?? "";
             App.Services.Settings.LastExportDir = _lastExportDir;
             App.Services.Settings.Save();
-            ExportStatus.Text = $"已导出 {count} 个文件（{bytes / 1024.0 / 1024.0:0.0} MB）：{targetPath}";
+            ExportStatus.Text = Localization.F("已导出 {0} 个文件（{1} MB）：{2}",
+                count, (bytes / 1024.0 / 1024.0).ToString("0.0"), targetPath);
             ToolTipService.SetToolTip(ExportStatus, targetPath);
             ShowInfo("导出完成", "便携包已生成，可以直接发送给他人。", InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
-            ExportStatus.Text = "导出失败：" + ex.Message;
+            ExportStatus.Text = Localization.F("导出失败：{0}", ex.Message);
             ShowInfo("导出失败", ex.Message, InfoBarSeverity.Error);
         }
         finally
@@ -320,7 +325,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
     // 必须使用 Windows App SDK 1.8 提供的 Microsoft.Windows.Storage.Pickers。
     private async Task<string?> PickExportPathAsync()
     {
-        var fileName = $"游戏性能优化中心_v{AppPaths.Version}_便携版";
+        var fileName = Localization.F("游戏性能优化中心_v{0}_便携版", AppPaths.Version);
         if (App.MainWindow is null) return DesktopExportPath(fileName);
 
         try
@@ -330,9 +335,9 @@ public sealed partial class SettingsPage : Page, IThemeAware
                 SuggestedStartLocation = PickerLocationId.Desktop,
                 SuggestedFileName = fileName,
                 DefaultFileExtension = ".zip",
-                CommitButtonText = "保存"
+                CommitButtonText = Localization.T("保存")
             };
-            picker.FileTypeChoices.Add("ZIP 压缩包", new List<string> { ".zip" });
+            picker.FileTypeChoices.Add(Localization.T("ZIP 压缩包"), new List<string> { ".zip" });
 
             var result = await picker.PickSaveFileAsync();
             return string.IsNullOrWhiteSpace(result?.Path) ? null : result.Path;
@@ -341,7 +346,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
         {
             AppLog.Write("打开便携包保存对话框失败: " + ex.Message);
             var fallback = DesktopExportPath(fileName);
-            ShowInfo("无法打开保存对话框", $"已改为导出到桌面：{fallback}", InfoBarSeverity.Warning);
+            ShowInfo("无法打开保存对话框", Localization.F("已改为导出到桌面：{0}", fallback), InfoBarSeverity.Warning);
             return fallback;
         }
     }

@@ -108,10 +108,12 @@ public sealed partial class GamesPage : Page, IThemeAware
     {
         if (_narrow || _hoverGame is not { } game || _hoverRow is not { IsLoaded: true } row) return;
         ApplyHoverIcon(game);
-        HoverName.Text = string.IsNullOrWhiteSpace(game.Name) ? "未命名游戏" : game.Name;
+        HoverName.Text = string.IsNullOrWhiteSpace(game.Name) ? Localization.T("未命名游戏") : game.Name;
         HoverMeta.Text = $"{game.SourceText} · {game.StateText}";
         HoverProfile.Text = game.ProfileText;
-        HoverPath.Text = string.IsNullOrWhiteSpace(game.Exe) ? "未记录可执行文件路径" : game.Exe;
+        HoverPath.Text = string.IsNullOrWhiteSpace(game.Exe)
+            ? Localization.T("未记录可执行文件路径")
+            : game.Exe;
 
         HoverPreview.Visibility = Visibility.Visible;
         HoverPreview.Measure(new Windows.Foundation.Size(PreviewWidth, double.PositiveInfinity));
@@ -238,7 +240,7 @@ public sealed partial class GamesPage : Page, IThemeAware
             var keepProfile = (ProfileFilterBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "all";
 
             SourceBox.Items.Clear();
-            SourceBox.Items.Add(new ComboBoxItem { Content = "全部来源", Tag = null });
+            SourceBox.Items.Add(new ComboBoxItem { Content = Localization.T("全部来源"), Tag = null });
             foreach (var label in _all.Select(g => g.SourceText)
                          .Where(s => !string.IsNullOrWhiteSpace(s))
                          .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s => s))
@@ -259,9 +261,9 @@ public sealed partial class GamesPage : Page, IThemeAware
 
             if (ProfileFilterBox.Items.Count == 0)
             {
-                ProfileFilterBox.Items.Add(new ComboBoxItem { Content = "全部游戏", Tag = "all" });
-                ProfileFilterBox.Items.Add(new ComboBoxItem { Content = "已有方案", Tag = "saved" });
-                ProfileFilterBox.Items.Add(new ComboBoxItem { Content = "未配置方案", Tag = "none" });
+                ProfileFilterBox.Items.Add(new ComboBoxItem { Content = Localization.T("全部游戏"), Tag = "all" });
+                ProfileFilterBox.Items.Add(new ComboBoxItem { Content = Localization.T("已有方案"), Tag = "saved" });
+                ProfileFilterBox.Items.Add(new ComboBoxItem { Content = Localization.T("未配置方案"), Tag = "none" });
             }
             ProfileFilterBox.SelectedIndex = 0;
             for (var i = 0; i < ProfileFilterBox.Items.Count; i++)
@@ -298,14 +300,20 @@ public sealed partial class GamesPage : Page, IThemeAware
         {
             if (GameFiltering.Matches(game, keyword, source, profileFilter)) _view.Add(game);
         }
-        CountText.Text = _loading ? "正在读取..." : $"{_view.Count} / {_all.Count} 个游戏";
+        CountText.Text = _loading
+            ? Localization.T("正在读取...")
+            : Localization.F("{0} / {1} 个游戏", _view.Count, _all.Count);
         EmptyHint.Visibility = _view.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        EmptyTitle.Text = _loading ? "正在读取游戏库" : _all.Count == 0 ? "没有检测到游戏" : "没有匹配的游戏";
-        EmptyDetail.Text = _loading
-            ? "正在扫描 Steam / Epic / WeGame / Xbox 安装目录，通常需要几秒。"
+        EmptyTitle.Text = _loading
+            ? Localization.T("正在读取游戏库")
             : _all.Count == 0
-                ? "支持 Steam / Epic / WeGame / Xbox；也可以手动选择任意 exe。"
-                : "换个关键词或筛选条件，或点“重新扫描”。";
+                ? Localization.T("没有检测到游戏")
+                : Localization.T("没有匹配的游戏");
+        EmptyDetail.Text = _loading
+            ? Localization.T("正在扫描 Steam / Epic / WeGame / Xbox 安装目录，通常需要几秒。")
+            : _all.Count == 0
+                ? Localization.T("支持 Steam / Epic / WeGame / Xbox；也可以手动选择任意 exe。")
+                : Localization.T("换个关键词或筛选条件，或点“重新扫描”。");
 
         var target = keepExe is null
             ? null
@@ -399,31 +407,35 @@ public sealed partial class GamesPage : Page, IThemeAware
             return;
         }
 
-        var name = string.IsNullOrWhiteSpace(game!.Name) ? "未命名游戏" : game.Name;
+        var name = string.IsNullOrWhiteSpace(game!.Name) ? Localization.T("未命名游戏") : game.Name;
         ApplyDetailIcon(game);
         DetailName.Text = name;
         DetailSource.Text = game.SourceText;
         DetailState.Text = game.StateText;
         DetailState.Foreground = ThemeResources.Get(game.Exists ? "OkBrush" : "DangerBrush");
         DetailManualPill.Visibility = game.Manual ? Visibility.Visible : Visibility.Collapsed;
-        DetailPath.Text = string.IsNullOrWhiteSpace(game.Exe) ? "未记录可执行文件路径" : game.Exe;
+        DetailPath.Text = string.IsNullOrWhiteSpace(game.Exe)
+            ? Localization.T("未记录可执行文件路径")
+            : game.Exe;
         DetailProfileText.Text = game.ProfileText;
         DetailProfileHint.Text = game.Profile?.HasSaved == true
-            ? "点击「编辑方案」调整 CPU 优先级、亲和性、全屏与启动参数。"
-            : "点击「编辑方案」为该游戏单独设置亲和性、优先级与启动参数。";
+            ? Localization.T("点击「编辑方案」调整 CPU 优先级、亲和性、全屏与启动参数。")
+            : Localization.T("点击「编辑方案」为该游戏单独设置亲和性、优先级与启动参数。");
         DetailPriorityFact.Text = game.Profile?.Priority switch
         {
-            "High" => "高",
-            "AboveNormal" => "高于正常",
-            _ => "默认"
+            "High" => Localization.T("高"),
+            "AboveNormal" => Localization.T("高于正常"),
+            _ => Localization.T("默认")
         };
-        DetailAffinityFact.Text = game.Profile?.Affinity == "Physical" ? "仅物理核心" : "全部核心";
-        DetailFsFact.Text = game.Profile?.FsOff == true ? "开启" : "关闭";
-        DetailGpuFact.Text = game.Profile?.GpuHigh == true ? "开启" : "关闭";
-        DetailAdminFact.Text = game.Profile?.RunAsAdmin == true ? "开启" : "关闭";
+        DetailAffinityFact.Text = game.Profile?.Affinity == "Physical"
+            ? Localization.T("仅物理核心")
+            : Localization.T("全部核心");
+        DetailFsFact.Text = game.Profile?.FsOff == true ? Localization.T("开启") : Localization.T("关闭");
+        DetailGpuFact.Text = game.Profile?.GpuHigh == true ? Localization.T("开启") : Localization.T("关闭");
+        DetailAdminFact.Text = game.Profile?.RunAsAdmin == true ? Localization.T("开启") : Localization.T("关闭");
         DetailArgsLine.Text = string.IsNullOrWhiteSpace(game.Profile?.Args)
-            ? "启动参数：无"
-            : "启动参数：" + game.Profile!.Args;
+            ? Localization.T("启动参数：无")
+            : Localization.F("启动参数：{0}", game.Profile!.Args);
 
         DetailLaunchButton.IsEnabled = game.Exists;
         DetailEditButton.IsEnabled = true;
@@ -507,17 +519,17 @@ public sealed partial class GamesPage : Page, IThemeAware
         var state = new TextBlock
         {
             Text = game.Profile?.HasSaved == true
-                ? "当前方案：" + game.ProfileText
-                : "尚未保存方案，当前使用默认启动策略。",
+                ? Localization.F("当前方案：{0}", game.ProfileText)
+                : Localization.T("尚未保存方案，当前使用默认启动策略。"),
             FontSize = 12,
             Opacity = 0.72,
             TextWrapping = TextWrapping.Wrap
         };
 
         var priority = new ComboBox { MinHeight = 34, HorizontalAlignment = HorizontalAlignment.Stretch };
-        priority.Items.Add("默认（不调整）");
-        priority.Items.Add("高于正常");
-        priority.Items.Add("高");
+        priority.Items.Add(Localization.T("默认（不调整）"));
+        priority.Items.Add(Localization.T("高于正常"));
+        priority.Items.Add(Localization.T("高"));
         priority.SelectedIndex = (game.Profile?.Priority) switch
         {
             "High" => 2,
@@ -526,8 +538,8 @@ public sealed partial class GamesPage : Page, IThemeAware
         };
 
         var affinity = new ComboBox { MinHeight = 34, HorizontalAlignment = HorizontalAlignment.Stretch };
-        affinity.Items.Add("全部核心");
-        affinity.Items.Add("仅物理核心（每核保留 1 线程）");
+        affinity.Items.Add(Localization.T("全部核心"));
+        affinity.Items.Add(Localization.T("仅物理核心（每核保留 1 线程）"));
         affinity.SelectedIndex = game.Profile?.Affinity == "Physical" ? 1 : 0;
 
         var affinityHint = new TextBlock
@@ -545,34 +557,36 @@ public sealed partial class GamesPage : Page, IThemeAware
                 return;
             }
             affinityHint.Text = CpuTopology.HasSmt
-                ? $"本机 {CpuTopology.PhysicalCores} 核 {CpuTopology.LogicalProcessors} 线程：每个物理核心只保留一个线程。可能改善调度，也可能降低多线程性能。"
-                : $"本机 {CpuTopology.PhysicalCores} 核 {CpuTopology.LogicalProcessors} 线程，没有超线程；此选项不会改变核心数量，建议保持“全部核心”。";
+                ? Localization.F("本机 {0} 核 {1} 线程：每个物理核心只保留一个线程。可能改善调度，也可能降低多线程性能。",
+                    CpuTopology.PhysicalCores, CpuTopology.LogicalProcessors)
+                : Localization.F("本机 {0} 核 {1} 线程，没有超线程；此选项不会改变核心数量，建议保持“全部核心”。",
+                    CpuTopology.PhysicalCores, CpuTopology.LogicalProcessors);
             affinityHint.Visibility = Visibility.Visible;
         }
         affinity.SelectionChanged += (_, _) => UpdateAffinityHint();
         UpdateAffinityHint();
 
-        var fsOff = new CheckBox { Content = "请求全屏独占（禁用全屏优化）", IsChecked = game.Profile?.FsOff ?? false };
-        var gpuHigh = new CheckBox { Content = "为该游戏指定高性能 GPU", IsChecked = game.Profile?.GpuHigh ?? false };
-        var admin = new CheckBox { Content = "以管理员身份启动", IsChecked = game.Profile?.RunAsAdmin ?? false };
-        var args = new TextBox { PlaceholderText = "额外启动参数（可选）", Text = game.Profile?.Args ?? "", MinHeight = 34 };
+        var fsOff = new CheckBox { Content = Localization.T("请求全屏独占（禁用全屏优化）"), IsChecked = game.Profile?.FsOff ?? false };
+        var gpuHigh = new CheckBox { Content = Localization.T("为该游戏指定高性能 GPU"), IsChecked = game.Profile?.GpuHigh ?? false };
+        var admin = new CheckBox { Content = Localization.T("以管理员身份启动"), IsChecked = game.Profile?.RunAsAdmin ?? false };
+        var args = new TextBox { PlaceholderText = Localization.T("额外启动参数（可选）"), Text = game.Profile?.Args ?? "", MinHeight = 34 };
 
         var panel = new StackPanel { Spacing = 8, MinWidth = 420 };
         panel.Children.Add(path);
         panel.Children.Add(state);
-        panel.Children.Add(new TextBlock { Text = "CPU 优先级", FontSize = 12, Opacity = 0.72 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("CPU 优先级"), FontSize = 12, Opacity = 0.72 });
         panel.Children.Add(priority);
-        panel.Children.Add(new TextBlock { Text = "CPU 亲和性", FontSize = 12, Opacity = 0.72 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("CPU 亲和性"), FontSize = 12, Opacity = 0.72 });
         panel.Children.Add(affinity);
         panel.Children.Add(affinityHint);
         panel.Children.Add(fsOff);
         panel.Children.Add(gpuHigh);
         panel.Children.Add(admin);
-        panel.Children.Add(new TextBlock { Text = "启动参数", FontSize = 12, Opacity = 0.72 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("启动参数"), FontSize = 12, Opacity = 0.72 });
         panel.Children.Add(args);
         panel.Children.Add(new TextBlock
         {
-            Text = "方案仅对该游戏生效，可随时在“应用/还原”中恢复系统原值。",
+            Text = Localization.T("方案仅对该游戏生效，可随时在“应用/还原”中恢复系统原值。"),
             FontSize = 11,
             Opacity = 0.55,
             TextWrapping = TextWrapping.Wrap
@@ -581,10 +595,11 @@ public sealed partial class GamesPage : Page, IThemeAware
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "启动方案 · " + (string.IsNullOrWhiteSpace(game.Name) ? "游戏" : game.Name),
-            PrimaryButtonText = "保存方案",
-            SecondaryButtonText = "保存并应用",
-            CloseButtonText = "取消",
+            Title = Localization.F("启动方案 · {0}",
+                string.IsNullOrWhiteSpace(game.Name) ? Localization.T("游戏") : game.Name),
+            PrimaryButtonText = Localization.T("保存方案"),
+            SecondaryButtonText = Localization.T("保存并应用"),
+            CloseButtonText = Localization.T("取消"),
             DefaultButton = ContentDialogButton.Primary
         };
 
@@ -601,7 +616,7 @@ public sealed partial class GamesPage : Page, IThemeAware
         {
             var remove = new Button
             {
-                Content = "从游戏库移除",
+                Content = Localization.T("从游戏库移除"),
                 HorizontalAlignment = HorizontalAlignment.Stretch
             };
             // 只关闭当前弹窗。确认框要等 ShowAsync 返回后再弹，
@@ -646,8 +661,9 @@ public sealed partial class GamesPage : Page, IThemeAware
                 applied = !appliedResult.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
             }
             ShowInfo("方案已保存", applied
-                ? $"{game.Name} 的方案已保存并应用到系统。"
-                : $"{game.Name} 的方案已保存，点击“启动”时自动生效。", InfoBarSeverity.Success);
+                ? Localization.F("{0} 的方案已保存并应用到系统。", game.Name)
+                : Localization.F("{0} 的方案已保存，点击“启动”时自动生效。", game.Name),
+                InfoBarSeverity.Success);
             await LoadAsync(false);
         }
         catch (Exception ex)
@@ -674,7 +690,9 @@ public sealed partial class GamesPage : Page, IThemeAware
             var ok = !result.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
             var message = result.TryGetProperty("Message", out var msg) ? msg.ToString() : "";
             ShowInfo(ok ? "已启动" : "启动失败",
-                string.IsNullOrEmpty(message) ? game.Name + " 已交给系统启动。" : message,
+                string.IsNullOrEmpty(message)
+                    ? Localization.F("{0} 已交给系统启动。", game.Name)
+                    : message,
                 ok ? InfoBarSeverity.Success : InfoBarSeverity.Error);
         }
         catch (Exception ex)
@@ -689,9 +707,9 @@ public sealed partial class GamesPage : Page, IThemeAware
 
     private async void AddGame_Click(object sender, RoutedEventArgs e)
     {
-        var nameBox = new TextBox { PlaceholderText = "游戏名称（可留空，自动使用文件名）", MinHeight = 36 };
-        var exeBox = new TextBox { PlaceholderText = @"例如 D:\Games\MyGame\MyGame.exe", MinHeight = 36 };
-        var browse = new Button { Content = "浏览 exe...", HorizontalAlignment = HorizontalAlignment.Left };
+        var nameBox = new TextBox { PlaceholderText = Localization.T("游戏名称（可留空，自动使用文件名）"), MinHeight = 36 };
+        var exeBox = new TextBox { PlaceholderText = Localization.T(@"例如 D:\Games\MyGame\MyGame.exe"), MinHeight = 36 };
+        var browse = new Button { Content = Localization.T("浏览 exe..."), HorizontalAlignment = HorizontalAlignment.Left };
         var error = new TextBlock
         {
             Foreground = new SolidColorBrush(Colors.OrangeRed),
@@ -719,19 +737,19 @@ public sealed partial class GamesPage : Page, IThemeAware
             }
             catch (Exception ex)
             {
-                SetError("无法打开文件对话框：" + ex.Message + "\n可以手动粘贴完整路径。");
+                SetError(Localization.F("无法打开文件对话框：{0}\n可以手动粘贴完整路径。", ex.Message));
             }
         };
 
         var panel = new StackPanel { Spacing = 10, MinWidth = 420 };
-        panel.Children.Add(new TextBlock { Text = "名称", FontSize = 12, Opacity = 0.72 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("名称"), FontSize = 12, Opacity = 0.72 });
         panel.Children.Add(nameBox);
-        panel.Children.Add(new TextBlock { Text = "可执行文件", FontSize = 12, Opacity = 0.72 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("可执行文件"), FontSize = 12, Opacity = 0.72 });
         panel.Children.Add(exeBox);
         panel.Children.Add(browse);
         panel.Children.Add(new TextBlock
         {
-            Text = "Steam / Epic / WeGame 游戏会自动扫描，无需手动添加。",
+            Text = Localization.T("Steam / Epic / WeGame 游戏会自动扫描，无需手动添加。"),
             FontSize = 12,
             Opacity = 0.62,
             TextWrapping = TextWrapping.Wrap
@@ -742,15 +760,15 @@ public sealed partial class GamesPage : Page, IThemeAware
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "手动添加游戏",
+            Title = Localization.T("手动添加游戏"),
             Content = new ScrollViewer
             {
                 Content = panel,
                 MaxHeight = 320,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto
             },
-            PrimaryButtonText = "添加",
-            CloseButtonText = "取消",
+            PrimaryButtonText = Localization.T("添加"),
+            CloseButtonText = Localization.T("取消"),
             DefaultButton = ContentDialogButton.Primary
         };
 
@@ -764,13 +782,13 @@ public sealed partial class GamesPage : Page, IThemeAware
                 if (string.IsNullOrEmpty(exe))
                 {
                     args.Cancel = true;
-                    SetError("请填写或选择游戏 exe 路径。");
+                    SetError(Localization.T("请填写或选择游戏 exe 路径。"));
                     return;
                 }
                 if (!File.Exists(exe))
                 {
                     args.Cancel = true;
-                    SetError("找不到文件：" + exe + "\n如果游戏位于映射网络驱动器，请改用完整的 UNC 路径。");
+                    SetError(Localization.F("找不到文件：{0}\n如果游戏位于映射网络驱动器，请改用完整的 UNC 路径。", exe));
                     return;
                 }
 
@@ -782,7 +800,7 @@ public sealed partial class GamesPage : Page, IThemeAware
             catch (Exception ex)
             {
                 args.Cancel = true;
-                SetError("添加失败：" + ex.Message);
+                SetError(Localization.F("添加失败：{0}", ex.Message));
             }
             finally
             {
@@ -802,15 +820,15 @@ public sealed partial class GamesPage : Page, IThemeAware
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "从游戏库移除",
+            Title = Localization.T("从游戏库移除"),
             Content = new TextBlock
             {
-                Text = $"仅移除“{game.Name}”的库条目与启动方案，不会删除游戏文件。\n\n确定继续吗？",
+                Text = Localization.F("仅移除“{0}”的库条目与启动方案，不会删除游戏文件。\n\n确定继续吗？", game.Name),
                 TextWrapping = TextWrapping.Wrap,
                 LineHeight = 22
             },
-            PrimaryButtonText = "移除",
-            CloseButtonText = "取消",
+            PrimaryButtonText = Localization.T("移除"),
+            CloseButtonText = Localization.T("取消"),
             DefaultButton = ContentDialogButton.Close
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
@@ -819,7 +837,7 @@ public sealed partial class GamesPage : Page, IThemeAware
         {
             await App.Services.Commands.RemoveManualGameAsync(game.Exe ?? "");
             _selected = null;
-            ShowInfo("已移除", game.Name + " 已从游戏库移除。", InfoBarSeverity.Success);
+            ShowInfo("已移除", Localization.F("{0} 已从游戏库移除。", game.Name), InfoBarSeverity.Success);
             await LoadAsync(false);
         }
         catch (Exception ex)
@@ -834,7 +852,7 @@ public sealed partial class GamesPage : Page, IThemeAware
         var picker = new FileOpenPicker(App.MainWindow.AppWindow.Id)
         {
             SuggestedStartLocation = PickerLocationId.ComputerFolder,
-            CommitButtonText = "选择"
+            CommitButtonText = Localization.T("选择")
         };
         picker.FileTypeFilter.Add(".exe");
         var result = await picker.PickSingleFileAsync();

@@ -582,12 +582,12 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
             ? Localization.T("未发现需要处理的异常。")
             : Localization.F("有 {0} 项提示，建议查看诊断报告。", issues);
 
-        var machine = string.IsNullOrWhiteSpace(snap.Machine) ? "本机" : snap.Machine;
+        var machine = string.IsNullOrWhiteSpace(snap.Machine) ? Localization.T("本机") : snap.Machine;
         MachineLine.Text = Localization.F("{0} · {1}", machine, Localization.T(snap.IsLaptop ? "笔记本" : "台式机"));
 
         // 左侧只保留四件用户真正关心的事：处理器、显卡、内存、显示器。
         var cpu = snap.Diagnostics.FirstOrDefault(d => d.Group == "系统" && d.Name == "CPU");
-        var cpuFact = SplitFact(cpu?.Value, "处理器");
+        var cpuFact = SplitFact(cpu?.Value, Localization.T("处理器"));
         CpuFactValue.Text = FriendlyName(cpuFact.Main);
         CpuFactSub.Text = cpuFact.Sub;
         ToolTipService.SetToolTip(CpuFactValue, cpuFact.Main);
@@ -613,7 +613,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         }
 
         var ram = snap.Diagnostics.FirstOrDefault(d => d.Group == "系统" && d.Name == "内存");
-        var ramFact = SplitFact(ram?.Value, "内存");
+        var ramFact = SplitFact(ram?.Value, Localization.T("内存"));
         RamFactValue.Text = ramFact.Main;
         var freq = snap.Diagnostics.FirstOrDefault(d => d.Group == "系统" && d.Name == "内存频率");
         RamFactSub.Text = freq is null ? ramFact.Sub : MemorySpeed(freq.Value, ramFact.Sub);
@@ -648,7 +648,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         var pendingReboot = snap.PendingReboot;
         if (pendingReboot?.Pending == true)
             PendingBar.Message = Localization.F("检测到系统等待重启：{0}。部分优化需要重启后才会生效。",
-                string.Join(Localization.IsEnglish ? ", " : "、", pendingReboot.Reasons));
+                string.Join(Localization.ListSeparator, pendingReboot.Reasons));
         InfoBarPresenter.SetOpen(PendingBar, pendingReboot?.Pending == true);
     }
 
@@ -777,7 +777,7 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
     /// <summary>上次应用时间只保留“月-日 时:分”，完整时间在备份页可查。</summary>
     private static string ShortTime(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value)) return "时间未知";
+        if (string.IsNullOrWhiteSpace(value)) return Localization.T("时间未知");
         var text = value.Replace('T', ' ');
         return text.Length >= 16 && text[4] == '-' ? text.Substring(5, 11) : text;
     }

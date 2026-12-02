@@ -30,6 +30,17 @@ public static class EngineTerms
         ["进阶可选"] = "Advanced (optional)"
     };
 
+    /// <summary>诊断页的分组名（引擎输出）。</summary>
+    private static readonly Dictionary<string, string> Groups = new(StringComparer.Ordinal)
+    {
+        ["系统"] = "System",
+        ["内存"] = "Memory",
+        ["显卡"] = "GPU",
+        ["网络"] = "Network",
+        ["供电"] = "Power",
+        ["其他"] = "Other"
+    };
+
     private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)
     {
         ["Game Bar 紧凑模式"] = "Game Bar compact mode",
@@ -169,6 +180,8 @@ public static class EngineTerms
     private static readonly Regex Overlay = new(@"^减少浮窗资源占用\.\s*(.+)$", RegexOptions.Compiled);
 
     public static string? Category(string? text, bool english) => Map(Categories, text, english);
+
+    public static string? Group(string? text, bool english) => Map(Groups, text, english);
 
     public static string? Target(string? text, bool english) => Map(Targets, text, english);
 

@@ -47,10 +47,26 @@ public sealed partial class AboutPage : Page, IThemeAware
 
         CapabilityList.ItemsSource = new List<CapabilityInfo>
         {
-            new() { Name = "系统级优化", Desc = "电源计划、GPU 调度、网络与游戏模式等可还原的调优项。" },
-            new() { Name = "游戏专属方案", Desc = "为单个游戏保存优先级、亲和性、全屏优化与启动参数。" },
-            new() { Name = "驱动与硬件核查", Desc = "读取显卡、驱动版本与变更记录，跳转厂商原生工具。" },
-            new() { Name = "诊断与备份", Desc = "一键诊断、导出报告与诊断包，任何改动都可回滚。" }
+            new()
+            {
+                Name = Localization.T("系统级优化"),
+                Desc = Localization.T("电源计划、GPU 调度、网络与游戏模式等可还原的调优项。")
+            },
+            new()
+            {
+                Name = Localization.T("游戏专属方案"),
+                Desc = Localization.T("为单个游戏保存优先级、亲和性、全屏优化与启动参数。")
+            },
+            new()
+            {
+                Name = Localization.T("驱动与硬件核查"),
+                Desc = Localization.T("读取显卡、驱动版本与变更记录，跳转厂商原生工具。")
+            },
+            new()
+            {
+                Name = Localization.T("诊断与备份"),
+                Desc = Localization.T("一键诊断、导出报告与诊断包，任何改动都可回滚。")
+            }
         };
     }
 
@@ -80,9 +96,9 @@ public sealed partial class AboutPage : Page, IThemeAware
             await new ContentDialog
             {
                 XamlRoot = XamlRoot,
-                Title = "赞赏码缺失",
-                Content = $"未找到赞赏码图片：\n{AppPaths.SupportImagePath}\n\n请确认程序目录中的 support-qr.png 未被删除。",
-                CloseButtonText = "知道了"
+                Title = Localization.T("赞赏码缺失"),
+                Content = Localization.F("未找到赞赏码图片：\n{0}\n\n请确认程序目录中的 support-qr.png 未被删除。", AppPaths.SupportImagePath),
+                CloseButtonText = Localization.T("知道了")
             }.ShowAsync();
             return;
         }
@@ -105,7 +121,7 @@ public sealed partial class AboutPage : Page, IThemeAware
         });
         panel.Children.Add(new TextBlock
         {
-            Text = "微信 / 支付宝 扫码赞赏 · 完全自愿",
+            Text = Localization.T("微信 / 支付宝 扫码赞赏 · 完全自愿"),
             FontSize = 12,
             HorizontalAlignment = HorizontalAlignment.Center,
             Opacity = 0.72
@@ -114,10 +130,10 @@ public sealed partial class AboutPage : Page, IThemeAware
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "支持作者",
+            Title = Localization.T("支持作者"),
             Content = panel,
-            PrimaryButtonText = "打开原图",
-            CloseButtonText = "关闭",
+            PrimaryButtonText = Localization.T("打开原图"),
+            CloseButtonText = Localization.T("关闭"),
             DefaultButton = ContentDialogButton.Close
         };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary)

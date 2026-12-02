@@ -55,7 +55,7 @@ public sealed class ItemInfo : INotifyPropertyChanged
 {
     private bool _selected;
     private bool _expanded;
-    private string _lastAppliedText = "尚未通过本工具应用";
+    private string _lastAppliedText = "";
     private string? _id;
     private string? _cat;
     private string? _name;
@@ -161,7 +161,9 @@ public sealed class ItemInfo : INotifyPropertyChanged
     [JsonIgnore]
     public string LastAppliedText
     {
-        get => _lastAppliedText;
+        get => string.IsNullOrEmpty(_lastAppliedText)
+            ? Localization.T("尚未通过本工具应用")
+            : _lastAppliedText;
         set
         {
             if (_lastAppliedText == value) return;
@@ -273,8 +275,8 @@ public sealed partial class GameInfo
         "epic" => "Epic",
         "xbox" => "Xbox",
         "wegame" => "WeGame",
-        "手动" or "manual" => "手动添加",
-        "" => "本地",
+        "手动" or "manual" => Localization.T("手动添加"),
+        "" => Localization.T("本地"),
         _ => Source!
     };
 
@@ -283,21 +285,21 @@ public sealed partial class GameInfo
     {
         get
         {
-            if (Profile is null || !Profile.HasSaved) return "尚未保存方案 · 使用默认启动";
+            if (Profile is null || !Profile.HasSaved) return Localization.T("尚未保存方案 · 使用默认启动");
             var parts = new List<string>();
-            if (Profile.Priority == "High") parts.Add("高优先级");
-            else if (Profile.Priority == "AboveNormal") parts.Add("高于正常");
-            if (Profile.Affinity == "Physical") parts.Add("仅物理核心");
-            if (Profile.FsOff) parts.Add("全屏独占");
-            if (Profile.GpuHigh) parts.Add("高性能 GPU");
-            if (Profile.RunAsAdmin) parts.Add("管理员启动");
-            if (!string.IsNullOrWhiteSpace(Profile.Args)) parts.Add("自定义参数");
-            return parts.Count == 0 ? "已保存方案（默认策略）" : string.Join(" · ", parts);
+            if (Profile.Priority == "High") parts.Add(Localization.T("高优先级"));
+            else if (Profile.Priority == "AboveNormal") parts.Add(Localization.T("高于正常"));
+            if (Profile.Affinity == "Physical") parts.Add(Localization.T("仅物理核心"));
+            if (Profile.FsOff) parts.Add(Localization.T("全屏独占"));
+            if (Profile.GpuHigh) parts.Add(Localization.T("高性能 GPU"));
+            if (Profile.RunAsAdmin) parts.Add(Localization.T("管理员启动"));
+            if (!string.IsNullOrWhiteSpace(Profile.Args)) parts.Add(Localization.T("自定义参数"));
+            return parts.Count == 0 ? Localization.T("已保存方案（默认策略）") : string.Join(" · ", parts);
         }
     }
 
     [JsonIgnore]
-    public string StateText => Exists ? "可启动" : "路径失效";
+    public string StateText => Localization.T(Exists ? "可启动" : "路径失效");
 }
 
 public sealed class GameProfile
@@ -391,20 +393,21 @@ public sealed class DriverDevice
     public string? ToolPath { get; set; }
 
     [JsonIgnore]
-    public string KindText => Integrated ? "集成显卡" : "独立显卡";
+    public string KindText => Localization.T(Integrated ? "集成显卡" : "独立显卡");
 
     [JsonIgnore]
     public string VramText => AdapterRam is > 0
         ? $"{AdapterRam.Value / 1048576.0:0.#} MB"
-        : "共享内存";
+        : Localization.T("共享内存");
 
     [JsonIgnore]
-    public string ToolText => string.IsNullOrEmpty(ToolName) ? "厂商官网" : ToolName;
+    public string ToolText => string.IsNullOrEmpty(ToolName) ? Localization.T("厂商官网") : ToolName;
 
     [JsonIgnore]
     public string DriverText => string.IsNullOrEmpty(DriverVersion)
-        ? "驱动版本未知"
-        : $"驱动 {DriverVersion} · {(string.IsNullOrEmpty(DriverDate) ? "日期未知" : DriverDate)}";
+        ? Localization.T("驱动版本未知")
+        : Localization.F("驱动 {0} · {1}", DriverVersion,
+            string.IsNullOrEmpty(DriverDate) ? Localization.T("日期未知") : DriverDate);
 }
 
 public sealed class DriverHistRow
@@ -425,7 +428,7 @@ public sealed class DriverHistRow
             if (!string.IsNullOrEmpty(Inf)) parts.Add(Inf);
             if (!string.IsNullOrEmpty(Version)) parts.Add("v" + Version);
             if (!string.IsNullOrEmpty(Date)) parts.Add(Date);
-            if (!string.IsNullOrEmpty(At)) parts.Add("记录于 " + At);
+            if (!string.IsNullOrEmpty(At)) parts.Add(Localization.F("记录于 {0}", At));
             return string.Join(" · ", parts);
         }
     }
@@ -464,14 +467,14 @@ public sealed class DriverInventoryRow
             if (!string.IsNullOrEmpty(Provider)) parts.Add(Provider);
             if (!string.IsNullOrEmpty(Date)) parts.Add(Date);
             if (!string.IsNullOrEmpty(InfName)) parts.Add(InfName);
-            return parts.Count == 0 ? "驱动信息未知" : string.Join(" · ", parts);
+            return parts.Count == 0 ? Localization.T("驱动信息未知") : string.Join(" · ", parts);
         }
     }
 
     [JsonIgnore]
     public string PackageText => PackageCount == 0
-        ? "驱动仓库无匹配包"
-        : $"仓库 {PackageCount} 包 · 旧版本 {OldCount} · 更新 {UpdateCount}";
+        ? Localization.T("驱动仓库无匹配包")
+        : Localization.F("仓库 {0} 包 · 旧版本 {1} · 更新 {2}", PackageCount, OldCount, UpdateCount);
 
     [JsonIgnore]
     public GamePerfCenter.Core.Models.DriverDeviceInfo? Device { get; init; }

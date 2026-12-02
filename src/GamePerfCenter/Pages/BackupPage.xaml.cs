@@ -54,20 +54,21 @@ public sealed partial class BackupPage : Page, IThemeAware
         var last = App.Services.Snapshots.Current?.LastApply;
         if (last is null || string.IsNullOrEmpty(last.Time))
         {
-            LastApplyTime.Text = "暂无记录";
-            LastApplySummary.Text = "应用优化后这里会显示本次改动数量与结果。";
-            LastBackupName.Text = "备份文件：--";
+            LastApplyTime.Text = Localization.T("暂无记录");
+            LastApplySummary.Text = Localization.T("应用优化后这里会显示本次改动数量与结果。");
+            LastBackupName.Text = Localization.T("备份文件：--");
             return;
         }
 
         LastApplyTime.Text = last.Time;
         var errors = last.Errors?.Count ?? 0;
-        LastApplySummary.Text = $"本次处理 {last.Items?.Count ?? 0} 项，失败 {errors} 项"
+        LastApplySummary.Text = Localization.F("本次处理 {0} 项，失败 {1} 项", last.Items?.Count ?? 0, errors)
                                 + (string.IsNullOrEmpty(last.Result) ? "" : $" · {last.Result}");
         // 失败原因（含回读不一致的期望/实际值）直接显示，避免用户只能翻日志。
         var firstError = last.Errors?.FirstOrDefault(e => !string.IsNullOrWhiteSpace(e.Message));
         if (firstError is not null) LastApplySummary.Text += "\n" + firstError.Message;
-        LastBackupName.Text = "备份文件：" + (string.IsNullOrEmpty(last.Backup) ? "未生成" : Path.GetFileName(last.Backup));
+        LastBackupName.Text = Localization.F("备份文件：{0}",
+            string.IsNullOrEmpty(last.Backup) ? Localization.T("未生成") : Path.GetFileName(last.Backup));
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadAsync();
@@ -80,14 +81,16 @@ public sealed partial class BackupPage : Page, IThemeAware
             .ToList();
         if (remove.Count == 0)
         {
-            ShowInfo("无需清理", $"当前 {_backups.Count} 份备份，未超过保留数量 {KeepBackups} 份。",
+            ShowInfo("无需清理",
+                Localization.F("当前 {0} 份备份，未超过保留数量 {1} 份。", _backups.Count, KeepBackups),
                 InfoBarSeverity.Informational);
             return;
         }
 
-        if (!await ConfirmAsync("清理旧备份？",
-                $"将删除最早的 {remove.Count} 份备份，保留最近 {Math.Min(_backups.Count, KeepBackups)} 份。\n\n删除后无法用这些时间点恢复，系统当前设置不受影响。",
-                "删除", "取消", ContentDialogButton.Close))
+        if (!await ConfirmAsync(Localization.T("清理旧备份？"),
+                Localization.F("将删除最早的 {0} 份备份，保留最近 {1} 份。\n\n删除后无法用这些时间点恢复，系统当前设置不受影响。",
+                    remove.Count, Math.Min(_backups.Count, KeepBackups)),
+                Localization.T("删除"), Localization.T("取消"), ContentDialogButton.Close))
             return;
 
         await DeleteBackupsAsync(remove);
@@ -96,9 +99,9 @@ public sealed partial class BackupPage : Page, IThemeAware
     private async void Delete_Click(object sender, RoutedEventArgs e)
     {
         if (((FrameworkElement)sender).DataContext is not OptimizationBackupInfo backup) return;
-        if (!await ConfirmAsync("删除这份备份？",
-                $"将删除 {backup.Time} 的备份文件。\n\n删除后无法用该时间点恢复，系统当前设置不受影响。",
-                "删除", "取消", ContentDialogButton.Close))
+        if (!await ConfirmAsync(Localization.T("删除这份备份？"),
+                Localization.F("将删除 {0} 的备份文件。\n\n删除后无法用该时间点恢复，系统当前设置不受影响。", backup.Time),
+                Localization.T("删除"), Localization.T("取消"), ContentDialogButton.Close))
             return;
 
         await DeleteBackupsAsync(new[] { backup });
@@ -123,8 +126,8 @@ public sealed partial class BackupPage : Page, IThemeAware
         var failed = backups.Count - deleted;
         ShowInfo(failed == 0 ? "已删除备份" : "部分备份未能删除",
             failed == 0
-                ? $"已删除 {deleted} 份备份。"
-                : $"已删除 {deleted} 份，{failed} 份失败，请查看运行日志。",
+                ? Localization.F("已删除 {0} 份备份。", deleted)
+                : Localization.F("已删除 {0} 份，{1} 份失败，请查看运行日志。", deleted, failed),
             failed == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
         await LoadAsync();
     }
@@ -150,10 +153,10 @@ public sealed partial class BackupPage : Page, IThemeAware
     private async void Restore_Click(object sender, RoutedEventArgs e)
     {
         if (((FrameworkElement)sender).DataContext is not OptimizationBackupInfo backup) return;
-        if (!await ConfirmAsync("恢复这份备份？",
+        if (!await ConfirmAsync(Localization.T("恢复这份备份？"),
                 Localization.F("将把 {0} 的 {1} 条记录恢复为原值。\n\n部分项目可能需要重启后生效。",
                     backup.Time, backup.Records),
-                "恢复", "取消", ContentDialogButton.Close))
+                Localization.T("恢复"), Localization.T("取消"), ContentDialogButton.Close))
             return;
 
         try
@@ -176,9 +179,9 @@ public sealed partial class BackupPage : Page, IThemeAware
 
     private async void RestoreAll_Click(object sender, RoutedEventArgs e)
     {
-        if (!await ConfirmAsync("恢复全部改动？",
-                "将按备份记录把所有已应用的优化项恢复为原值。\n\n此操作会影响注册表、服务与电源设置，建议先关闭正在运行的游戏。",
-                "全部恢复", "取消", ContentDialogButton.Close))
+        if (!await ConfirmAsync(Localization.T("恢复全部改动？"),
+                Localization.T("将按备份记录把所有已应用的优化项恢复为原值。\n\n此操作会影响注册表、服务与电源设置，建议先关闭正在运行的游戏。"),
+                Localization.T("全部恢复"), Localization.T("取消"), ContentDialogButton.Close))
             return;
 
         try
@@ -201,9 +204,9 @@ public sealed partial class BackupPage : Page, IThemeAware
 
     private async void RestorePoint_Click(object sender, RoutedEventArgs e)
     {
-        if (!await ConfirmAsync("创建系统还原点？",
-                "将通过系统还原点功能记录当前系统状态，通常需要 1-3 分钟。\n\n若系统已关闭保护，可能创建失败。",
-                "创建", "取消", ContentDialogButton.Close))
+        if (!await ConfirmAsync(Localization.T("创建系统还原点？"),
+                Localization.T("将通过系统还原点功能记录当前系统状态，通常需要 1-3 分钟。\n\n若系统已关闭保护，可能创建失败。"),
+                Localization.T("创建"), Localization.T("取消"), ContentDialogButton.Close))
             return;
 
         try
@@ -213,7 +216,7 @@ public sealed partial class BackupPage : Page, IThemeAware
             var ok = result.TryGetProperty("Ok", out var okEl) && okEl.ValueKind == JsonValueKind.True;
             var message = result.TryGetProperty("Message", out var msgEl) ? msgEl.ToString() : "";
             ShowInfo(ok ? "还原点已创建" : "未能创建还原点",
-                string.IsNullOrEmpty(message) ? "系统已记录当前状态。" : message,
+                string.IsNullOrEmpty(message) ? Localization.T("系统已记录当前状态。") : message,
                 ok ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
         }
         catch (Exception ex)
@@ -230,7 +233,9 @@ public sealed partial class BackupPage : Page, IThemeAware
     {
         var ok = ReadInt(result, "Ok");
         var fail = ReadInt(result, "Fail");
-        return fail == 0 ? $"成功恢复 {ok} 项。" : $"成功 {ok} 项，失败 {fail} 项，请查看运行日志。";
+        return fail == 0
+            ? Localization.F("成功恢复 {0} 项。", ok)
+            : Localization.F("成功 {0} 项，失败 {1} 项，请查看运行日志。", ok, fail);
     }
 
     private static int ReadInt(JsonElement element, string name)

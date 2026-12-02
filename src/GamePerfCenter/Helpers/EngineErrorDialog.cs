@@ -38,7 +38,7 @@ public static class EngineErrorDialog
         titleRow.Children.Add(new FontIcon { Glyph = "\uEA39", FontSize = 26, Foreground = danger });
         titleRow.Children.Add(new TextBlock
         {
-            Text = "优化引擎出错了",
+            Text = Localization.T("优化引擎出错了"),
             FontSize = 22,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             Foreground = text,
@@ -66,7 +66,7 @@ public static class EngineErrorDialog
         var causePanel = new StackPanel { Spacing = 6 };
         causePanel.Children.Add(new TextBlock
         {
-            Text = "可能的原因",
+            Text = Localization.T("可能的原因"),
             FontSize = 11.5,
             Foreground = sub
         });
@@ -86,7 +86,7 @@ public static class EngineErrorDialog
             var advice = new StackPanel { Spacing = 6 };
             advice.Children.Add(new TextBlock
             {
-                Text = "可以这样排查",
+                Text = Localization.T("可以这样排查"),
                 FontSize = 11.5,
                 Foreground = sub
             });
@@ -125,7 +125,7 @@ public static class EngineErrorDialog
         };
         var expander = new Expander
         {
-            Header = "技术详情",
+            Header = Localization.T("技术详情"),
             Content = detailsScroll,
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
@@ -167,7 +167,7 @@ public static class EngineErrorDialog
 
         var openButton = new Button
         {
-            Content = "打开日志目录",
+            Content = Localization.T("打开日志目录"),
             Style = (Style)Application.Current.Resources["GhostButtonStyle"]
         };
         openButton.Click += (_, _) => OpenLogFolder(report.ReportPath);
@@ -180,9 +180,9 @@ public static class EngineErrorDialog
         {
             XamlRoot = xamlRoot,
             Content = root,
-            PrimaryButtonText = "重新连接",
-            SecondaryButtonText = "复制报告",
-            CloseButtonText = "关闭",
+            PrimaryButtonText = Localization.T("重新连接"),
+            SecondaryButtonText = Localization.T("复制报告"),
+            CloseButtonText = Localization.T("关闭"),
             DefaultButton = ContentDialogButton.Primary
         };
         dialog.Resources["ContentDialogMaxWidth"] = 760.0;
@@ -194,12 +194,12 @@ public static class EngineErrorDialog
                 var package = new DataPackage();
                 package.SetText(report.Details);
                 Clipboard.SetContent(package);
-                statusText.Text = "报告已复制到剪贴板";
+                statusText.Text = Localization.T("报告已复制到剪贴板");
             }
             catch
 
             {
-                statusText.Text = "复制失败，请打开日志目录手动复制";
+                statusText.Text = Localization.T("复制失败，请打开日志目录手动复制");
                 statusText.Foreground = danger;
             }
             args.Cancel = true;

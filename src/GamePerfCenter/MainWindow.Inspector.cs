@@ -47,8 +47,8 @@ public sealed partial class MainWindow
             ? ThemeResources.Get("AccentSoftBrush")
             : new SolidColorBrush(Colors.Transparent);
         InspectorToggleButton.Foreground = ThemeResources.Get(open ? "AccentBrush" : "SubTextBrush");
-        AutomationProperties.SetName(InspectorToggleButton, open ? "收起控制台" : "展开控制台");
-        ToolTipService.SetToolTip(InspectorToggleButton, open ? "收起控制台" : "展开控制台");
+        AutomationProperties.SetName(InspectorToggleButton, Localization.T(open ? "收起控制台" : "展开控制台"));
+        ToolTipService.SetToolTip(InspectorToggleButton, Localization.T(open ? "收起控制台" : "展开控制台"));
 
         if (open)
         {

@@ -214,9 +214,7 @@ public sealed partial class CommandPalette : UserControl
         Results.ItemsSource = _filtered;
 
         EmptyText.Visibility = _filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        CountText.Text = Localization.IsEnglish
-            ? (query.Length == 0 ? $"{_filtered.Count} items" : $"{_filtered.Count} results")
-            : (query.Length == 0 ? $"{_filtered.Count} 项" : $"{_filtered.Count} 个结果");
+        CountText.Text = Localization.F(query.Length == 0 ? "{0} 项" : "{0} 个结果", _filtered.Count);
 
         var targetIndex = keepId is null ? -1 : _filtered.FindIndex(c => c.Id == keepId);
         Results.SelectedIndex = _filtered.Count == 0 ? -1 : Math.Max(0, targetIndex);

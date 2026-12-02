@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using GamePerfCenter.Core.Models;
+using GamePerfCenter.Core.Services;
 using GamePerfCenter.Helpers;
 using GamePerfCenter.Models;
 using GamePerfCenter.Services;
@@ -159,17 +160,8 @@ private void ApplyFilter()
     EmptyAction.Visibility = hasAny || _running ? Visibility.Collapsed : Visibility.Visible;
 }
 
-/// <summary>引擎分组名是中文数据，英文界面单独映射，避免污染通用词表的反向还原。</summary>
-private static string GroupLabel(string name) => !Localization.IsEnglish ? name : name switch
-{
-    "系统" => "System",
-    "内存" => "Memory",
-    "显卡" => "GPU",
-    "网络" => "Network",
-    "供电" => "Power",
-    "其他" => "Other",
-    _ => name
-};
+/// <summary>引擎分组名是中文数据，映射收口在 EngineTerms，页面不再自己判断语言。</summary>
+private static string GroupLabel(string name) => EngineTerms.Group(name, Localization.IsEnglish) ?? name;
 
 private bool MatchLevel(DiagEntry entry) => _level switch
 {
@@ -230,7 +222,7 @@ private async void Run_Click(object sender, RoutedEventArgs e) => await RunDiagn
             App.Services.State.SetStatus("正在生成诊断报告...");
             var path = await App.Services.Commands.ExportReportAsync();
             SetExport("诊断报告已生成", path);
-            ShowInfo("导出完成", "报告已保存：" + path, InfoBarSeverity.Success);
+            ShowInfo("导出完成", Localization.F("报告已保存：{0}", path), InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
@@ -249,7 +241,7 @@ private async void Run_Click(object sender, RoutedEventArgs e) => await RunDiagn
             App.Services.State.SetStatus("正在打包诊断信息...");
             var path = await App.Services.Commands.ExportBundleAsync();
             SetExport("诊断包已生成", path);
-            ShowInfo("打包完成", "诊断包已保存：" + path, InfoBarSeverity.Success);
+            ShowInfo("打包完成", Localization.F("诊断包已保存：{0}", path), InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
@@ -264,8 +256,8 @@ private async void Run_Click(object sender, RoutedEventArgs e) => await RunDiagn
     private void SetExport(string title, string? path)
     {
         _lastExport = path;
-        LastExportTitle.Text = title;
-        LastExportPath.Text = string.IsNullOrEmpty(path) ? "路径未知" : path;
+        LastExportTitle.Text = Localization.T(title);
+        LastExportPath.Text = string.IsNullOrEmpty(path) ? Localization.T("路径未知") : path;
         ToolTipService.SetToolTip(LastExportPath, path);
         OpenExportButton.IsEnabled = !string.IsNullOrEmpty(path) && File.Exists(path);
     }

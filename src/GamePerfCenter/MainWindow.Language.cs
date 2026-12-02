@@ -74,9 +74,7 @@ public sealed partial class MainWindow
 
     private void UpdateLanguageButton()
     {
-        var tip = Localization.IsEnglish
-            ? "Interface language: English (click for 中文)"
-            : "界面语言：中文（点击切换到 English）";
+        var tip = Localization.T("界面语言：中文（点击切换到 English）");
         ToolTipService.SetToolTip(LanguageButton, tip);
         AutomationProperties.SetName(LanguageButton, tip);
         try

@@ -480,6 +480,91 @@ if (repoRoot is not null)
     Check("代码中文文案均有英文词条", missingCode.Count == 0,
         string.Join(" | ", missingCode.Distinct().Take(5)));
 
+    // 门禁：模型展示文本必须经过词表，不允许裸中文字面量。
+    // 测试项目只引用 Core，无法运行时实例化 App 模型，这里用源码扫描守住同一条约束。
+    var modelsPath = Path.Combine(repoRoot,
+        "src", "GamePerfCenter", "Models", "Models.cs");
+    var rawModelText = new List<string>();
+    var modelLines = File.ReadAllLines(modelsPath);
+    for (var i = 0; i < modelLines.Length; i++)
+    {
+        var code = StripLineComment(modelLines[i]);
+        if (!HasChineseLiteral(code)) continue;
+        if (code.Contains("Localization.T(") || code.Contains("Localization.F(") ||
+            code.Contains("EngineTerms.")) continue;
+        rawModelText.Add($"{i + 1}: {modelLines[i].Trim()}");
+    }
+    Check("模型展示文本均走词表", rawModelText.Count == 0,
+        string.Join(" | ", rawModelText.Take(4)));
+
+    // 门禁：不允许再手写 IsEnglish 文本分支；语言差异应下沉到 Localization 或 EngineTerms。
+    var langBranches = new List<string>();
+    foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
+                 "*.cs", SearchOption.AllDirectories))
+    {
+        if (IsBuildPath(file) || Path.GetFileName(file) == "Localization.cs") continue;
+        var lines = File.ReadAllLines(file);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (!lines[i].Contains("Localization.IsEnglish")) continue;
+            var window = string.Join("\n", lines.Skip(i).Take(3));
+            if (HasChineseLiteral(window))
+                langBranches.Add($"{Path.GetFileName(file)}:{i + 1}");
+        }
+    }
+    Check("语言切换不再手写文本分支", langBranches.Count == 0,
+        string.Join(",", langBranches.Take(4)));
+
+    // 门禁：提示条与状态栏文案必须命中词表；中文插值无法被 T 命中，直接判失败。
+    var missingHelperText = new List<string>();
+    foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
+                 "*.cs", SearchOption.AllDirectories))
+    {
+        if (IsBuildPath(file) || Path.GetFileName(file) == "Localization.cs") continue;
+        var text = File.ReadAllText(file);
+        foreach (Match m in Regex.Matches(text,
+                     @"\b(?:ShowInfo|ShowError|ShowAction|SetStatus|SetStatusFormat)\s*\("))
+        {
+            foreach (var raw in ReadCallArguments(text, m.Index + m.Length - 1))
+            {
+                var arg = raw.Trim();
+                var interpolated = arg.StartsWith("$\"");
+                if (!interpolated && !arg.StartsWith('"')) continue;
+                var value = UnwrapLiteral(arg, interpolated);
+                if (value is null || !ContainsChinese(value)) continue;
+                if (interpolated)
+                    missingHelperText.Add($"{Path.GetFileName(file)}: 插值 {value}");
+                else if (!keys.Contains(value))
+                    missingHelperText.Add($"{Path.GetFileName(file)}: {value}");
+            }
+        }
+    }
+    Check("提示条文案均走词表", missingHelperText.Count == 0,
+        string.Join(" | ", missingHelperText.Distinct().Take(4)));
+
+    // 门禁：UI 属性赋值的文案必须经过词表，覆盖代码创建的对话框与动态文本。
+    // 只扫描赋值语句（排除 == 比较），数据比对（如诊断项名称）不受影响。
+    var rawUiText = new List<string>();
+    var uiPropPattern = new Regex(
+        @"(?:\.(?:Text|Content|Title|PlaceholderText|Header|PrimaryButtonText|SecondaryButtonText|CloseButtonText|CommitButtonText)" +
+        @"|(?:^|[{,])\s*(?:Text|Content|Title|PlaceholderText|Header|PrimaryButtonText|SecondaryButtonText|CloseButtonText|CommitButtonText|Name|Desc)" +
+        @")\s*=(?!=)");
+    foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
+                 "*.cs", SearchOption.AllDirectories))
+    {
+        if (IsBuildPath(file) || Path.GetFileName(file) == "Localization.cs") continue;
+        var lines = File.ReadAllLines(file);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var code = StripLineComment(lines[i]);
+            if (!uiPropPattern.IsMatch(code) || !HasChineseLiteral(code)) continue;
+            if (code.Contains("Localization.T(") || code.Contains("Localization.F(") ||
+                code.Contains("EngineTerms.")) continue;
+            rawUiText.Add($"{Path.GetFileName(file)}:{i + 1}");
+        }
+    }
+    Check("UI 属性文案均走词表", rawUiText.Count == 0, string.Join(",", rawUiText.Take(4)));
+
     // 架构守卫：InfoBar 的 IsOpen 只能经由 InfoBarPresenter 修改。
     // 直接赋值会绕过“先收起再展开”的布局重建，导致提示条再次压住标题。
     var directInfoWrites = new List<string>();
@@ -559,6 +644,86 @@ static bool IsBuildPath(string path) =>
 
 static bool ContainsChinese(string value) =>
     value.Any(c => c >= 0x4E00 && c <= 0x9FFF);
+
+// 去掉行尾注释，避免把中文注释误判成界面文案。
+static string StripLineComment(string line)
+{
+    var inString = false;
+    var escaped = false;
+    for (var i = 0; i < line.Length; i++)
+    {
+        var c = line[i];
+        if (inString)
+        {
+            if (escaped) { escaped = false; continue; }
+            if (c == '\\') { escaped = true; continue; }
+            if (c == '"') inString = false;
+            continue;
+        }
+        if (c == '"') { inString = true; continue; }
+        if (c == '/' && i + 1 < line.Length && line[i + 1] == '/') return line[..i];
+    }
+    return line;
+}
+
+static bool HasChineseLiteral(string code)
+{
+    foreach (Match m in Regex.Matches(code, "\"((?:[^\"\\\\]|\\\\.)*)\""))
+        if (ContainsChinese(m.Groups[1].Value)) return true;
+    return false;
+}
+
+// 从开括号起按嵌套层级切分实参，逗号只在最外层生效。
+static List<string> ReadCallArguments(string text, int openParen)
+{
+    var args = new List<string>();
+    var depth = 0;
+    var start = openParen + 1;
+    var inString = false;
+    var escaped = false;
+    for (var i = openParen; i < text.Length; i++)
+    {
+        var c = text[i];
+        if (inString)
+        {
+            if (escaped) { escaped = false; continue; }
+            if (c == '\\') { escaped = true; continue; }
+            if (c == '"') inString = false;
+            continue;
+        }
+        switch (c)
+        {
+            case '"':
+                inString = true;
+                break;
+            case '(' or '[' or '{':
+                depth++;
+                break;
+            case ')' or ']' or '}':
+                depth--;
+                if (depth == 0)
+                {
+                    args.Add(text[start..i]);
+                    return args;
+                }
+                break;
+            case ',' when depth == 1:
+                args.Add(text[start..i]);
+                start = i + 1;
+                break;
+        }
+    }
+    return args;
+}
+
+static string? UnwrapLiteral(string arg, bool interpolated)
+{
+    var quote = interpolated ? 1 : 0;
+    if (arg.Length <= quote + 1 || arg[quote] != '"') return null;
+    var end = arg.LastIndexOf('"');
+    if (end <= quote) return null;
+    return arg[(quote + 1)..end];
+}
 
 Console.WriteLine($"通过 {passed} 项，失败 {failures.Count} 项。");
 if (failures.Count == 0) return 0;

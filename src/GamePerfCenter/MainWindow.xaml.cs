@@ -535,14 +535,14 @@ public sealed partial class MainWindow : Window
             AppLog.Write("故障报告生成失败: " + ex);
             report = new EngineReport
             {
-                Summary = failure?.Summary ?? "优化引擎没有正常工作",
+                Summary = failure?.Summary ?? Localization.T("优化引擎没有正常工作"),
                 Cause = error?.Message ?? failure?.Summary ?? ex.Message,
                 Suggestions = new[]
                 {
-                    "点击“重新连接”会重启引擎。",
-                    "仍失败时，到“运行日志”页查看最近输出。"
+                    Localization.T("点击“重新连接”会重启引擎。"),
+                    Localization.T("仍失败时，到“运行日志”页查看最近输出。")
                 },
-                Details = "故障报告生成失败：" + ex
+                Details = Localization.T("故障报告生成失败：") + ex
             };
         }
 

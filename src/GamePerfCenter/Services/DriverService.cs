@@ -110,9 +110,9 @@ public sealed class DriverService
             ("AMD", "AMD Software", @"C:\Program Files\AMD\CNext\CNext\RadeonSoftware.exe"),
             ("AMD", "AMD Software", @"C:\Program Files\AMD\CNext\CNext\AMDRSServ.exe"),
             ("INTEL", "Intel Arc Control", @"C:\Program Files\Intel\Arc Control\ArcControlAssist.exe"),
-            ("INTEL", "Intel 显卡控制中心", @"C:\Program Files\Intel\Intel Graphics Command Center\IntelGraphicsCommandCenter.exe"),
-            ("INTEL", "Intel 驱动支持助手", @"C:\Program Files\Intel\Driver and Support Assistant\DSATray.exe"),
-            ("INTEL", "Intel 驱动支持助手", @"C:\Program Files\Intel\Driver and Support Assistant\DSA.exe")
+            ("INTEL", Localization.T("Intel 显卡控制中心"), @"C:\Program Files\Intel\Intel Graphics Command Center\IntelGraphicsCommandCenter.exe"),
+            ("INTEL", Localization.T("Intel 驱动支持助手"), @"C:\Program Files\Intel\Driver and Support Assistant\DSATray.exe"),
+            ("INTEL", Localization.T("Intel 驱动支持助手"), @"C:\Program Files\Intel\Driver and Support Assistant\DSA.exe")
         };
         foreach (var item in known)
         {
@@ -131,9 +131,9 @@ public sealed class DriverService
             else if (lowered.Contains("geforce experience")) { vendor = "NVIDIA"; friendly = "GeForce Experience"; }
             else if (lowered.Contains("amd software") || lowered.Contains("radeon software")) { vendor = "AMD"; friendly = "AMD Software"; }
             else if (lowered.Contains("intel arc control")) { vendor = "INTEL"; friendly = "Intel Arc Control"; }
-            else if (lowered.Contains("intel graphics command")) { vendor = "INTEL"; friendly = "Intel 显卡控制中心"; }
+            else if (lowered.Contains("intel graphics command")) { vendor = "INTEL"; friendly = Localization.T("Intel 显卡控制中心"); }
             else if (lowered.Contains("driver & support assistant") || lowered.Contains("driver and support assistant"))
-            { vendor = "INTEL"; friendly = "Intel 驱动支持助手"; }
+            { vendor = "INTEL"; friendly = Localization.T("Intel 驱动支持助手"); }
             if (vendor is null || result.ContainsKey(vendor)) continue;
 
             var path = ResolveExecutable(entry.icon, entry.install);

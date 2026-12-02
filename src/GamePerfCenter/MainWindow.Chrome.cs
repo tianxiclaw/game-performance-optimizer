@@ -309,10 +309,10 @@ public sealed partial class MainWindow
         App.Services.Settings.Material = key;
         App.Services.Settings.Save();
         ApplyMaterial();
-        var detail = key == "glass"
+        var detail = Localization.T(key == "glass"
             ? "卡片同步降为半透明，让桌面与窗口背后真正透上来。"
-            : "卡片保持实色，材质只作用于窗口背景与留白。";
-        ShowInfo("材质已切换", $"当前材质：{label}。{detail}");
+            : "卡片保持实色，材质只作用于窗口背景与留白。");
+        ShowInfo("材质已切换", Localization.F("当前材质：{0}。{1}", label, detail));
     }
 
     private void SetTheme(string key, string label)
@@ -320,7 +320,7 @@ public sealed partial class MainWindow
         App.Services.Settings.Theme = key;
         App.Services.Settings.Save();
         RefreshTheme();
-        ShowInfo("主题已切换", $"当前主题：{label}。");
+        ShowInfo("主题已切换", Localization.F("当前主题：{0}。", label));
     }
 
     private void ThemeSegment_Click(object sender, RoutedEventArgs e)

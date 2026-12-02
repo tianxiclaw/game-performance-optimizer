@@ -584,7 +584,7 @@ public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
 
     private static string ShortTime(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value)) return "时间未知";
+        if (string.IsNullOrWhiteSpace(value)) return Localization.T("时间未知");
         var text = value.Replace('T', ' ');
         return text.Length >= 16 && text[4] == '-' ? text.Substring(5, 11) : text;
     }

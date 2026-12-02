@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using GamePerfCenter.Services;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -38,10 +39,10 @@ public static class Motion
     /// <summary>设置页展示用的状态说明。</summary>
     public static string Describe(bool reduceMotion)
         => reduceMotion
-            ? "已关闭：数值与列表直接呈现最终状态。"
+            ? Localization.T("已关闭：数值与列表直接呈现最终状态。")
             : SystemEnabled
-                ? "已启用：Dock 图标悬浮放大、按钮按下回弹。"
-                : "已启用：Windows 的“动画效果”处于关闭状态，本应用的控件反馈仍然生效。";
+                ? Localization.T("已启用：Dock 图标悬浮放大、按钮按下回弹。")
+                : Localization.T("已启用：Windows 的“动画效果”处于关闭状态，本应用的控件反馈仍然生效。");
 
     /// <summary>
     /// 图标悬浮反馈：以图标中心为原点放大。只动画 Scale，不碰 Offset / 布局，

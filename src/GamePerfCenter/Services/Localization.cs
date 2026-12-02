@@ -19,6 +19,9 @@ public static class Localization
 
     public static bool IsEnglish => Language == "en";
 
+    /// <summary>列表连接符：中文用顿号，英文用逗号加空格。</summary>
+    public static string ListSeparator => IsEnglish ? ", " : "、";
+
     public static void Configure(string? language)
         => Language = string.Equals(language, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "zh";
 
@@ -561,6 +564,7 @@ public static class Localization
         ["需关注 {0}"] = "Attention {0}",
         ["正常 {0}"] = "Normal {0}",
         ["{0} 项警告 · {1} 项注意 · {2} 项正常"] = "{0} warnings · {1} cautions · {2} normal",
+        ["{0} · {1}"] = "{0} · {1}",
         ["{0} 项需关注"] = "{0} need attention",
         ["{0} 项提示"] = "{0} advisories",
         ["{0} 项正常"] = "{0} normal",
@@ -680,6 +684,7 @@ public static class Localization
         ["清除选择"] = "Clear selection",
         ["载入"] = "Load",
         ["保存"] = "Save",
+        ["路径未知"] = "Path unknown",
         ["复制 ID"] = "Copy ID",
         ["应用此项"] = "Apply this item",
         ["恢复最近备份"] = "Restore latest backup",
@@ -906,6 +911,7 @@ public static class Localization
         ["应用推荐项"] = "Apply recommended",
         ["完整诊断"] = "Full diagnostics",
         ["重新读取硬件与优化项状态"] = "Re-read hardware and optimization status",
+        ["重新读取硬件与优化项状态..."] = "Re-reading hardware and optimization status...",
         ["查看全部优化项并手动勾选"] = "View all optimizations and select manually",
         ["只读预演，不写入系统"] = "Read-only preview; writes nothing",
         ["应用全部低风险推荐项，应用前自动备份原值"] =
@@ -945,7 +951,7 @@ public static class Localization
             "Current status and what needs attention.",
         ["切换到英文界面"] = "Switch to English",
         ["界面语言：中文（点击切换到 English）"] =
-            "Language: Chinese (click to switch to English)",
+            "Interface language: English (click for 中文)",
         [" · 最高 {0} Hz"] = " · up to {0} Hz",
         ["{0} GB 显存"] = "{0} GB VRAM",
         ["{0} 项优化 · {1}"] = "{0} optimizations · {1}",
@@ -1082,6 +1088,26 @@ public static class Localization
         ["使用 Windows 11 云母背景"] = "Windows 11 Mica background",
         ["Mica Alt：比云母更深的底色，文字与卡片对比更稳"] = "Mica Alt: deeper base with steadier text and card contrast",
         ["使用系统亚克力与高光层模拟液态玻璃"] = "System acrylic plus highlight layers simulate liquid glass",
+        ["高对比度开启时停用窗口材质"] = "Window materials are off while high contrast is on",
+        ["当前系统不支持云母材质"] = "Mica is not supported on this system",
+        ["当前系统不支持液态玻璃"] = "Liquid glass is not supported on this system",
+        ["已开启：界面改用 Windows 系统色，窗口材质停用。"] =
+            "On: the UI uses Windows system colors and window materials are off.",
+        ["Windows PowerShell 5.1（已弃用）"] = "Windows PowerShell 5.1 (deprecated)",
+        ["界面框架 WinUI 3（Windows App SDK） · 引擎 {0}"] =
+            "UI WinUI 3 (Windows App SDK) · Engine {0}",
+        ["已关闭：数值与列表直接呈现最终状态。"] =
+            "Off: numbers and lists jump straight to their final state.",
+        ["已启用：Dock 图标悬浮放大、按钮按下回弹。"] =
+            "On: dock icons scale on hover and buttons spring back on press.",
+        ["已启用：Windows 的“动画效果”处于关闭状态，本应用的控件反馈仍然生效。"] =
+            "On: Windows animations are off, but this app's control feedback still applies.",
+        ["已关闭界面动效，数值与列表直接跳到最终状态。"] =
+            "UI motion is off; numbers and lists jump straight to their final state.",
+        ["已启用界面动效：Dock 图标悬浮放大、按下回弹与数值滚动。"] =
+            "UI motion is on: dock icons scale on hover, buttons spring back and numbers roll.",
+        ["游戏性能优化中心_v{0}_便携版"] = "GamePerfCenter_v{0}_portable",
+        ["ZIP 压缩包"] = "ZIP archive",
         ["打开 Windows 辅助功能中的对比度设置"] = "Open Windows contrast settings",
 
         // 性能模式守护
@@ -1195,6 +1221,304 @@ public static class Localization
         // 顶栏筛选 / 通用
         ["刷新"] = "Refresh",
         ["全部风险"] = "All risk levels",
+
+        // 提示条：标题与消息成对出现，统一在这里维护
+        ["高对比度已开启"] = "High contrast is on",
+        ["系统不支持该材质"] = "Material not supported",
+        ["材质已切换"] = "Material switched",
+        ["主题已切换"] = "Theme switched",
+        ["当前系统不支持"] = "Not supported on this system",
+        ["动效已更新"] = "Motion updated",
+        ["已复制路径"] = "Path copied",
+        ["已添加"] = "Added",
+        ["已移除"] = "Removed",
+        ["导出完成"] = "Export complete",
+        ["导出失败"] = "Export failed",
+        ["打包完成"] = "Bundle complete",
+        ["打包失败"] = "Bundle failed",
+        ["诊断失败"] = "Diagnostics failed",
+        ["读取失败"] = "Read failed",
+        ["读取备份失败"] = "Could not read backups",
+        ["读取驱动信息失败"] = "Could not read driver info",
+        ["读取游戏库失败"] = "Could not read game library",
+        ["更新检测失败"] = "Update check failed",
+        ["恢复失败"] = "Restore failed",
+        ["保存方案失败"] = "Could not save profile",
+        ["创建还原点失败"] = "Restore point failed",
+        ["无法定位备份"] = "Backup not found",
+        ["无法打开保存对话框"] = "Could not open save dialog",
+        ["无法打开厂商驱动页"] = "Could not open vendor page",
+        ["无法打开启动文件夹"] = "Could not open Startup folder",
+        ["无法打开文件"] = "Could not open file",
+        ["无法打开目录"] = "Could not open folder",
+        ["无法打开任务管理器"] = "Could not open Task Manager",
+        ["无法打开设备管理器"] = "Could not open Device Manager",
+        ["无法打开系统设置"] = "Could not open system settings",
+        ["无法打开主页"] = "Could not open homepage",
+        ["无法管理该设备"] = "Could not manage this device",
+        ["请选择驱动包"] = "Select a driver package",
+        ["需要管理员权限"] = "Administrator rights required",
+        ["驱动操作失败"] = "Driver operation failed",
+        ["Intel 显卡控制中心"] = "Intel Graphics Command Center",
+        ["Intel 驱动支持助手"] = "Intel Driver & Support Assistant",
+        ["诊断报告已生成"] = "Diagnostic report generated",
+        ["诊断包已生成"] = "Diagnostic bundle generated",
+        ["优化引擎没有正常工作"] = "The optimization engine is not working",
+        ["点击“重新连接”会重启引擎。"] = "Click Reconnect to restart the engine.",
+        ["仍失败时，到“运行日志”页查看最近输出。"] =
+            "If it still fails, check the latest output on the Run log page.",
+        ["故障报告生成失败："] = "Could not build the failure report: ",
+
+        ["系统高对比度要求不透明高反差，窗口材质已停用。"] =
+            "High contrast requires opaque, high-contrast surfaces, so window materials are off.",
+        ["已回退为深空材质。"] = "Fell back to Deep Space.",
+        ["云母、云母 Alt 与液态玻璃需要 Windows 11 的系统合成层，已保留当前材质。"] =
+            "Mica, Mica Alt and Liquid Glass need the Windows 11 compositor; the current material was kept.",
+        ["当前材质：{0}。{1}"] = "Current material: {0}. {1}",
+        ["当前主题：{0}。"] = "Current theme: {0}.",
+        ["{0} 已应用。"] = "{0} applied.",
+        ["{0} 项待应用"] = "{0} pending",
+        ["{0} 已交给系统启动。"] = "{0} was handed off to the system to launch.",
+        ["当前 {0} 份备份，未超过保留数量 {1} 份。"] =
+            "There are {0} backups, within the {1} kept.",
+        ["已改为导出到桌面：{0}"] = "Exported to the desktop instead: {0}",
+
+        ["设备信息已过期，请先刷新本地列表。"] = "Device info is stale. Refresh the local list first.",
+        ["该操作需要先选择一个仓库中的驱动包。"] =
+            "Select a driver package from the repository first.",
+        ["驱动操作需要以管理员身份运行。请关闭应用后使用“以管理员身份运行”重新启动。"] =
+            "Driver operations need administrator rights. Close the app, then restart it with Run as administrator.",
+        ["游戏已加入游戏库，可以点击“编辑”保存专属启动方案。"] =
+            "Game added to the library. Click Edit to save a launch profile.",
+        ["无法写入 gui-settings.json，请检查目录权限。"] =
+            "Could not write gui-settings.json. Check folder permissions.",
+        ["便携包已生成，可以直接发送给他人。"] =
+            "Portable bundle created; it can be sent to others as is.",
+        ["报告已保存：{0}"] = "Report saved: {0}",
+        ["诊断包已保存：{0}"] = "Diagnostics bundle saved: {0}",
+
+        // 模型展示文本
+        ["尚未保存方案 · 使用默认启动"] = "No saved profile · launches with defaults",
+        ["已保存方案（默认策略）"] = "Saved profile (default policy)",
+        ["高优先级"] = "High priority",
+        ["高于正常"] = "Above normal",
+        ["仅物理核心"] = "Physical cores only",
+        ["自定义参数"] = "Custom arguments",
+        ["路径失效"] = "Path missing",
+        ["厂商官网"] = "Vendor website",
+        ["驱动版本未知"] = "Driver version unknown",
+        ["日期未知"] = "Date unknown",
+        ["驱动 {0} · {1}"] = "Driver {0} · {1}",
+        ["记录于 {0}"] = "Recorded {0}",
+        ["驱动信息未知"] = "Driver info unknown",
+        ["驱动仓库无匹配包"] = "No matching package in the repository",
+        ["仓库 {0} 包 · 旧版本 {1} · 更新 {2}"] =
+            "Repository: {0} packages · older {1} · updates {2}",
+
+        // 引擎故障对话框
+        ["优化引擎出错了"] = "The optimization engine failed",
+        ["可能的原因"] = "Likely cause",
+        ["可以这样排查"] = "What you can try",
+        ["技术详情"] = "Technical details",
+        ["重新连接"] = "Reconnect",
+        ["复制报告"] = "Copy report",
+        ["报告已复制到剪贴板"] = "Report copied to clipboard",
+        ["复制失败，请打开日志目录手动复制"] =
+            "Copy failed. Open the log folder and copy manually.",
+
+        // 关于页：能力列表与支持作者
+        ["系统级优化"] = "System-level tuning",
+        ["电源计划、GPU 调度、网络与游戏模式等可还原的调优项。"] =
+            "Power plan, GPU scheduling, network and Game Mode — all reversible.",
+        ["游戏专属方案"] = "Per-game profiles",
+        ["为单个游戏保存优先级、亲和性、全屏优化与启动参数。"] =
+            "Save priority, affinity, fullscreen optimization and launch arguments per game.",
+        ["驱动与硬件核查"] = "Driver and hardware checks",
+        ["读取显卡、驱动版本与变更记录，跳转厂商原生工具。"] =
+            "Read GPU, driver versions and change history; jump to vendor tools.",
+        ["诊断与备份"] = "Diagnostics and backups",
+        ["一键诊断、导出报告与诊断包，任何改动都可回滚。"] =
+            "One-click diagnostics, report and bundle export; every change can be rolled back.",
+        ["赞赏码缺失"] = "Support QR code missing",
+        ["未找到赞赏码图片：\n{0}\n\n请确认程序目录中的 support-qr.png 未被删除。"] =
+            "Support QR image not found:\n{0}\n\nMake sure support-qr.png in the program folder was not deleted.",
+        ["知道了"] = "Got it",
+        ["微信 / 支付宝 扫码赞赏 · 完全自愿"] = "WeChat / Alipay · entirely voluntary",
+
+        // 备份与还原
+        ["应用优化后这里会显示本次改动数量与结果。"] =
+            "After applying optimizations, this shows the change count and result.",
+        ["备份文件：--"] = "Backup file: --",
+        ["本次处理 {0} 项，失败 {1} 项"] = "Processed {0}, {1} failed",
+        ["备份文件：{0}"] = "Backup file: {0}",
+        ["未生成"] = "Not created",
+        ["清理旧备份？"] = "Clean up old backups?",
+        ["将删除最早的 {0} 份备份，保留最近 {1} 份。\n\n删除后无法用这些时间点恢复，系统当前设置不受影响。"] =
+            "The oldest {0} backups will be deleted, keeping the most recent {1}.\n\nThese points can no longer be used to restore, but current system settings are unaffected.",
+        ["删除这份备份？"] = "Delete this backup?",
+        ["将删除 {0} 的备份文件。\n\n删除后无法用该时间点恢复，系统当前设置不受影响。"] =
+            "The backup from {0} will be deleted.\n\nThat point can no longer be used to restore, but current system settings are unaffected.",
+        ["恢复这份备份？"] = "Restore this backup?",
+        ["恢复全部改动？"] = "Restore all changes?",
+        ["将按备份记录把所有已应用的优化项恢复为原值。\n\n此操作会影响注册表、服务与电源设置，建议先关闭正在运行的游戏。"] =
+            "All applied optimizations will be restored to their original values from the backup records.\n\nThis affects registry, services and power settings; close any running games first.",
+        ["全部恢复"] = "Restore all",
+        ["创建系统还原点？"] = "Create a system restore point?",
+        ["将通过系统还原点功能记录当前系统状态，通常需要 1-3 分钟。\n\n若系统已关闭保护，可能创建失败。"] =
+            "The current system state will be recorded through System Restore; this usually takes 1-3 minutes.\n\nIf system protection is off, it may fail.",
+        ["创建"] = "Create",
+        ["已删除 {0} 份备份。"] = "Deleted {0} backups.",
+        ["已删除 {0} 份，{1} 份失败，请查看运行日志。"] =
+            "Deleted {0}; {1} failed. Check the runtime log.",
+        ["还原点已创建"] = "Restore point created",
+        ["未能创建还原点"] = "Could not create a restore point",
+        ["系统已记录当前状态。"] = "The current system state has been recorded.",
+        ["成功恢复 {0} 项。"] = "Restored {0} items.",
+        ["成功 {0} 项，失败 {1} 项，请查看运行日志。"] =
+            "Restored {0}; {1} failed. Check the runtime log.",
+
+        // 驱动管理
+        ["共 {0} 个设备 · 驱动包 {1} 个"] = "{0} devices · {1} driver packages",
+        ["扫描于 {0} · {1}"] = "Scanned {0} · {1}",
+        ["Windows Update 检测失败"] = "Windows Update check failed",
+        ["已检测 Windows Update"] = "Windows Update checked",
+        ["未检测 Windows Update"] = "Windows Update not checked",
+        ["选择操作"] = "Choose an action",
+        ["重新绑定当前驱动"] = "Rebind the current driver",
+        ["切换到仓库中的其它驱动包"] = "Switch to another package in the repository",
+        ["清理仓库中的旧驱动包"] = "Clean up old packages in the repository",
+        ["仓库中没有其它可用驱动包"] = "No other packages in the repository",
+        ["选择一个驱动包"] = "Select a driver package",
+        ["{0}\n当前 {1} · {2}"] = "{0}\nCurrent {1} · {2}",
+        ["仓库匹配 {0} 个驱动包，可切换或清理 {1} 个"] =
+            "{0} packages match in the repository; {1} can be switched to or cleaned up",
+        ["切换或清理会让设备短暂重新枚举，屏幕可能闪一下。操作前后会自动恢复被改动的音频静音状态。"] =
+            "Switching or cleaning briefly re-enumerates the device, so the screen may flash. Any changed audio mute state is restored before and after.",
+        ["管理驱动"] = "Manage drivers",
+        ["继续"] = "Continue",
+        ["音频端点 {0} 个，已恢复静音状态 {1} 个。"] =
+            "{0} audio endpoints; mute state restored on {1}.",
+        ["部分设备需要重启后才会完全生效。"] = "Some devices take full effect only after a restart.",
+        ["{0}完成"] = "{0} completed",
+        ["{0}失败"] = "{0} failed",
+        ["正在查询 Windows Update…"] = "Checking Windows Update…",
+        ["正在扫描本机驱动…"] = "Scanning local drivers…",
+        ["正在执行驱动操作..."] = "Running driver operation...",
+        ["有旧驱动包"] = "Old package present",
+        ["切换驱动包？"] = "Switch driver package?",
+        ["清理旧驱动包？"] = "Clean up old driver packages?",
+        ["重新绑定当前驱动？"] = "Rebind the current driver?",
+        ["切换"] = "Switch",
+        ["清理"] = "Clean up",
+        ["重新绑定"] = "Rebind",
+        ["将把“{0}”切换到 {1}\n\n设备会短暂重新枚举，部分驱动需要重启后生效。"] =
+            "Switch “{0}” to {1}\n\nThe device briefly re-enumerates; some drivers take full effect after a restart.",
+        ["将从驱动仓库删除 {0}\n\n此操作不可撤销，但不会删除当前正在使用的驱动包。"] =
+            "Delete {0} from the driver repository.\n\nThis cannot be undone, but the package in use is not removed.",
+        ["将使用当前 INF（{0}）重新绑定“{1}”。\n\n设备会短暂重新枚举，部分驱动需要重启后生效。"] =
+            "Rebind “{1}” using the current INF ({0}).\n\nThe device briefly re-enumerates; some drivers take full effect after a restart.",
+
+        // 游戏库
+        ["全部来源"] = "All sources",
+        ["全部游戏"] = "All games",
+        ["已有方案"] = "With profile",
+        ["未配置方案"] = "No profile",
+        ["请求全屏独占（禁用全屏优化）"] =
+            "Request exclusive fullscreen (disable fullscreen optimizations)",
+        ["为该游戏指定高性能 GPU"] = "Use the high-performance GPU for this game",
+        ["以管理员身份启动"] = "Run as administrator",
+        ["额外启动参数（可选）"] = "Extra launch arguments (optional)",
+        ["CPU 优先级"] = "CPU priority",
+        ["CPU 亲和性"] = "CPU affinity",
+        ["启动参数"] = "Launch arguments",
+        ["方案仅对该游戏生效，可随时在“应用/还原”中恢复系统原值。"] =
+            "The profile only applies to this game; original system values can be restored anytime in Apply / Restore.",
+        ["启动方案 · {0}"] = "Launch profile · {0}",
+        ["保存方案"] = "Save profile",
+        ["保存并应用"] = "Save and apply",
+        ["从游戏库移除"] = "Remove from game library",
+        ["游戏名称（可留空，自动使用文件名）"] =
+            "Game name (optional; defaults to the file name)",
+        ["浏览 exe..."] = "Browse exe...",
+        ["名称"] = "Name",
+        ["可执行文件"] = "Executable",
+        ["Steam / Epic / WeGame 游戏会自动扫描，无需手动添加。"] =
+            "Steam, Epic and WeGame games are scanned automatically; no manual adding needed.",
+        ["添加"] = "Add",
+        ["仅移除“{0}”的库条目与启动方案，不会删除游戏文件。\n\n确定继续吗？"] =
+            "Only the library entry and launch profile for “{0}” will be removed; game files are untouched.\n\nContinue?",
+        ["移除"] = "Remove",
+        ["未命名游戏"] = "Unnamed game",
+        ["未记录可执行文件路径"] = "No executable path recorded",
+        ["{0} / {1} 个游戏"] = "{0} / {1} games",
+        ["正在读取游戏库"] = "Reading the game library",
+        ["没有匹配的游戏"] = "No matching games",
+        ["正在扫描 Steam / Epic / WeGame / Xbox 安装目录，通常需要几秒。"] =
+            "Scanning Steam, Epic, WeGame and Xbox install folders; this usually takes a few seconds.",
+        ["换个关键词或筛选条件，或点“重新扫描”。"] =
+            "Try another keyword or filter, or click Rescan.",
+        ["正在读取游戏库..."] = "Reading game library...",
+        ["正在扫描游戏库..."] = "Scanning game library...",
+        ["点击「编辑方案」调整 CPU 优先级、亲和性、全屏与启动参数。"] =
+            "Click Edit profile to adjust CPU priority, affinity, fullscreen and launch arguments.",
+        ["点击「编辑方案」为该游戏单独设置亲和性、优先级与启动参数。"] =
+            "Click Edit profile to set affinity, priority and launch arguments for this game.",
+        ["高"] = "High",
+        ["全部核心"] = "All cores",
+        ["开启"] = "On",
+        ["默认"] = "Default",
+        ["启动参数：无"] = "Launch arguments: none",
+        ["启动参数：{0}"] = "Launch arguments: {0}",
+        ["当前方案：{0}"] = "Current profile: {0}",
+        ["尚未保存方案，当前使用默认启动策略。"] =
+            "No profile saved; the default launch policy is in use.",
+        ["默认（不调整）"] = "Default (no change)",
+        ["仅物理核心（每核保留 1 线程）"] = "Physical cores only (one thread per core)",
+        ["本机 {0} 核 {1} 线程：每个物理核心只保留一个线程。可能改善调度，也可能降低多线程性能。"] =
+            "This PC has {0} cores and {1} threads: keep one thread per physical core. May improve scheduling or hurt multi-threaded performance.",
+        ["本机 {0} 核 {1} 线程，没有超线程；此选项不会改变核心数量，建议保持“全部核心”。"] =
+            "This PC has {0} cores and {1} threads without SMT; this option does not change the core count, so keep All cores.",
+        ["{0} 的方案已保存并应用到系统。"] = "The profile for {0} was saved and applied.",
+        ["{0} 的方案已保存，点击“启动”时自动生效。"] =
+            "{0} profile saved; it takes effect when you click Launch.",
+        [@"例如 D:\Games\MyGame\MyGame.exe"] = @"e.g. D:\Games\MyGame\MyGame.exe",
+        ["无法打开文件对话框：{0}\n可以手动粘贴完整路径。"] =
+            "Could not open the file dialog: {0}\nYou can paste the full path manually.",
+        ["请填写或选择游戏 exe 路径。"] = "Enter or select the game's exe path.",
+        ["找不到文件：{0}\n如果游戏位于映射网络驱动器，请改用完整的 UNC 路径。"] =
+            "File not found: {0}\nIf the game is on a mapped network drive, use the full UNC path instead.",
+        ["添加失败：{0}"] = "Add failed: {0}",
+        ["{0} 已从游戏库移除。"] = "{0} was removed from the game library.",
+
+        // 运行日志
+        ["{0} KB · 更新于 {1}"] = "{0} KB · updated {1}",
+        ["每 3 秒刷新"] = "Refreshes every 3 seconds",
+        ["已暂停自动刷新"] = "Auto-refresh paused",
+        ["读取日志失败：{0}"] = "Could not read the log: {0}",
+        ["清理运行日志？"] = "Clear the runtime log?",
+        ["将删除 data 目录下的 winui.log 与 winui.log.1，清理后无法恢复。备份、游戏库与优化记录不受影响。"] =
+            "This deletes winui.log and winui.log.1 in the data folder and cannot be undone. Backups, the game library and optimization records are unaffected.",
+        ["清理失败：日志文件可能被占用，请稍后重试"] =
+            "Cleanup failed: the log file may be in use. Try again later.",
+        ["日志已清理 · 新的记录会自动写入"] =
+            "Log cleared · new entries will be written automatically",
+        ["当前视图没有内容可复制"] = "Nothing to copy in the current view",
+        ["已复制当前筛选视图"] = "Copied the filtered view",
+        ["日志已复制到剪贴板"] = "Log copied to clipboard",
+        ["复制失败：{0}"] = "Copy failed: {0}",
+        ["暂无日志。执行优化、恢复或诊断后会在此显示引擎输出。"] =
+            "No log yet. Engine output appears here after optimizations, restores or diagnostics.",
+        ["没有匹配当前筛选的日志行。换个关键词或关闭“仅看失败”。"] =
+            "No log lines match the current filter. Try another keyword or turn off Failures only.",
+        ["日志文件尚未生成"] = "The log file has not been created yet",
+        ["显示 {0} / {1} 行"] = "Showing {0} / {1} lines",
+        ["共 {0} 行"] = "{0} lines",
+
+        // 设置页导出状态
+        ["游戏性能优化中心 v{0}"] = "Game Performance Center v{0}",
+        ["正在导出，请稍候…"] = "Exporting, please wait…",
+        ["已导出 {0} 个文件（{1} MB）：{2}"] = "Exported {0} files ({1} MB): {2}",
+        ["导出失败：{0}"] = "Export failed: {0}",
     };
 
     // 必须在英文表之后初始化：静态字段按声明顺序执行。

@@ -35,7 +35,9 @@ public sealed partial class DriverPage : Page, IThemeAware
 
     private async Task LoadAsync(bool includeUpdates, bool force)
     {
-        SetBusy(true, includeUpdates ? "正在查询 Windows Update…" : "正在扫描本机驱动…");
+        SetBusy(true, includeUpdates
+            ? Localization.T("正在查询 Windows Update…")
+            : Localization.T("正在扫描本机驱动…"));
         try
         {
             var inventory = await Task.Run(() =>
@@ -86,7 +88,8 @@ public sealed partial class DriverPage : Page, IThemeAware
         StatUpdates.Text = summary.UpdateCount.ToString();
         StatIssues.Text = summary.IssueCount.ToString();
         StatPackages.Text = summary.PackageCount.ToString();
-        DeviceCountText.Text = $"共 {summary.DeviceCount} 个设备 · 驱动包 {summary.PackageCount} 个";
+        DeviceCountText.Text = Localization.F("共 {0} 个设备 · 驱动包 {1} 个",
+            summary.DeviceCount, summary.PackageCount);
 
         var categories = summary.CategoryCounts
             .Where(pair => pair.Key != "全部")
@@ -94,9 +97,12 @@ public sealed partial class DriverPage : Page, IThemeAware
         CategoryText.Text = string.Join(" · ", categories);
 
         var wuState = inventory.UpdateError is not null
-            ? "Windows Update 检测失败"
-            : inventory.WuChecked ? "已检测 Windows Update" : "未检测 Windows Update";
-        ScanTimeText.Text = $"扫描于 {inventory.ScannedAt:yyyy/M/d HH:mm:ss} · {wuState}";
+            ? Localization.T("Windows Update 检测失败")
+            : inventory.WuChecked
+                ? Localization.T("已检测 Windows Update")
+                : Localization.T("未检测 Windows Update");
+        ScanTimeText.Text = Localization.F("扫描于 {0} · {1}",
+            inventory.ScannedAt.ToString("yyyy/M/d HH:mm:ss"), wuState);
     }
 
     private static DriverInventoryRow ToRow(DriverDeviceInfo device)
@@ -109,7 +115,7 @@ public sealed partial class DriverPage : Page, IThemeAware
             : "green";
         var status = !device.StatusOk
             ? device.StatusText
-            : device.OldCount > 0 ? "有旧驱动包" : "正常";
+            : device.OldCount > 0 ? Localization.T("有旧驱动包") : Localization.T("正常");
 
         return new DriverInventoryRow
         {
@@ -203,31 +209,35 @@ public sealed partial class DriverPage : Page, IThemeAware
             .ThenByDescending(package => package.Version)
             .ToList();
 
-        var actions = new RadioButtons { Header = "选择操作" };
-        actions.Items.Add("重新绑定当前驱动");
-        actions.Items.Add("切换到仓库中的其它驱动包");
-        actions.Items.Add("清理仓库中的旧驱动包");
+        var actions = new RadioButtons { Header = Localization.T("选择操作") };
+        actions.Items.Add(Localization.T("重新绑定当前驱动"));
+        actions.Items.Add(Localization.T("切换到仓库中的其它驱动包"));
+        actions.Items.Add(Localization.T("清理仓库中的旧驱动包"));
         actions.SelectedIndex = 0;
 
         var packages = new ComboBox
         {
-            Header = "驱动包",
+            Header = Localization.T("驱动包"),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             IsEnabled = false,
-            PlaceholderText = candidates.Count == 0 ? "仓库中没有其它可用驱动包" : "选择一个驱动包"
+            PlaceholderText = candidates.Count == 0
+                ? Localization.T("仓库中没有其它可用驱动包")
+                : Localization.T("选择一个驱动包")
         };
         foreach (var package in candidates) packages.Items.Add(PackageLabel(package));
 
         var summary = new TextBlock
         {
-            Text = $"{row.Name}\n当前 {ValueOrUnknown(row.Version)} · {ValueOrUnknown(row.InfName)}" +
-                   $"\n仓库匹配 {device.Packages.Count} 个驱动包，可切换或清理 {candidates.Count} 个",
+            Text = Localization.F("{0}\n当前 {1} · {2}",
+                       row.Name, ValueOrUnknown(row.Version), ValueOrUnknown(row.InfName)) +
+                   "\n" + Localization.F("仓库匹配 {0} 个驱动包，可切换或清理 {1} 个",
+                       device.Packages.Count, candidates.Count),
             TextWrapping = TextWrapping.Wrap,
             LineHeight = 21
         };
         var note = new TextBlock
         {
-            Text = "切换或清理会让设备短暂重新枚举，屏幕可能闪一下。操作前后会自动恢复被改动的音频静音状态。",
+            Text = Localization.T("切换或清理会让设备短暂重新枚举，屏幕可能闪一下。操作前后会自动恢复被改动的音频静音状态。"),
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
             Opacity = 0.75
@@ -248,10 +258,10 @@ public sealed partial class DriverPage : Page, IThemeAware
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "管理驱动",
+            Title = Localization.T("管理驱动"),
             Content = new ScrollViewer { Content = panel, MaxHeight = 460, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
-            PrimaryButtonText = "继续",
-            CloseButtonText = "取消",
+            PrimaryButtonText = Localization.T("继续"),
+            CloseButtonText = Localization.T("取消"),
             DefaultButton = ContentDialogButton.Primary
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
@@ -269,15 +279,18 @@ public sealed partial class DriverPage : Page, IThemeAware
 
         var (title, message, primary, destructive) = action switch
         {
-            1 => ("切换驱动包？",
-                $"将把“{device.Name}”切换到 {PackageLabel(selected!)}\n\n设备会短暂重新枚举，部分驱动需要重启后生效。",
-                "切换", false),
-            2 => ("清理旧驱动包？",
-                $"将从驱动仓库删除 {PackageLabel(selected!)}\n\n此操作不可撤销，但不会删除当前正在使用的驱动包。",
-                "清理", true),
-            _ => ("重新绑定当前驱动？",
-                $"将使用当前 INF（{ValueOrUnknown(device.InfName)}）重新绑定“{device.Name}”。\n\n设备会短暂重新枚举，部分驱动需要重启后生效。",
-                "重新绑定", false)
+            1 => (Localization.T("切换驱动包？"),
+                Localization.F("将把“{0}”切换到 {1}\n\n设备会短暂重新枚举，部分驱动需要重启后生效。",
+                    device.Name, PackageLabel(selected!)),
+                Localization.T("切换"), false),
+            2 => (Localization.T("清理旧驱动包？"),
+                Localization.F("将从驱动仓库删除 {0}\n\n此操作不可撤销，但不会删除当前正在使用的驱动包。",
+                    PackageLabel(selected!)),
+                Localization.T("清理"), true),
+            _ => (Localization.T("重新绑定当前驱动？"),
+                Localization.F("将使用当前 INF（{0}）重新绑定“{1}”。\n\n设备会短暂重新枚举，部分驱动需要重启后生效。",
+                    ValueOrUnknown(device.InfName), device.Name),
+                Localization.T("重新绑定"), false)
         };
 
         if (!await ConfirmAsync(title, message, primary,
@@ -292,7 +305,7 @@ public sealed partial class DriverPage : Page, IThemeAware
         }
 
         _operationBusy = true;
-        SetBusy(true, "正在执行驱动操作...");
+        SetBusy(true, Localization.T("正在执行驱动操作..."));
         try
         {
             var options = new DriverOperationOptions();
@@ -305,11 +318,15 @@ public sealed partial class DriverPage : Page, IThemeAware
 
             var text = result.Message;
             if (result.AudioEndpoints > 0)
-                text += $"\n音频端点 {result.AudioEndpoints} 个，已恢复静音状态 {result.AudioRestored} 个。";
+                text += "\n" + Localization.F("音频端点 {0} 个，已恢复静音状态 {1} 个。",
+                    result.AudioEndpoints, result.AudioRestored);
             if (result.RebootRecommended && result.Ok)
-                text += "\n部分设备需要重启后才会完全生效。";
+                text += "\n" + Localization.T("部分设备需要重启后才会完全生效。");
 
-            ShowInfo(result.Ok ? result.Action + "完成" : result.Action + "失败", text,
+            ShowInfo(result.Ok
+                    ? Localization.F("{0}完成", Localization.T(result.Action))
+                    : Localization.F("{0}失败", Localization.T(result.Action)),
+                text,
                 result.Ok ? InfoBarSeverity.Success : InfoBarSeverity.Error);
         }
         catch (Exception ex)
@@ -329,7 +346,7 @@ public sealed partial class DriverPage : Page, IThemeAware
         $"{package.PublishedName} · {ValueOrUnknown(package.Version)} · {ValueOrUnknown(package.Date)}";
 
     private static string ValueOrUnknown(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? "未知" : value;
+        string.IsNullOrWhiteSpace(value) ? Localization.T("未知") : value;
 
     private async Task<bool> ConfirmAsync(string title, string message, string primary,
         ContentDialogButton defaultButton)
@@ -340,7 +357,7 @@ public sealed partial class DriverPage : Page, IThemeAware
             Title = title,
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, LineHeight = 22 },
             PrimaryButtonText = primary,
-            CloseButtonText = "取消",
+            CloseButtonText = Localization.T("取消"),
             DefaultButton = defaultButton
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary;

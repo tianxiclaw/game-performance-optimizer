@@ -98,7 +98,7 @@ public sealed partial class MainWindow
         PendingButton.IsEnabled = pending > 0;
         AutomationProperties.SetName(PendingButton, Localization.F("待优化项：{0}", pending));
         DrawerPendingText.Text = pending > 0
-            ? (Localization.IsEnglish ? $"{pending} to apply" : $"{pending} 项待应用")
+            ? Localization.F("{0} 项待应用", pending)
             : Localization.T("暂无待应用项");
         DrawerPendingButton.Visibility = pending > 0 ? Visibility.Visible : Visibility.Collapsed;
 

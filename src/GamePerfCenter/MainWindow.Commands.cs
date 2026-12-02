@@ -239,7 +239,9 @@ public sealed partial class MainWindow
             var ok = !result.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
             var message = result.TryGetProperty("Message", out var msg) ? msg.ToString() : "";
             ShowInfo(ok ? "已启动" : "启动失败",
-                string.IsNullOrEmpty(message) ? (game.Name ?? "游戏") + " 已交给系统启动。" : message,
+                string.IsNullOrEmpty(message)
+                    ? Localization.F("{0} 已交给系统启动。", game.Name ?? Localization.T("游戏"))
+                    : message,
                 ok ? InfoBarSeverity.Success : InfoBarSeverity.Error);
         }
         catch (Exception ex)
