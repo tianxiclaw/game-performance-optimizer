@@ -520,6 +520,8 @@ public static class Localization
         ["恢复"] = "Restore",
         ["调用系统还原点功能，耗时较长"] = "Uses Windows System Restore; can take a while",
         ["把所有已记录项目恢复为原值"] = "Restore every recorded item to its original value",
+        ["将把 {0} 的 {1} 条记录恢复为原值。\n\n部分项目可能需要重启后生效。"] =
+            "Will restore the {1} record(s) from {0} to their original values.\n\nSome items may need a reboot.",
         ["在资源管理器中选中该备份文件夹"] = "Select this backup folder in Explorer",
         ["把该时间点记录的原值写回系统"] = "Write the original values from this backup back to the system",
         ["清理旧备份"] = "Clean up old backups",
@@ -835,6 +837,7 @@ public static class Localization
         ["将应用 {0} 项低风险优化。\n\n应用前会自动生成 JSON 原值备份与 .reg 快照，可在「备份还原」中撤销。"] =
             "Will apply {0} low-risk optimization(s).\n\nOriginal values and a .reg snapshot are backed up first; undo in Backups.",
         ["备份：{0}"] = "Backup: {0}",
+        ["{0} 条记录"] = "{0} records",
         [".reg 快照：{0}"] = ".reg snapshot: {0}",
         ["已创建系统还原点。"] = "System restore point created.",
         ["还原点未创建：{0}"] = "Restore point not created: {0}",

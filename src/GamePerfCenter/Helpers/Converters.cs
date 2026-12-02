@@ -144,6 +144,15 @@ public sealed class FileSizeConverter : IValueConverter
         => throw new NotSupportedException();
 }
 
+public sealed class RecordsCountConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, string language)
+        => Localization.F("{0} 条记录", value is null ? 0 : System.Convert.ToInt32(value));
+
+    public object ConvertBack(object value, Type targetType, object parameter, string language)
+        => throw new NotSupportedException();
+}
+
 public sealed class BoolToGlyphConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)

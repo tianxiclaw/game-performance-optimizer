@@ -20,6 +20,7 @@
             <helpers:NullToVisibilityConverter x:Key="NullVisible" />
             <helpers:InverseNullToVisibilityConverter x:Key="InverseNullVisible" />
             <helpers:FileSizeConverter x:Key="FileSize" />
+            <helpers:RecordsCountConverter x:Key="RecordsCount" />
             <helpers:BoolToGlyphConverter x:Key="BoolGlyph" />
         </ResourceDictionary>
     </Application.Resources>

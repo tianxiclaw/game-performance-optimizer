@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Text.Json;
+using GamePerfCenter.Core.Models;
 using GamePerfCenter.Helpers;
 using GamePerfCenter.Models;
 using GamePerfCenter.Services;
@@ -13,7 +14,7 @@ public sealed partial class BackupPage : Page, IThemeAware
 {
     private static int KeepBackups =>
         GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(App.Services.Settings.BackupKeep);
-    private readonly ObservableCollection<BackupInfo> _backups = new();
+    private readonly ObservableCollection<OptimizationBackupInfo> _backups = new();
     private bool _loaded;
 
     public BackupPage()
@@ -94,7 +95,7 @@ public sealed partial class BackupPage : Page, IThemeAware
 
     private async void Delete_Click(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is not BackupInfo backup) return;
+        if (((FrameworkElement)sender).DataContext is not OptimizationBackupInfo backup) return;
         if (!await ConfirmAsync("删除这份备份？",
                 $"将删除 {backup.Time} 的备份文件。\n\n删除后无法用该时间点恢复，系统当前设置不受影响。",
                 "删除", "取消", ContentDialogButton.Close))
@@ -103,7 +104,7 @@ public sealed partial class BackupPage : Page, IThemeAware
         await DeleteBackupsAsync(new[] { backup });
     }
 
-    private async Task DeleteBackupsAsync(IReadOnlyList<BackupInfo> backups)
+    private async Task DeleteBackupsAsync(IReadOnlyList<OptimizationBackupInfo> backups)
     {
         var deleted = 0;
         foreach (var backup in backups)
@@ -132,7 +133,7 @@ public sealed partial class BackupPage : Page, IThemeAware
 
     private void Reveal_Click(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is not BackupInfo backup) return;
+        if (((FrameworkElement)sender).DataContext is not OptimizationBackupInfo backup) return;
         try
         {
             if (!string.IsNullOrEmpty(backup.Path) && File.Exists(backup.Path))
@@ -148,9 +149,10 @@ public sealed partial class BackupPage : Page, IThemeAware
 
     private async void Restore_Click(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is not BackupInfo backup) return;
+        if (((FrameworkElement)sender).DataContext is not OptimizationBackupInfo backup) return;
         if (!await ConfirmAsync("恢复这份备份？",
-                $"将把 {backup.Time} 的 {backup.RecordsText} 恢复为原值。\n\n部分项目可能需要重启后生效。",
+                Localization.F("将把 {0} 的 {1} 条记录恢复为原值。\n\n部分项目可能需要重启后生效。",
+                    backup.Time, backup.Records),
                 "恢复", "取消", ContentDialogButton.Close))
             return;
 

@@ -24,8 +24,8 @@ public sealed class SnapshotInfo
     public List<string> Nics { get; set; } = new();
     public List<ItemInfo> Items { get; set; } = new();
     public SummaryInfo Summary { get; set; } = new();
-    public PendingRebootInfo? PendingReboot { get; set; }
-    public PendingStateInfo? LastApply { get; set; }
+    public OptimizationPendingReboot? PendingReboot { get; set; }
+    public OptimizationPendingState? LastApply { get; set; }
     public List<DiagEntry> Diagnostics { get; set; } = new();
 }
 
@@ -226,28 +226,6 @@ public sealed class SummaryInfo
     public int Actionable => Pending + Checking;
 }
 
-public sealed class PendingRebootInfo
-{
-    public bool Pending { get; set; }
-    public List<string> Reasons { get; set; } = new();
-}
-
-public sealed class PendingStateInfo
-{
-    public string? Time { get; set; }
-    public List<PendingItemInfo> Items { get; set; } = new();
-    public List<OptimizationError> Errors { get; set; } = new();
-    public string? Backup { get; set; }
-    public bool Checked { get; set; }
-    public string? Result { get; set; }
-}
-
-public sealed class PendingItemInfo
-{
-    public string? Id { get; set; }
-    public string? Name { get; set; }
-}
-
 public sealed class DiagEntry
 {
     public string? Group { get; set; }
@@ -265,18 +243,6 @@ public sealed class ProfileInfo
     public string? Name { get; set; }
     public bool Builtin { get; set; }
     public List<string> Ids { get; set; } = new();
-}
-
-public sealed class BackupInfo
-{
-    public string? Name { get; set; }
-    public string? Path { get; set; }
-    public string? Time { get; set; }
-    public long Size { get; set; }
-    public int Records { get; set; }
-
-    [JsonIgnore]
-    public string RecordsText => $"{Records} 条记录";
 }
 
 public sealed partial class GameInfo

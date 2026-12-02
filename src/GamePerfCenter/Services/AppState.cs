@@ -283,14 +283,8 @@ public sealed class AppState
         finally { SetBusy(false, null); Changed?.Invoke(); }
     }
 
-    public async Task<List<BackupInfo>> GetBackupsAsync(CancellationToken ct = default)
-    {
-        var list = await Task.Run(() => _execution.GetBackups(), ct);
-        return list.Select(b => new BackupInfo
-        {
-            Name = b.Name, Path = b.Path, Time = b.Time, Size = b.Size, Records = b.Records
-        }).ToList();
-    }
+    public Task<List<OptimizationBackupInfo>> GetBackupsAsync(CancellationToken ct = default)
+        => Task.Run(() => _execution.GetBackups(), ct);
 
     /// <summary>删除一份备份文件；返回 false 表示路径不在备份目录或文件无法删除。</summary>
     public Task<bool> DeleteBackupAsync(string path, CancellationToken ct = default)
