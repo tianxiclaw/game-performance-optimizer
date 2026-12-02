@@ -862,22 +862,11 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
             var result = await App.Services.State.ApplyAsync(ids, dryRun);
             if (dryRun)
             {
-                await ShowPreviewAsync(result);
+                await ApplyPreviewDialog.ShowAsync(XamlRoot, result);
             }
             else
             {
-                var msg = Localization.F("成功 {0} 项 · 失败 {1} 项", result.Ok, result.Fail);
-                if (!string.IsNullOrWhiteSpace(result.Backup)) msg += "\n" + Localization.F("备份：{0}", result.Backup);
-                if (result.Verifications.Count > 0)
-                {
-                    var verified = result.Verifications.Count(v => v.Ok);
-                    msg += "\n" + Localization.F("回读校验：{0}/{1} 项一致",
-                        verified, result.Verifications.Count);
-                    if (result.Verifications.FirstOrDefault(v => !v.Ok) is { } mismatch)
-                        msg += "\n" + Localization.F("回读不一致：{0}（期望 {1}，实际 {2}）",
-                            mismatch.Name ?? mismatch.Id ?? "", mismatch.Expected ?? "", mismatch.Actual ?? "");
-                }
-                ShowAction(result.Fail == 0 ? "优化已应用" : "部分项目失败", msg,
+                ShowAction(result.Fail == 0 ? "优化已应用" : "部分项目失败", ApplyOutcome.Message(result),
                     result.Fail == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
                 await App.Services.State.EnsureSnapshotAsync(force: true);
             }
@@ -886,56 +875,6 @@ public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
         {
             ShowAction("操作失败", ex.Message, InfoBarSeverity.Error);
         }
-    }
-
-    private async Task ShowPreviewAsync(ApplyResult result)
-    {
-        var panel = new StackPanel { Spacing = 10 };
-        if (result.Preview.Count == 0)
-        {
-            panel.Children.Add(new TextBlock
-            {
-                Text = Localization.T("所选项目均已处于推荐值，无需变更。"),
-                TextWrapping = TextWrapping.Wrap
-            });
-        }
-        else
-        {
-            panel.Children.Add(new TextBlock
-            {
-                Text = Localization.F("共 {0} 项将发生变更（预览不会写入系统）：", result.Preview.Count),
-                TextWrapping = TextWrapping.Wrap,
-                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
-            });
-            foreach (var item in result.Preview)
-            {
-                var row = new StackPanel { Spacing = 2, Margin = new Thickness(0, 2, 0, 6) };
-                row.Children.Add(new TextBlock { Text = item.Name, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-                row.Children.Add(new TextBlock
-                {
-                    Text = Localization.F(item.NeedsReboot
-                            ? "当前：{0}  →  目标：{1}  · 需重启"
-                            : "当前：{0}  →  目标：{1}", item.Current, item.Target),
-                    Opacity = 0.78,
-                    FontSize = 12.5,
-                    TextWrapping = TextWrapping.Wrap
-                });
-                panel.Children.Add(row);
-            }
-        }
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = Localization.T("变更预览"),
-            Content = new ScrollViewer
-            {
-                Content = panel,
-                MaxHeight = 460,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-            },
-            CloseButtonText = Localization.T("关闭")
-        };
-        await dialog.ShowAsync();
     }
 
     private void ShowAction(string title, string message, InfoBarSeverity severity)

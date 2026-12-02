@@ -229,8 +229,8 @@ public sealed class AppState
         MergeItems(Snapshot.Items);
     }
 
-    public async Task<ApplyResult> ApplyAsync(IEnumerable<string> ids, bool dryRun, bool restorePoint = false,
-        CancellationToken ct = default)
+    public async Task<OptimizationApplyResult> ApplyAsync(IEnumerable<string> ids, bool dryRun,
+        bool restorePoint = false, CancellationToken ct = default)
     {
         var list = ids.Distinct().ToArray();
         // 标准用户模式只允许预览；写入注册表/服务前给出明确原因，而不是让底层命令零散报错。
@@ -258,8 +258,7 @@ public sealed class AppState
             }
 
             var options = new OptimizationApplyOptions { DryRun = dryRun, RestorePoint = restorePoint };
-            var core = await Task.Run(() => _execution.Apply(catalog, list, options), ct);
-            var result = MapApply(core);
+            var result = await Task.Run(() => _execution.Apply(catalog, list, options), ct);
             AppLog.Write($"Core 应用完成: 成功 {result.Ok} 项, 失败 {result.Fail} 项");
 
             LastError = null;
@@ -283,41 +282,6 @@ public sealed class AppState
         }
         finally { SetBusy(false, null); Changed?.Invoke(); }
     }
-
-    private static ApplyResult MapApply(OptimizationApplyResult source) => new()
-    {
-        Ok = source.Ok,
-        Fail = source.Fail,
-        DryRun = source.DryRun,
-        Backup = source.Backup,
-        RegDir = source.RegDir,
-        Preview = source.Preview.Select(p => new PreviewItem
-        {
-            Id = p.Id,
-            Name = p.Name,
-            Cat = p.Cat,
-            Current = p.Current,
-            Target = p.Target,
-            Risk = p.Risk,
-            NeedsReboot = p.NeedsReboot
-        }).ToList(),
-        Errors = source.Errors.Select(e => new ApplyError
-        {
-            Id = e.Id,
-            Name = e.Name,
-            Message = e.Message,
-            Stage = e.Stage
-        }).ToList(),
-        Verifications = source.Verifications.Select(v => new VerificationItem
-        {
-            Id = v.Id,
-            Name = v.Name,
-            Kind = v.Kind,
-            Ok = v.Ok,
-            Expected = v.Expected,
-            Actual = v.Actual
-        }).ToList()
-    };
 
     public async Task<List<BackupInfo>> GetBackupsAsync(CancellationToken ct = default)
     {

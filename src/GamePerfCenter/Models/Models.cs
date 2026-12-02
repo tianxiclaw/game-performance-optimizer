@@ -236,7 +236,7 @@ public sealed class PendingStateInfo
 {
     public string? Time { get; set; }
     public List<PendingItemInfo> Items { get; set; } = new();
-    public List<ApplyError> Errors { get; set; } = new();
+    public List<OptimizationError> Errors { get; set; } = new();
     public string? Backup { get; set; }
     public bool Checked { get; set; }
     public string? Result { get; set; }
@@ -258,49 +258,6 @@ public sealed class DiagEntry
 
     [JsonIgnore]
     public string LevelText => Localization.T(DiagnosticLevel.TextKey(Level));
-}
-
-public sealed class ApplyResult
-{
-    public int Ok { get; set; }
-    public int Fail { get; set; }
-    public List<PreviewItem> Preview { get; set; } = new();
-    public List<ApplyError> Errors { get; set; } = new();
-    public List<VerificationItem> Verifications { get; set; } = new();
-    public string? Backup { get; set; }
-    public string? RegDir { get; set; }
-    public JsonElement RestorePoint { get; set; }
-    public bool DryRun { get; set; }
-}
-
-/// <summary>回读证据：写入后读到的实际值与期望值。</summary>
-public sealed class VerificationItem
-{
-    public string? Id { get; set; }
-    public string? Name { get; set; }
-    public string? Kind { get; set; }
-    public bool Ok { get; set; }
-    public string? Expected { get; set; }
-    public string? Actual { get; set; }
-}
-
-public sealed class PreviewItem
-{
-    public string? Id { get; set; }
-    public string? Name { get; set; }
-    public string? Cat { get; set; }
-    public string? Current { get; set; }
-    public string? Target { get; set; }
-    public string? Risk { get; set; }
-    public bool NeedsReboot { get; set; }
-}
-
-public sealed class ApplyError
-{
-    public string? Id { get; set; }
-    public string? Name { get; set; }
-    public string? Message { get; set; }
-    public string? Stage { get; set; }
 }
 
 public sealed class ProfileInfo

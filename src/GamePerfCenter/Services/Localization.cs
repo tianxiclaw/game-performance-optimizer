@@ -835,6 +835,9 @@ public static class Localization
         ["将应用 {0} 项低风险优化。\n\n应用前会自动生成 JSON 原值备份与 .reg 快照，可在「备份还原」中撤销。"] =
             "Will apply {0} low-risk optimization(s).\n\nOriginal values and a .reg snapshot are backed up first; undo in Backups.",
         ["备份：{0}"] = "Backup: {0}",
+        [".reg 快照：{0}"] = ".reg snapshot: {0}",
+        ["已创建系统还原点。"] = "System restore point created.",
+        ["还原点未创建：{0}"] = "Restore point not created: {0}",
         ["GPU 采样"] = "GPU sampling",
         ["实时负载、优化进度与硬件状态。"] = "Live load, optimization progress and hardware status.",
         ["系统等待重启"] = "Restart pending",
