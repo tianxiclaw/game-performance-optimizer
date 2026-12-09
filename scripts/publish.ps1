@@ -11,6 +11,7 @@
     - 只发布 WinUI 3 主程序；旧版 WinForms 入口已归档，不再随包分发
     - CLI 以单文件方式发布，附带引擎脚本
     - 生成 SHA256.txt；可选调用 signtool 对主程序签名
+    - 默认同时编译 Inno Setup 安装包（需要 Inno Setup 6.3+），可用 -SkipInstaller 跳过
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1
@@ -36,6 +37,7 @@ param(
     [switch]$SkipCli,
     [switch]$SkipTests,
     [switch]$SkipUiSmoke,
+    [switch]$SkipInstaller,
     [switch]$NoZip,
     [switch]$Force,
     [switch]$Sign,
@@ -75,6 +77,24 @@ function Resolve-SignTool {
         if ($candidate) { return $candidate }
     }
     throw '找不到 signtool.exe，请安装 Windows SDK 或把 signtool 加入 PATH。'
+}
+
+function Resolve-Iscc {
+    if ($env:INNO_SETUP_ISCC -and (Test-Path -LiteralPath $env:INNO_SETUP_ISCC)) {
+        return $env:INNO_SETUP_ISCC
+    }
+    $command = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+        (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')
+    )
+    foreach ($candidate in $candidates) {
+        if ($candidate -and (Test-Path -LiteralPath $candidate)) { return $candidate }
+    }
+    return $null
 }
 
 function Assert-Signature([string]$File) {
@@ -381,6 +401,32 @@ if (-not $SkipWinUI) {
         Write-Ok "最新：$latestZip（硬链接）"
     }
 
+    if (-not $SkipInstaller) {
+        $iscc = Resolve-Iscc
+        if (-not $iscc) {
+            Write-Host '    未找到 Inno Setup（ISCC.exe），跳过安装器编译。安装后自动生效：winget install JRSoftware.InnoSetup' -ForegroundColor Yellow
+        } else {
+            $issName = if ($Runtime -eq 'win-arm64') { 'GamePerfCenter-arm64.iss' } else { 'GamePerfCenter.iss' }
+            $issPath = Join-Path (Join-Path $repo 'installer') $issName
+            $setupName = if ($Runtime -eq 'win-arm64') { "GamePerfCenter_v${Version}_arm64_setup.exe" } else { "GamePerfCenter_v${Version}_setup.exe" }
+            $setupPath = Join-Path $dist $setupName
+            if ((Test-Path -LiteralPath $setupPath) -and -not $Force) {
+                throw "安装包已存在：$setupPath。确认要覆盖时加 -Force。"
+            }
+            Write-Step "编译安装器（$Runtime）"
+            & $iscc $issPath /Qp
+            if ($LASTEXITCODE -ne 0) { throw "安装器编译失败，退出码 $LASTEXITCODE。" }
+            if (-not (Test-Path -LiteralPath $setupPath)) { throw "安装器编译完成但未找到产物：$setupPath" }
+            $setupDest = Join-Path $OutputDir $setupName
+            Copy-Item -LiteralPath $setupPath -Destination $setupDest -Force
+            if ($Sign) { Invoke-SignTool (Resolve-SignTool) $setupDest }
+            $installerPath = $setupDest
+            Write-Ok "$setupDest ($([math]::Round((Get-Item -LiteralPath $setupDest).Length / 1MB, 1)) MB)"
+        }
+    } else {
+        Write-Host '    已跳过安装器编译（-SkipInstaller）' -ForegroundColor Yellow
+    }
+
     # 桌面快捷方式指向稳定安装目录，复用安装脚本同步程序文件并修正快捷方式。
     Write-Step '同步本地程序目录'
     & (Join-Path $PSScriptRoot 'install-local.ps1') -Source $stage | ForEach-Object { Write-Ok $_ }
@@ -422,3 +468,4 @@ Write-Host "版本：$Version"
 if (-not $SkipWinUI) { Write-Host "便携目录：$stage" }
 Write-Host "发布目录：$OutputDir"
 if (-not $NoZip -and -not $SkipWinUI) { Write-Host "固定入口：$latestZip" }
+if ($installerPath) { Write-Host "安装包：$installerPath" }

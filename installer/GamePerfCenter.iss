@@ -39,7 +39,7 @@ VersionInfoVersion={#MyAppVersion}
 VersionInfoDescription={#MyAppName} 安装程序
 
 [Languages]
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "chinesesimplified"; MessagesFile: "Languages\ChineseSimplified.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
