@@ -15,6 +15,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
     private bool _loading;
     private bool _exporting;
     private string? _lastExportDir;
+    private string? _installerPath;
 
     public SettingsPage()
     {
@@ -69,6 +70,41 @@ public sealed partial class SettingsPage : Page, IThemeAware
         {
             ExportStatus.Text = Localization.T("上次导出位置") + "：" + _lastExportDir;
             ToolTipService.SetToolTip(ExportStatus, _lastExportDir);
+        }
+        RefreshInstallerInfo();
+    }
+
+    /// <summary>发布目录里会随便携目录附带安装包；界面只负责定位，不负责下载。</summary>
+    private void RefreshInstallerInfo()
+    {
+        _installerPath = FindInstaller();
+        if (_installerPath is not null)
+        {
+            InstallerText.Text = Localization.F("安装包：{0}", Path.GetFileName(_installerPath));
+            ToolTipService.SetToolTip(InstallerText, _installerPath);
+            OpenInstallerButton.IsEnabled = true;
+        }
+        else
+        {
+            InstallerText.Text = Localization.T("未找到安装包（随发布目录提供）");
+            ToolTipService.SetToolTip(InstallerText, null);
+            OpenInstallerButton.IsEnabled = false;
+        }
+    }
+
+    private static string? FindInstaller()
+    {
+        try
+        {
+            var dir = AppPaths.BaseDir;
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return null;
+            return Directory.GetFiles(dir, "GamePerfCenter_v*_setup.exe")
+                .OrderByDescending(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault();
+        }
+        catch
+        {
+            return null;
         }
     }
 
@@ -364,6 +400,12 @@ public sealed partial class SettingsPage : Page, IThemeAware
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
             folder = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         if (!string.IsNullOrEmpty(folder)) OpenFolder(folder);
+    }
+
+    private void OpenInstaller_Click(object sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(_installerPath) && File.Exists(_installerPath))
+            FileExplorerService.Reveal(_installerPath);
     }
 
     private void OpenData_Click(object sender, RoutedEventArgs e) => OpenFolder(AppPaths.DataDir);
