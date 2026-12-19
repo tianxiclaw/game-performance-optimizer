@@ -25,7 +25,7 @@ using Ellipse = Microsoft.UI.Xaml.Shapes.Ellipse;
 
 namespace GamePerfCenter;
 
-public sealed partial class MainWindow : Window
+public sealed partial class MainWindow : Window, IAppShell
 {
     private readonly Microsoft.UI.Dispatching.DispatcherQueue _dispatcher;
     private readonly SemaphoreSlim _engineReportLock = new(1, 1);
@@ -586,6 +586,8 @@ public sealed partial class MainWindow : Window
     /// <summary>引擎状态文字统一入口：切语言时按最后一次状态重新翻译。</summary>
     /// <summary>设置页修改主题后调用，刷新标题栏与当前页面。</summary>
     /// <summary>供页面内部跳转使用，同时同步左侧导航的选中项。</summary>
+    WindowId IAppShell.AppWindowId => AppWindow.Id;
+
     public void NavigateTo(string tag)
     {
         SelectNav(tag, navigate: true);

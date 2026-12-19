@@ -256,6 +256,20 @@ internal static class RepoGateTests
         Check("服务层不再暴露裸 JsonElement 回执", rawJsonReplies.Count == 0,
             string.Join(",", rawJsonReplies.Take(5)));
 
+        // 门禁：页面只依赖 IAppShell，不认识 MainWindow 本身，避免外壳与页面互相依赖。
+        var shellLeaks = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter", "Pages"),
+                     "*.cs", SearchOption.TopDirectoryOnly))
+        {
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Contains("MainWindow")) shellLeaks.Add($"{Path.GetFileName(file)}:{i + 1}");
+            }
+        }
+        Check("页面不直接依赖 MainWindow", shellLeaks.Count == 0,
+            string.Join(",", shellLeaks.Take(5)));
+
         var defaultOpen = new List<string>();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
                      "*.xaml", SearchOption.AllDirectories))

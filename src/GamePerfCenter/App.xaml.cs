@@ -12,6 +12,9 @@ public partial class App : Application
 {
     public static AppServices Services { get; private set; } = null!;
     public static Window? MainWindow { get; private set; }
+
+    /// <summary>页面的外壳入口：页面只认这个接口，不直接依赖 MainWindow。</summary>
+    public static IAppShell? Shell => MainWindow as IAppShell;
     public static bool SelfTest { get; private set; }
     public static bool Preview { get; private set; }
     public static bool LangAudit { get; private set; }

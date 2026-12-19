@@ -424,8 +424,8 @@ public sealed partial class GamesPage
 
         private async Task<string?> PickExeAsync()
         {
-            if (App.MainWindow is null) return null;
-            var picker = new FileOpenPicker(App.MainWindow.AppWindow.Id)
+            if (App.Shell is null) return null;
+            var picker = new FileOpenPicker(App.Shell!.AppWindowId)
             {
                 SuggestedStartLocation = PickerLocationId.ComputerFolder,
                 CommitButtonText = Localization.T("选择")

@@ -29,7 +29,7 @@ public sealed partial class OverviewPage
 
         private void OpenItems_Click(object sender, RoutedEventArgs e)
         {
-            if (App.MainWindow is MainWindow main) main.NavigateTo("items");
+            App.Shell?.NavigateTo("items");
         }
 
 
@@ -49,7 +49,7 @@ public sealed partial class OverviewPage
             // 没有低风险推荐时，主按钮是“查看待优化项”，直接跳到列表逐项确认。
             if (!_applyMode)
             {
-                if (App.MainWindow is MainWindow main) main.NavigateTo("items");
+                App.Shell?.NavigateTo("items");
                 return;
             }
             var ids = GetRecommendedIds();
@@ -125,13 +125,13 @@ public sealed partial class OverviewPage
 
         private void OpenBackup_Click(object sender, RoutedEventArgs e)
         {
-            if (App.MainWindow is MainWindow main) main.NavigateTo("backup");
+            App.Shell?.NavigateTo("backup");
         }
 
 
         private void OpenDiagnostics_Click(object sender, RoutedEventArgs e)
         {
-            if (App.MainWindow is MainWindow main) main.NavigateTo("diagnostics");
+            App.Shell?.NavigateTo("diagnostics");
         }
 
 

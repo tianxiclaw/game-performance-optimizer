@@ -194,7 +194,7 @@ public sealed partial class SettingsPage : Page, IAppearanceAware
         if (App.Services.Settings.Theme == theme) return;
         App.Services.Settings.Theme = theme;
         Save();
-        if (App.MainWindow is MainWindow main) main.RefreshTheme();
+        App.Shell?.RefreshTheme();
         ShowInfo("主题已切换",
             Localization.F("{0} 已应用。", Localization.T(ThemeService.DisplayName(theme))),
             InfoBarSeverity.Success);
@@ -223,7 +223,7 @@ public sealed partial class SettingsPage : Page, IAppearanceAware
         App.Services.Settings.Material = material;
         Save();
         UpdateMaterialTiles(material);
-        if (App.MainWindow is MainWindow main) main.RefreshMaterial();
+        App.Shell?.RefreshMaterial();
         ShowInfo("材质已切换",
             Localization.F("{0} 已应用。", Localization.T(MaterialService.DisplayName(material))),
             InfoBarSeverity.Success);
@@ -362,11 +362,11 @@ public sealed partial class SettingsPage : Page, IAppearanceAware
     private async Task<string?> PickExportPathAsync()
     {
         var fileName = Localization.F("游戏性能优化中心_v{0}_便携版", AppPaths.Version);
-        if (App.MainWindow is null) return DesktopExportPath(fileName);
+        if (App.Shell is null) return DesktopExportPath(fileName);
 
         try
         {
-            var picker = new FileSavePicker(App.MainWindow.AppWindow.Id)
+            var picker = new FileSavePicker(App.Shell!.AppWindowId)
             {
                 SuggestedStartLocation = PickerLocationId.Desktop,
                 SuggestedFileName = fileName,
@@ -590,7 +590,7 @@ public sealed partial class SettingsPage : Page, IAppearanceAware
         Motion.Configure(false);
         Save();
         LoadIntoUi();
-        if (App.MainWindow is MainWindow main) main.RefreshTheme();
+        App.Shell?.RefreshTheme();
         ShowInfo("已恢复默认设置", "外观与行为设置已重置。", InfoBarSeverity.Success);
     }
 

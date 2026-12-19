@@ -16,7 +16,7 @@ public sealed partial class OverviewPage : Page, IAppearanceAware
         private readonly NumberRoll _gpuRoll;
         private readonly NumberRoll _ramRoll;
         private int _pulsePhase;
-        private MainWindow? _shell;
+        private IAppShell? _shell;
         private readonly PerformanceGuardService _guard = new();
         private bool _guardLoading;
         /// <summary>主按钮当前是“一键应用”还是“查看待优化项”，由推荐项数量决定。</summary>

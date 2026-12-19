@@ -38,7 +38,7 @@ public sealed partial class OverviewPage
 
         private void SubscribeMetrics()
         {
-            if (App.MainWindow is not MainWindow shell) return;
+            if (App.Shell is not { } shell) return;
             _shell = shell;
             shell.MetricsUpdated -= OnMetrics;
             shell.MetricsUpdated += OnMetrics;
