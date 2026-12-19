@@ -69,6 +69,7 @@ public sealed partial class MainWindow
 
         var title = Localization.T("游戏性能优化中心");
         Title = title;
+        // 窗口在关闭流程中可能已释放 AppWindow；标题写不进去不影响语言切换本身。
         try { AppWindow.Title = title; } catch { }
     }
 

@@ -82,13 +82,19 @@ public static class Motion
                     visual.StopAnimation("Scale");
                     visual.Scale = new Vector3(target, target, 1f);
                 }
-                catch { }
+                catch
+                {
+                    // 元素已从树上移除时合成层随之失效，这里再写基础值没有意义。
+                }
             };
 
             visual.StartAnimation("Scale", anim);
             batch.End();
         }
-        catch { }
+        catch
+        {
+            // 悬停动画是纯装饰：元素未挂载或正在销毁时跳过即可，不影响功能。
+        }
     }
 
     /// <summary>按下反馈：缩到 90%，松开回到悬浮尺寸。</summary>
@@ -122,13 +128,19 @@ public static class Motion
                     visual.StopAnimation("Scale");
                     visual.Scale = new Vector3(target, target, 1f);
                 }
-                catch { }
+                catch
+                {
+                    // 元素已从树上移除时合成层随之失效，这里再写基础值没有意义。
+                }
             };
 
             visual.StartAnimation("Scale", anim);
             batch.End();
         }
-        catch { }
+        catch
+        {
+            // 悬停动画是纯装饰：元素未挂载或正在销毁时跳过即可，不影响功能。
+        }
     }
 
     // 悬停不再做位移：整屏只保留"换底色 + 图标轻微放大"两种反馈。
@@ -188,11 +200,17 @@ public static class Motion
                     visual.StopAnimation("Offset");
                     visual.Opacity = 1f;
                 }
-                catch { }
+                catch
+                {
+                    // 元素已卸载，动画收尾的复位写入无处落地。
+                }
             };
             batch.End();
         }
-        catch { }
+        catch
+        {
+            // 页面转场是纯装饰：合成层不可用时直接跳过，不影响内容呈现。
+        }
     }
 }
 

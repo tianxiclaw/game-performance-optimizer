@@ -166,6 +166,7 @@ public sealed partial class CommandPalette : UserControl
         var target = _previousFocus;
         _previousFocus = null;
         if (target is null || !target.IsLoaded) return;
+        // 目标控件可能在同一帧被重建；聚焦失败最多让焦点留在原处。
         try { target.Focus(FocusState.Programmatic); } catch { }
     }
 

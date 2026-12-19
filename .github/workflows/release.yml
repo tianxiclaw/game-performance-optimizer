@@ -42,6 +42,12 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw '安装 Inno Setup 失败' }
+
       - name: Run functional tests
         shell: pwsh
         run: |
@@ -107,7 +113,33 @@ jobs:
           $zip = Join-Path $env:RUNNER_TEMP "game-performance-optimizer_v${version}_portable.zip"
           Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
 
+          # 安装包：与本地 publish.ps1 保持一致，用仓库内同一份 .iss 与中文语言文件编译。
+          # chocolatey 的 innosetup 已把 ISCC.exe 放进 PATH，缺失就让整个发布失败，
+          # 避免发出“有便携包却没有安装包”的半成品版本。
+          $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { throw '找不到 ISCC.exe，无法编译安装包' }
+          $distRoot = Join-Path $env:GITHUB_WORKSPACE 'dist\build'
+          New-Item -ItemType Directory -Path $distRoot -Force | Out-Null
+          Copy-Item -Path $stage -Destination (Join-Path $distRoot "GamePerfCenter_v$version") -Recurse -Force
+
+          # .iss 里的版本是普通 #define，命令行 /D 覆盖不了，直接改写文本更可靠。
+          $issPath = Join-Path $env:GITHUB_WORKSPACE 'installer\GamePerfCenter.iss'
+          $issText = [IO.File]::ReadAllText($issPath, [Text.Encoding]::UTF8)
+          $issText = [regex]::Replace($issText, '(?m)^(#define\s+MyAppVersion\s+)"[^"]*"', "`${1}`"$version`"")
+          [IO.File]::WriteAllText($issPath, $issText, (New-Object Text.UTF8Encoding($true)))
+
+          Push-Location (Join-Path $env:GITHUB_WORKSPACE 'installer')
+          try {
+            & $iscc 'GamePerfCenter.iss'
+            if ($LASTEXITCODE -ne 0) { throw "ISCC 编译失败：$LASTEXITCODE" }
+          }
+          finally { Pop-Location }
+          # .iss 的 OutputDir 是 ..\dist，产物落在仓库根的 dist 下。
+          $setup = Join-Path (Join-Path $env:GITHUB_WORKSPACE 'dist') "GamePerfCenter_v${version}_setup.exe"
+          if (-not (Test-Path $setup)) { throw "未生成安装包：$setup" }
+
           "PKG=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SETUP=$setup" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
@@ -117,8 +149,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $title = "$env:TAG 便携版"
-          gh release create $env:TAG $env:PKG --title $title --notes-file .github/release-notes.md
+          $title = "$env:TAG 便携版与安装包"
+          gh release create $env:TAG $env:PKG $env:SETUP --title $title --notes-file .github/release-notes.md
 
       - name: Set Chinese asset label
         shell: pwsh

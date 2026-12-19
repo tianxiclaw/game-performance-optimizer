@@ -182,7 +182,10 @@ public sealed partial class AboutPage : Page, IThemeAware
         {
             Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
         }
-        catch { }
+        catch (Exception ex)
+        {
+            AppLog.Write($"打开链接失败（{url}）: " + ex.Message);
+        }
     }
 
     public void OnThemeChanged() { }

@@ -107,6 +107,7 @@ public sealed partial class MainWindow
 
     private async void ExitFromTray()
     {
+        // 退出路径上的清理：托盘与采集器可能已被系统回收，失败无需中断退出。
         try { _tray?.Dispose(); } catch { }
         try { App.Services.Metrics.Dispose(); } catch { }
         try { await App.Services.Engine.DisposeAsync(); } catch { }

@@ -418,7 +418,10 @@ public sealed partial class SettingsPage : Page, IThemeAware
         {
             FileExplorerService.OpenFolder(path);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            AppLog.Write($"打开目录失败（{path}）: " + ex.Message);
+        }
     }
 
     private void OpenRepo_Click(object sender, RoutedEventArgs e)

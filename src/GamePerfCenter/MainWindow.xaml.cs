@@ -70,6 +70,7 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBarDrag);
         Title = Localization.T("游戏性能优化中心");
+        // 标题与图标是窗口元数据：AppWindow 尚未就绪时保持系统默认值。
         try { AppWindow.Title = Localization.T("游戏性能优化中心"); } catch { }
         try { AppWindow.SetIcon(Path.Combine(AppPaths.BaseDir, "Assets", "AppIcon.ico")); } catch { }
 

@@ -168,7 +168,10 @@ public sealed partial class MainWindow
             PaneEngineDot.Fill = brush;
             StatusEngineDot.Fill = brush;
         }
-        catch { }
+        catch
+        {
+            // 徽标颜色属于视觉提示；主题资源尚未加载时保持上一帧颜色，不影响状态判断。
+        }
     }
 
     private void PendingButton_Click(object sender, RoutedEventArgs e)

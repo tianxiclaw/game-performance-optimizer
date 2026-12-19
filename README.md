@@ -56,7 +56,7 @@
 
 原生界面已统一为 WinUI 3，不再随包提供旧版 WinForms 入口。如果界面无法启动，请先确认 zip 已完整解压，再查看 `data` 目录下的 `crash.log` / `engine.log` 反馈问题。
 
-如果提示“优化引擎无法启动”，请先确认使用的是 v6.3.2 或更高版本。旧版 `engine-bridge.ps1` 缺少 UTF-8 BOM，在中文（GBK）或英文代码页的 Windows 上会把中文引擎文件名读成乱码，桥接进程因此误报引擎缺失；v6.3.2 已修正，并在故障报告的“脚本编码”一项直接标出这类问题。
+如果提示“优化引擎无法启动”，请先确认用的是当前最新版本。早期版本的 `engine-bridge.ps1` 缺少 UTF-8 BOM，在中文（GBK）或英文代码页的 Windows 上会把中文引擎文件名读成乱码，桥接进程因此误报引擎缺失；现在发布链与 CI 都会强制校验脚本 BOM，故障报告的“脚本编码”一项也会直接标出这类问题。
 
 首次打开时优化项会先显示“检测中”，约 1 秒后自动补全真实状态，不需要手动刷新。预览只会列出真正需要变更的项目，已处于推荐值的项不会重复出现。
 
@@ -220,7 +220,11 @@ src\GamePerfCenter\bin\x64\Release\net10.0-windows10.0.19041.0\win-x64\GamePerfC
 | --- | --- |
 | `GamePerfCenter_portable.zip` | 固定名称，始终是最新构建，适合直接分享 |
 | `GamePerfCenter_v<版本>_portable.zip` | 带版本号，便于归档和回滚 |
+| `GamePerfCenter_v<版本>_setup.exe` | Inno Setup 安装包，装到本机并写入开始菜单与卸载入口 |
+| `GamePerfCenter_v<版本>_arm64_setup.exe` | ARM64 安装包，需 `publish.ps1 -Runtime win-arm64` 才会生成 |
 | `GamePerfCenter_CLI_v<版本>_win-x64.zip` | 单文件 CLI |
+
+安装包由发布脚本自动调用 Inno Setup 6 编译，中文界面语言文件随仓库提供。找不到 `ISCC.exe` 时脚本会提示并跳过安装包，可用环境变量 `INNO_SETUP_ISCC` 指定路径，或用 `-SkipInstaller` 显式跳过。安装包与 `GamePerfCenter.exe` 放在同一目录，程序启动时会自动识别，设置页“分享与便携包”一栏提供“打开安装包位置”入口。
 
 构建中间产物统一放在 `dist\build`，可以随时删除。
 

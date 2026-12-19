@@ -37,7 +37,10 @@ public static class ThemeResources
                 if (found is not null) return found;
             }
         }
-        catch { }
+        catch
+        {
+            // 主题资源字典尚未合并时无法覆盖画刷，保持系统默认色即可。
+        }
         return null;
     }
 }

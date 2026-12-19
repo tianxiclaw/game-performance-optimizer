@@ -166,7 +166,11 @@ public sealed partial class LogPage : Page, IThemeAware
         {
             FileExplorerService.OpenFolder(AppPaths.DataDir);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            // 点击后毫无反应最让人困惑；失败至少写进日志，用户反馈问题时能查到。
+            AppLog.Write("打开日志目录失败: " + ex.Message);
+        }
     }
 
     private async void Clear_Click(object sender, RoutedEventArgs e)

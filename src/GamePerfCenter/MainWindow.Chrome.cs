@@ -219,7 +219,10 @@ public sealed partial class MainWindow
                 StarLayer.Children.Add(line);
             }
         }
-        catch { }
+        catch
+        {
+            // 星点装饰依赖 XamlRoot 的缩放比；窗口尚未布局时跳过这一帧即可。
+        }
     }
 
     private void UpdateCaptionButtons()
@@ -242,7 +245,10 @@ public sealed partial class MainWindow
             bar.ButtonPressedBackgroundColor = hover;
             bar.ButtonPressedForegroundColor = fg;
         }
-        catch { }
+        catch
+        {
+            // 标题栏配色仅在自绘标题栏可用；系统标题栏下没有这些属性，忽略即可。
+        }
     }
 
     private void ApplyShellWidth(bool narrow)

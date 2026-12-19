@@ -36,7 +36,11 @@ public partial class App : Application
                 Directory.CreateDirectory(AppPaths.DataDir);
                 File.AppendAllText(path, $"{DateTime.Now:O} {e.Exception}{Environment.NewLine}");
             }
-            catch { }
+            catch (Exception writeFailure)
+            {
+                // 崩溃转储写不进去时，至少让 AppLog 记一笔，避免用户完全拿不到线索。
+                AppLog.Write("写入 crash.log 失败: " + writeFailure.Message);
+            }
         };
         // async void 事件处理器与非 UI 线程的异常统一留痕，避免只看到进程退出。
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
@@ -231,8 +235,14 @@ public partial class App : Application
                 var path = Path.Combine(AppPaths.DataDir, "lang-audit.log");
                 File.WriteAllLines(path, lines, new System.Text.UTF8Encoding(true));
             }
-            catch { }
-            try { await Services.Engine.DisposeAsync(); } catch { }
+            catch (Exception writeFailure)
+            {
+                Console.Error.WriteLine("lang-audit.log 写入失败: " + writeFailure.Message);
+            }
+            try { await Services.Engine.DisposeAsync(); } catch (Exception disposeFailure)
+            {
+                AppLog.Write("语言审计结束后关闭引擎失败: " + disposeFailure.Message);
+            }
             Environment.Exit(lines.Any(l => l.Contains("UNTRANSLATED")) ||
                              lines.Any(l => l.Contains("leftover(s)") && !l.Contains(" 0 leftover")) ||
                              lines.Any(l => l.Contains("FAIL")) ? 1 : 0);
@@ -478,8 +488,14 @@ public partial class App : Application
                 var path = Path.Combine(AppPaths.DataDir, "selftest.log");
                 File.WriteAllLines(path, lines, new System.Text.UTF8Encoding(true));
             }
-            catch { }
-            try { await Services.Engine.DisposeAsync(); } catch { }
+            catch (Exception writeFailure)
+            {
+                Console.Error.WriteLine("selftest.log 写入失败: " + writeFailure.Message);
+            }
+            try { await Services.Engine.DisposeAsync(); } catch (Exception disposeFailure)
+            {
+                AppLog.Write("自检结束后关闭引擎失败: " + disposeFailure.Message);
+            }
             Environment.Exit(lines.Any(l => l.Contains("FAIL")) ? 1 : 0);
         }
     }
