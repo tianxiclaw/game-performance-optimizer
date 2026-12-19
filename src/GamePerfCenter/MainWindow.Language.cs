@@ -47,8 +47,7 @@ public sealed partial class MainWindow
         App.Services.State.Relocalize();
 
         Localization.Apply(RootGrid);
-        if (ContentFrame.Content is Page current && current is ILanguageAware languageAware)
-            languageAware.OnLanguageChanged();
+        NotifyAppearance(AppearanceChange.Language);
         SelectNav(_currentTag, navigate: false);
         UpdateShellInfo();
         UpdateLanguageButton();

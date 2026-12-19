@@ -135,18 +135,13 @@ public sealed partial class OverviewPage
         }
 
 
-        public void OnThemeChanged()
+        public void OnAppearanceChanged(AppearanceChange change)
         {
-            // 概览全部使用主题资源绑定；切主题时不需要重建任何列表。
+            // 主题与语言在这里做的是同一件事：重读状态并重绘守护卡片。
             RefreshUi();
             RefreshGuardUi();
         }
 
 
-        public void OnLanguageChanged()
-        {
-            RefreshUi();
-            RefreshGuardUi();
-        }
 
 }

@@ -236,8 +236,8 @@ public sealed partial class MainWindow
         {
             SetStatus("正在启动游戏...", true);
             var result = await App.Services.Commands.StartGameAsync(game.Exe ?? "", game.Profile);
-            var ok = !result.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
-            var message = result.TryGetProperty("Message", out var msg) ? msg.ToString() : "";
+            var ok = result.Ok;
+            var message = result.Message;
             ShowInfo(ok ? "已启动" : "启动失败",
                 string.IsNullOrEmpty(message)
                     ? Localization.F("{0} 已交给系统启动。", game.Name ?? Localization.T("游戏"))

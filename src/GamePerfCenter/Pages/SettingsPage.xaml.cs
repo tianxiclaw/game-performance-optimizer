@@ -10,7 +10,7 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class SettingsPage : Page, IThemeAware
+public sealed partial class SettingsPage : Page, IAppearanceAware
 {
     private bool _loading;
     private bool _exporting;
@@ -599,7 +599,7 @@ public sealed partial class SettingsPage : Page, IThemeAware
             Localization.T(title), Localization.T(message), severity);
 
     // 顶栏也能切换主题；回到本页时同步单选项，避免界面显示与已保存设置不一致。
-    public void OnThemeChanged() => LoadIntoUi();
+        public void OnAppearanceChanged(AppearanceChange change) => LoadIntoUi();
 
     /// <summary>系统高对比度可能在窗口失焦期间变化，窗口激活时由外壳通知本页重读状态。</summary>
     public void OnAccessibilityChanged() => LoadIntoUi();

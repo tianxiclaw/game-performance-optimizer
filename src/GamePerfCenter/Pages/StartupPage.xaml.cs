@@ -8,7 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class StartupPage : Page, IThemeAware, ILanguageAware
+public sealed partial class StartupPage : Page, IAppearanceAware
 {
     private const int TopProcesses = 14;
 
@@ -110,8 +110,10 @@ public sealed partial class StartupPage : Page, IThemeAware, ILanguageAware
     }
 
     /// <summary>行内来源与进程状态在模型上按当前语言取值，切换语言后重建列表让 x:Bind 重新求值。</summary>
-    public void OnLanguageChanged()
+    public void OnAppearanceChanged(AppearanceChange change)
     {
+        // 主题由 ThemeResource 绑定处理，这里只响应语言。
+        if (change != AppearanceChange.Language) return;
         UpdateHints();
         var startup = _startup.ToList();
         _startup.Clear();
@@ -155,5 +157,4 @@ public sealed partial class StartupPage : Page, IThemeAware, ILanguageAware
         => InfoBarPresenter.Show(PageInfo,
             Localization.T(title), Localization.T(message), severity);
 
-    public void OnThemeChanged() { }
 }

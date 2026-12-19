@@ -229,7 +229,7 @@ public sealed partial class GamesPage
                 if (result == ContentDialogResult.Secondary)
                 {
                     var appliedResult = await App.Services.Commands.ApplyGameProfileAsync(game.Exe ?? "", profile);
-                    applied = !appliedResult.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
+                    applied = appliedResult.Ok;
                 }
                 ShowInfo("方案已保存", applied
                     ? Localization.F("{0} 的方案已保存并应用到系统。", game.Name)
@@ -260,8 +260,8 @@ public sealed partial class GamesPage
             {
                 App.Services.State.SetStatus("正在启动游戏...");
                 var result = await App.Services.Commands.StartGameAsync(game.Exe ?? "", game.Profile);
-                var ok = !result.TryGetProperty("Ok", out var okEl) || okEl.ValueKind != JsonValueKind.False;
-                var message = result.TryGetProperty("Message", out var msg) ? msg.ToString() : "";
+                var ok = result.Ok;
+                var message = result.Message;
                 ShowInfo(ok ? "已启动" : "启动失败",
                     string.IsNullOrEmpty(message)
                         ? Localization.F("{0} 已交给系统启动。", game.Name)
@@ -441,6 +441,5 @@ public sealed partial class GamesPage
                 Localization.T(title), Localization.T(message), severity);
 
 
-        public void OnThemeChanged() { }
 
 }

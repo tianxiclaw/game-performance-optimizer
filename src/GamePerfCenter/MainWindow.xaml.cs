@@ -661,14 +661,14 @@ public sealed partial class MainWindow : Window
         {
             // 缓存页再次导航时也要按当前语言刷一遍静态文案。
             Localization.Apply(page);
-            if (page is ILanguageAware languageAware) languageAware.OnLanguageChanged();
+            if (page is IAppearanceAware aware) aware.OnAppearanceChanged(AppearanceChange.Language);
             if (_pageFeedbackHooked.Add(page))
             {
                 page.Loaded += (_, _) =>
                 {
                     AttachPageIconFeedback(page);
                     Localization.Apply(page);
-                    if (page is ILanguageAware loadedAware) loadedAware.OnLanguageChanged();
+                    if (page is IAppearanceAware loadedAware) loadedAware.OnAppearanceChanged(AppearanceChange.Language);
                 };
             }
         }

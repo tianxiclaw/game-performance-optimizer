@@ -15,7 +15,7 @@ using GamePerfCenter.Services;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class ItemsPage : Page, IThemeAware, ILanguageAware
+public sealed partial class ItemsPage : Page, IAppearanceAware
 {
         private List<ProfileInfo> _profiles = new();
         private bool _loadingProfiles;

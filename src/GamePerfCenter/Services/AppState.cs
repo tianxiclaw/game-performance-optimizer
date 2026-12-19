@@ -223,7 +223,7 @@ public sealed class AppState
     public Task<bool> DeleteBackupAsync(string path, CancellationToken ct = default)
         => Task.Run(() => _execution.DeleteBackup(path), ct);
 
-    public async Task<JsonElement> RestoreAsync(string? path, CancellationToken ct = default)
+    public async Task<EngineReply> RestoreAsync(string? path, CancellationToken ct = default)
     {
         try
         {
@@ -234,11 +234,11 @@ public sealed class AppState
 
             var core = await Task.Run(() => _execution.Restore(target), ct);
             AppLog.Write($"Core 还原完成: 成功 {core.Ok} 项, 失败 {core.Fail} 项");
-            return JsonSerializer.SerializeToElement(new
+            return EngineReply.Parse(JsonSerializer.SerializeToElement(new
             {
-                core.Ok, core.Fail, core.File, core.Version, core.Records,
+                Ok = core.Ok, Fail = core.Fail, core.File, core.Version, core.Records,
                 Errors = core.Errors.Select(e => new { e.Id, e.Name, e.Message, e.Stage })
-            });
+            }));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -247,18 +247,18 @@ public sealed class AppState
         }
     }
 
-    public async Task<JsonElement> RestoreAllAsync(CancellationToken ct = default)
+    public async Task<EngineReply> RestoreAllAsync(CancellationToken ct = default)
     {
         try
         {
             var core = await Task.Run(() => _execution.RestoreAll(), ct);
             AppLog.Write($"Core 全量还原: {core.Files} 份备份, 成功 {core.Ok} 项, 失败 {core.Fail} 项");
-            return JsonSerializer.SerializeToElement(new
+            return EngineReply.Parse(JsonSerializer.SerializeToElement(new
             {
-                core.Ok, core.Fail, core.Files,
+                Ok = core.Ok, core.Fail, core.Files,
                 Report = core.Report.Select(r => new { r.File, r.Ok, r.Fail }),
                 Errors = core.Errors.Select(e => new { e.Id, e.Name, e.Message, e.Stage })
-            });
+            }));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -267,10 +267,10 @@ public sealed class AppState
         }
     }
 
-    public async Task<JsonElement> CreateRestorePointAsync(CancellationToken ct = default)
+    public async Task<EngineReply> CreateRestorePointAsync(CancellationToken ct = default)
     {
         var (ok, message) = await Task.Run(_execution.CreateRestorePoint, ct);
-        return JsonSerializer.SerializeToElement(new { Ok = ok, Message = message });
+        return EngineReply.Parse(JsonSerializer.SerializeToElement(new { Ok = ok, Message = message }));
     }
 
     private void SetBusy(bool busy, string? status)

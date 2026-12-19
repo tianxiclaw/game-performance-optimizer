@@ -6,6 +6,7 @@ using GamePerfCenter.Tests;
 
 Harness.Reset();
 CoreLogicTests.Run();
+EngineReplyTests.Run();
 GuardTests.Run();
 RepoGateTests.Run();
 

@@ -8,7 +8,7 @@ using GamePerfCenter.Helpers;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class OverviewPage : Page, IThemeAware, ILanguageAware
+public sealed partial class OverviewPage : Page, IAppearanceAware
 {
         private bool? _gpuWasAvailable;
         private string _lastStamp = "";

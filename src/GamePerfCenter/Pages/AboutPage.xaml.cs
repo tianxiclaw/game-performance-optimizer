@@ -10,7 +10,7 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class AboutPage : Page, IThemeAware
+public sealed partial class AboutPage : Page
 {
     public AboutPage()
     {
@@ -188,5 +188,4 @@ public sealed partial class AboutPage : Page, IThemeAware
         }
     }
 
-    public void OnThemeChanged() { }
 }

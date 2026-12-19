@@ -337,8 +337,7 @@ public sealed partial class MainWindow
         ApplyTheme();
 
         // 主题资源切换后通知当前页面重新计算依赖主题的徽标颜色
-        if (ContentFrame.Content is Page page && page is IThemeAware aware)
-            aware.OnThemeChanged();
+        NotifyAppearance(AppearanceChange.Theme);
     }
 
     public void RefreshTheme()
@@ -346,7 +345,13 @@ public sealed partial class MainWindow
         ApplyTheme();
         // 悬浮清单的标题与项目文字是代码里赋 brushes 的，换主题后需要重新取色。
         UpdatePendingTip(App.Services.Snapshots.Current);
-        if (ContentFrame.Content is Page page && page is IThemeAware aware)
-            aware.OnThemeChanged();
+        NotifyAppearance(AppearanceChange.Theme);
+    }
+
+    /// <summary>把外观变化转发给当前页面；页面没实现接口就说明它没有额外工作要做。</summary>
+    private void NotifyAppearance(AppearanceChange change)
+    {
+        if (ContentFrame.Content is IAppearanceAware aware)
+            aware.OnAppearanceChanged(change);
     }
 }

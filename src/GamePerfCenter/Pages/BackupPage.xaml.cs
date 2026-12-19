@@ -10,7 +10,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class BackupPage : Page, IThemeAware
+public sealed partial class BackupPage : Page
 {
     private static int KeepBackups =>
         GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(App.Services.Settings.BackupKeep);
@@ -213,11 +213,9 @@ public sealed partial class BackupPage : Page, IThemeAware
         {
             App.Services.State.SetStatus("正在创建系统还原点...");
             var result = await App.Services.State.CreateRestorePointAsync();
-            var ok = result.TryGetProperty("Ok", out var okEl) && okEl.ValueKind == JsonValueKind.True;
-            var message = result.TryGetProperty("Message", out var msgEl) ? msgEl.ToString() : "";
-            ShowInfo(ok ? "还原点已创建" : "未能创建还原点",
-                string.IsNullOrEmpty(message) ? Localization.T("系统已记录当前状态。") : message,
-                ok ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
+            ShowInfo(result.Ok ? "还原点已创建" : "未能创建还原点",
+                string.IsNullOrEmpty(result.Message) ? Localization.T("系统已记录当前状态。") : result.Message,
+                result.Ok ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
         }
         catch (Exception ex)
         {
@@ -229,21 +227,10 @@ public sealed partial class BackupPage : Page, IThemeAware
         }
     }
 
-    private static string Summarize(JsonElement result)
-    {
-        var ok = ReadInt(result, "Ok");
-        var fail = ReadInt(result, "Fail");
-        return fail == 0
-            ? Localization.F("成功恢复 {0} 项。", ok)
-            : Localization.F("成功 {0} 项，失败 {1} 项，请查看运行日志。", ok, fail);
-    }
-
-    private static int ReadInt(JsonElement element, string name)
-    {
-        if (!element.TryGetProperty(name, out var value)) return 0;
-        if (value.ValueKind == JsonValueKind.Number) return value.TryGetInt32(out var n) ? n : 0;
-        return int.TryParse(value.ToString(), out var parsed) ? parsed : 0;
-    }
+    private static string Summarize(EngineReply reply)
+        => reply["Fail"] == 0
+            ? Localization.F("成功恢复 {0} 项。", reply["Ok"])
+            : Localization.F("成功 {0} 项，失败 {1} 项，请查看运行日志。", reply["Ok"], reply["Fail"]);
 
     private static void OpenFolder(string path)
     {
@@ -276,5 +263,4 @@ public sealed partial class BackupPage : Page, IThemeAware
         => InfoBarPresenter.Show(PageInfo,
             Localization.T(title), Localization.T(message), severity);
 
-    public void OnThemeChanged() { }
 }

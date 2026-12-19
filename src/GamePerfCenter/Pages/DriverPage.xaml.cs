@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class DriverPage : Page, IThemeAware
+public sealed partial class DriverPage : Page
 {
     private readonly ObservableCollection<DriverInventoryRow> _devices = new();
     private readonly ObservableCollection<DriverChange> _changes = new();
@@ -394,8 +394,4 @@ public sealed partial class DriverPage : Page, IThemeAware
         => InfoBarPresenter.Show(PageInfo,
             Localization.T(title), Localization.T(message), severity);
 
-    public void OnThemeChanged()
-    {
-        // 驱动页使用 ThemeResource 绑定，主题切换后无需额外处理。
-    }
 }

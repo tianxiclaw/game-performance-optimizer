@@ -213,10 +213,8 @@ public sealed partial class ItemsPage
             try
             {
                 var result = await App.Services.State.RestoreAsync(null);
-                var ok = ReadInt(result, "Ok");
-                var fail = ReadInt(result, "Fail");
-                ShowInfo("恢复完成", Localization.F("成功 {0} 项 · 失败 {1} 项", ok, fail),
-                    fail == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
+                ShowInfo("恢复完成", Localization.F("成功 {0} 项 · 失败 {1} 项", result["Ok"], result["Fail"]),
+                    result["Fail"] == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
                 await App.Services.State.EnsureSnapshotAsync(force: true);
                 RefreshView();
             }
@@ -240,18 +238,20 @@ public sealed partial class ItemsPage
                 Localization.T(title), Localization.T(message), severity);
 
 
-        public void OnThemeChanged()
+        public void OnAppearanceChanged(AppearanceChange change)
         {
-            // 主题只影响状态 / 风险的画刷；让单向绑定重新取色即可，
-            // 不再重建列表，避免切主题时页面闪一下并跳回顶部。
-            foreach (var item in View) item.NotifyThemeChanged();
-        }
+            if (change == AppearanceChange.Theme)
+            {
+                // 主题只影响状态 / 风险的画刷；让单向绑定重新取色即可，
+                // 不再重建列表，避免切主题时页面闪一下并跳回顶部。
+                foreach (var item in View) item.NotifyThemeChanged();
+                return;
+            }
 
-
-        public void OnLanguageChanged()
-        {
             InitFilters();
             RefreshView();
         }
+
+
 
 }

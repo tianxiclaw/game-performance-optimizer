@@ -228,6 +228,34 @@ internal static class RepoGateTests
         Check("InfoBar IsOpen 只由 InfoBarPresenter 修改", directInfoWrites.Count == 0,
             string.Join(",", directInfoWrites.Take(5)));
 
+        // 门禁：外观通知已合并为 IAppearanceAware，别再长出单方法的主题 / 语言接口。
+        var legacyHooks = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
+                     "*.cs", SearchOption.AllDirectories))
+        {
+            if (IsBuildPath(file)) continue;
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Contains("IThemeAware") || lines[i].Contains("ILanguageAware"))
+                    legacyHooks.Add($"{Path.GetFileName(file)}:{i + 1}");
+            }
+        }
+        Check("外观通知统一走 IAppearanceAware", legacyHooks.Count == 0,
+            string.Join(",", legacyHooks.Take(5)));
+
+        // 门禁：引擎回执不得以裸 JsonElement 交给页面。
+        var rawJsonReplies = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
+                     "Services", SearchOption.TopDirectoryOnly))
+        {
+            var text = File.ReadAllText(file);
+            foreach (Match m in Regex.Matches(text, @"public\s+Task<JsonElement>\s+(\w+)"))
+                rawJsonReplies.Add($"{Path.GetFileName(file)}:{m.Groups[1].Value}");
+        }
+        Check("服务层不再暴露裸 JsonElement 回执", rawJsonReplies.Count == 0,
+            string.Join(",", rawJsonReplies.Take(5)));
+
         var defaultOpen = new List<string>();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(repoRoot, "src", "GamePerfCenter"),
                      "*.xaml", SearchOption.AllDirectories))

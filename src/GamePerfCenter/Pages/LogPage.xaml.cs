@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class LogPage : Page, IThemeAware
+public sealed partial class LogPage : Page
 {
     private const int TailLines = 900;
     private static string EmptyPlaceholder =>
@@ -233,5 +233,4 @@ public sealed partial class LogPage : Page, IThemeAware
         }
     }
 
-    public void OnThemeChanged() { }
 }

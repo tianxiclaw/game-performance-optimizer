@@ -1,4 +1,5 @@
 using System.Text.Json;
+using GamePerfCenter.Core.Models;
 using GamePerfCenter.Models;
 
 namespace GamePerfCenter.Services;
@@ -37,6 +38,10 @@ public sealed class EngineCommands
     private Task<T> Request<T>(Command command, object? payload, CancellationToken ct)
         => _engine.RequestAsync<T>(command.Name, payload, command.Timeout, ct);
 
+    /// <summary>回执类命令统一走这里：引擎的 JSON 形状在此收口，页面拿不到原始 JSON。</summary>
+    private async Task<EngineReply> Reply(Command command, object? payload, CancellationToken ct)
+        => EngineReply.Parse(await Request<JsonElement>(command, payload, ct));
+
     public Task<List<ProfileInfo>> GetProfilesAsync(CancellationToken ct = default)
         => Request<List<ProfileInfo>>(Cmd.Profiles, null, ct);
 
@@ -64,21 +69,21 @@ public sealed class EngineCommands
     public Task<string> ExportBundleAsync(CancellationToken ct = default)
         => Request<string>(Cmd.Bundle, null, ct);
 
-    public Task<JsonElement> SaveGameProfileAsync(string exe, GameProfile profile, CancellationToken ct = default)
-        => Request<JsonElement>(Cmd.GameSave, new { exe, profile }, ct);
+    public Task<EngineReply> SaveGameProfileAsync(string exe, GameProfile profile, CancellationToken ct = default)
+        => Reply(Cmd.GameSave, new { exe, profile }, ct);
 
-    public Task<JsonElement> ApplyGameProfileAsync(string exe, GameProfile profile, CancellationToken ct = default)
-        => Request<JsonElement>(Cmd.GameApply, new { exe, profile }, ct);
+    public Task<EngineReply> ApplyGameProfileAsync(string exe, GameProfile profile, CancellationToken ct = default)
+        => Reply(Cmd.GameApply, new { exe, profile }, ct);
 
-    public Task<JsonElement> RemoveGameProfileAsync(string exe, CancellationToken ct = default)
-        => Request<JsonElement>(Cmd.GameRemove, new { exe }, ct);
+    public Task<EngineReply> RemoveGameProfileAsync(string exe, CancellationToken ct = default)
+        => Reply(Cmd.GameRemove, new { exe }, ct);
 
-    public Task<JsonElement> StartGameAsync(string exe, GameProfile profile, CancellationToken ct = default)
-        => Request<JsonElement>(Cmd.GameStart, new { exe, profile }, ct);
+    public Task<EngineReply> StartGameAsync(string exe, GameProfile profile, CancellationToken ct = default)
+        => Reply(Cmd.GameStart, new { exe, profile }, ct);
 
     public Task<string> AddGameAsync(string name, string exe, CancellationToken ct = default)
         => Request<string>(Cmd.GameAdd, new { name, exe }, ct);
 
-    public Task<JsonElement> RemoveManualGameAsync(string exe, CancellationToken ct = default)
-        => Request<JsonElement>(Cmd.GameDelete, new { exe }, ct);
+    public Task<EngineReply> RemoveManualGameAsync(string exe, CancellationToken ct = default)
+        => Reply(Cmd.GameDelete, new { exe }, ct);
 }

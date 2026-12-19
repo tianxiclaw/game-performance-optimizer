@@ -10,7 +10,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class DiagnosticsPage : Page, IThemeAware, ILanguageAware
+public sealed partial class DiagnosticsPage : Page, IAppearanceAware
 {
     private readonly ObservableCollection<DiagGroup> _groups = new();
     private readonly List<DiagEntry> _entries = new();
@@ -291,11 +291,13 @@ private async void Run_Click(object sender, RoutedEventArgs e) => await RunDiagn
         => InfoBarPresenter.Show(PageInfo,
             Localization.T(title), Localization.T(message), severity);
 
-    public void OnThemeChanged() { }
 
     /// <summary>重建分组视图，让 x:Bind 的等级文案按新语言重新求值。</summary>
-    public void OnLanguageChanged()
+    public void OnAppearanceChanged(AppearanceChange change)
     {
+        // 主题切换由 ThemeResource 绑定自行处理，这里只响应语言。
+        if (change != AppearanceChange.Language) return;
+
         UpdateSummary();
         ApplyFilter();
         if (_memory is null) MemoryStamp.Text = Localization.T("正在读取内存构成...");

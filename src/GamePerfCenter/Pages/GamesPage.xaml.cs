@@ -14,7 +14,7 @@ using GamePerfCenter.Services;
 
 namespace GamePerfCenter.Pages;
 
-public sealed partial class GamesPage : Page, IThemeAware
+public sealed partial class GamesPage : Page
 {
         private const double PreviewWidth = 292;
         private readonly List<GameInfo> _all = new();
