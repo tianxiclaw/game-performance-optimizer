@@ -20,6 +20,9 @@ public sealed class AppServices
     public OptimizationExecutionService OptimizationExecution { get; }
     public LiveMetricsService Metrics { get; } = new();
 
+    /// <summary>启动时的静默更新检查；只在发现新版本时才留下可点提示。</summary>
+    public UpdateWatcher Updates { get; }
+
     public AppServices()
     {
         // Core 的静默失败统一落到 data\winui.log，便于从用户日志定位真实原因。
@@ -34,5 +37,6 @@ public sealed class AppServices
             AppPaths.Version,
             AppPaths.EngineFingerprint);
         State = new AppState(Engine, OptimizationCatalog, OptimizationExecution, Snapshots);
+        Updates = new UpdateWatcher(this);
     }
 }

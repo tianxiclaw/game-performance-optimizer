@@ -25,6 +25,10 @@ public sealed class SettingsService
     public string LastExportDir { get; set; } = "";
     /// <summary>最近一次成功检查更新的 UTC 时间（ISO 8601），失败提示里用作参照。</summary>
     public string LastUpdateCheckUtc { get; set; } = "";
+    /// <summary>启动时是否静默检查更新。关闭后只在设置页手动检查。</summary>
+    public bool AutoCheckUpdate { get; set; } = true;
+    /// <summary>用户点过“忽略此版本”的版本号；同一个版本不再提示，出现更高版本时重新提示。</summary>
+    public string DismissedUpdateTag { get; set; } = "";
     /// <summary>清理旧备份时保留的份数（5/10/20/30）。</summary>
     public int BackupKeep { get; set; } = GamePerfCenter.Core.Services.BackupPolicy.DefaultKeep;
 
@@ -63,6 +67,8 @@ public sealed class SettingsService
             ReduceMotion = GetBool(nameof(ReduceMotion), false);
             LastExportDir = GetString(nameof(LastExportDir), "");
             LastUpdateCheckUtc = GetString(nameof(LastUpdateCheckUtc), "");
+            AutoCheckUpdate = GetBool(nameof(AutoCheckUpdate), true);
+            DismissedUpdateTag = GetString(nameof(DismissedUpdateTag), "");
             BackupKeep = GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(
                 GetInt(nameof(BackupKeep), GamePerfCenter.Core.Services.BackupPolicy.DefaultKeep));
 
@@ -100,6 +106,8 @@ public sealed class SettingsService
             _root[nameof(ReduceMotion)] = ReduceMotion;
             _root[nameof(LastExportDir)] = LastExportDir;
             _root[nameof(LastUpdateCheckUtc)] = LastUpdateCheckUtc;
+            _root[nameof(AutoCheckUpdate)] = AutoCheckUpdate;
+            _root[nameof(DismissedUpdateTag)] = DismissedUpdateTag;
             _root[nameof(BackupKeep)] = GamePerfCenter.Core.Services.BackupPolicy.NormalizeKeep(BackupKeep);
             var recents = new JsonArray();
             foreach (var id in CommandRecents) recents.Add(id);

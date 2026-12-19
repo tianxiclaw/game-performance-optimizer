@@ -460,6 +460,16 @@
 
                 <StackPanel x:Name="StatusRight" Orientation="Horizontal"
                             HorizontalAlignment="Right" Spacing="12" VerticalAlignment="Center">
+                    <Button x:Name="UpdateBadge" Visibility="Collapsed" Click="UpdateBadge_Click"
+                            Style="{StaticResource GhostButtonStyle}" Padding="8,2" MinHeight="0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Ellipse x:Name="UpdateDot" Width="5" Height="5"
+                                     Fill="{ThemeResource AccentBrush}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="UpdateBadgeText" FontSize="12"
+                                       Foreground="{ThemeResource AccentBrush}" />
+                        </StackPanel>
+                    </Button>
                     <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                         <Ellipse x:Name="StatusEngineDot" Width="5" Height="5"
                                  Fill="{ThemeResource WarnBrush}" VerticalAlignment="Center" />

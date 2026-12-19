@@ -186,6 +186,9 @@ public sealed partial class MainWindow : Window, IAppShell
         _sizedOnActivate = true;
         await Task.Delay(120);
         SizeWindow();
+
+        // 界面已经就绪，再让后台去查更新：启动路径上没有任何网络等待。
+        HookUpdateWatcher();
     }
 
     /// <summary>只读横幅上的提权入口：成功时新进程接管并退出当前进程，失败则留在只读模式。</summary>

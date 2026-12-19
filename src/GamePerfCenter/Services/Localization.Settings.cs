@@ -114,6 +114,19 @@ public static partial class Localization
         map["游戏性能优化中心_v{0}_便携版"] = "GamePerfCenter_v{0}_portable";
         map["ZIP 压缩包"] = "ZIP archive";
         map["打开 Windows 辅助功能中的对比度设置"] = "Open Windows contrast settings";
+        // 更新检查
+        map["有新版本 v{0}"] = "v{0} available";
+        map["发现新版本 v{0}，点击查看"] = "v{0} is available — click to view";
+        map["启动时检查更新"] = "Check for updates at startup";
+        map["启动后静默检查新版本，只有发现新版本时才会提示。"] =
+            "Checks quietly after launch and only speaks up when a newer version exists.";
+        map["有新版本"] = "Update available";
+        map["忽略此版本"] = "Skip this version";
+        map["稍后提醒"] = "Remind me later";
+        map["打开发布页"] = "Open release page";
+        map["便携版解压覆盖即可，配置与备份会保留在程序目录。"] =
+            "Unzip the portable build over the old folder — settings and backups stay in place.";
+
         // 设置页导出状态
         map["游戏性能优化中心 v{0}"] = "Game Performance Center v{0}";
         map["正在导出，请稍候…"] = "Exporting, please wait…";

@@ -72,6 +72,7 @@ public sealed partial class SettingsPage : Page, IAppearanceAware
             ToolTipService.SetToolTip(ExportStatus, _lastExportDir);
         }
         RefreshInstallerInfo();
+        AutoCheckUpdateToggle.IsOn = App.Services.Settings.AutoCheckUpdate;
     }
 
     /// <summary>发布目录里会随便携目录附带安装包；界面只负责定位，不负责下载。</summary>
@@ -438,6 +439,14 @@ public sealed partial class SettingsPage : Page, IAppearanceAware
         {
             ShowInfo("无法打开主页", ex.Message, InfoBarSeverity.Error);
         }
+    }
+
+    private void AutoCheckUpdate_Toggled(object sender, RoutedEventArgs e)
+    {
+        var value = AutoCheckUpdateToggle.IsOn;
+        if (App.Services.Settings.AutoCheckUpdate == value) return;
+        App.Services.Settings.AutoCheckUpdate = value;
+        App.Services.Settings.Save();
     }
 
     private async void CheckUpdate_Click(object sender, RoutedEventArgs e)

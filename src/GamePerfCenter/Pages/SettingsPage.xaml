@@ -354,6 +354,11 @@
                                         Style="{StaticResource AccentButtonStyle}" Click="CheckUpdate_Click" />
                                 <Button Content="打开项目主页" Style="{StaticResource GhostButtonStyle}" Click="OpenRepo_Click" />
                             </StackPanel>
+                            <ToggleSwitch x:Name="AutoCheckUpdateToggle" OnContent="启动时检查更新"
+                                          OffContent="启动时检查更新"
+                                          Toggled="AutoCheckUpdate_Toggled" />
+                            <TextBlock Text="启动后静默检查新版本，只有发现新版本时才会提示。"
+                                       Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                             <Border Background="{ThemeResource Surface2Brush}" CornerRadius="8" Padding="12,10">
                                 <TextBlock Text="更新通过 GitHub Releases 发布。便携版直接解压覆盖即可，配置与备份会保留在程序目录。"
                                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
