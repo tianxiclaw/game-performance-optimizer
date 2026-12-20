@@ -59,10 +59,16 @@ jobs:
           $code = $LASTEXITCODE
           if ($code -ne 0) {
             $body = Get-Content -LiteralPath $log -Raw
+            foreach ($line in ($body -split "`r?`n")) {
+              if ($line -match '^\s*FAIL\s+' -or $line -match 'Unhandled exception') {
+                # ::error:: 会变成公开可读的检查注解，比 Step Summary 更容易定位。
+                Write-Output ('::error::' + ($line.Trim() -replace '%', '%25' -replace "`r", '%0D' -replace "`n", '%0A'))
+              }
+            }
             if ($body.Length -gt 60000) { $body = $body.Substring($body.Length - 60000) }
-            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "```"
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value '```'
             Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $body
-            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "```"
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value '```'
             throw "功能测试失败：退出码 $code"
           }
 
