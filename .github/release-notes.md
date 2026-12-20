@@ -28,6 +28,6 @@
 - 实机验证更新检查：时间戳按预期写入，紧接着再次启动不会重复请求，24 小时节流生效。
 - 发版前完整执行 `publish.ps1 -Force`：构建 → 测试 → 界面冒烟 → 便携包 → 安装包 → 本地目录同步。
 
-包内包含主程序、引擎、PowerShell 7 运行时、赞赏码、使用说明与 SHA256 校验；不含本机设置、备份和日志。便携版解压覆盖即可升级，配置与备份保留在程序目录。
+包内包含主程序、引擎、PowerShell 7 运行时、赞赏码、使用说明与 SHA256 校验；不含本机设置、备份和日志。便携版解压覆盖即可升级，配置与备份保留在程序目录。另附 `GamePerfCenter_CLI` 单文件命令行版本（`gpc.exe`），供脚本化调用。
 
 完整说明见 [README](https://github.com/tianxiclaw/game-performance-optimizer#readme)。

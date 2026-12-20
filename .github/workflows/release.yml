@@ -156,8 +156,23 @@ jobs:
           $setup = Join-Path (Join-Path $env:GITHUB_WORKSPACE 'dist') "GamePerfCenter_v${version}_setup.exe"
           if (-not (Test-Path $setup)) { throw "未生成安装包：$setup" }
 
+          # CLI 单文件包：参数与 scripts\publish.ps1 保持一致，避免两条路径产出不同。
+          $cliDir = Join-Path $env:RUNNER_TEMP 'cli'
+          dotnet publish src/GamePerfCenter.Cli/GamePerfCenter.Cli.csproj `
+            -c Release -r win-x64 --self-contained true -p:AppVersion=$version `
+            -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false `
+            -o $cliDir -v:minimal
+          if ($LASTEXITCODE -ne 0) { throw 'CLI 发布失败' }
+          $gpc = Join-Path $cliDir 'gpc.exe'
+          if (-not (Test-Path $gpc)) { throw "未生成 gpc.exe：$gpc" }
+
+          $cliZip = Join-Path $env:RUNNER_TEMP "GamePerfCenter_CLI_v${version}_win-x64.zip"
+          Compress-Archive -Path (Join-Path $cliDir '*') -DestinationPath $cliZip -CompressionLevel Optimal
+
           "PKG=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "SETUP=$setup" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CLIZIP=$cliZip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
@@ -167,8 +182,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $title = "$env:TAG 便携版与安装包"
-          gh release create $env:TAG $env:PKG $env:SETUP --title $title --notes-file .github/release-notes.md
+          $title = "$env:TAG 便携版、安装包与命令行"
+          gh release create $env:TAG $env:PKG $env:SETUP $env:CLIZIP --title $title --notes-file .github/release-notes.md
 
       - name: Set Chinese asset label
         shell: pwsh
