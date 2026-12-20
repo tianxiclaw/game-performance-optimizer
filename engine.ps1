@@ -89,7 +89,7 @@ param(
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $ErrorActionPreference = 'Continue'
-$script:AppVersion   = '26.5'
+$script:AppVersion   = '26.6'
 $script:TxEngineOnly = [bool]$EngineOnly
 $script:TxNoPrompt   = [bool]$EngineOnly
 $script:DRY          = $false

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   离屏界面冒烟：逐页调用 GamePerfCenter 的 --shot 模式，检查截图能正常生成且不是空白。
 
@@ -9,7 +9,7 @@
 
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1
-  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -Exe "dist\build\GamePerfCenter_v26.5\GamePerfCenter.exe"
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -Exe "dist\build\GamePerfCenter_v26.6\GamePerfCenter.exe"
 #>
 param(
     [string]$Exe = "",
