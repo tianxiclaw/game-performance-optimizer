@@ -51,8 +51,20 @@ jobs:
       - name: Run functional tests
         shell: pwsh
         run: |
-          dotnet run --project src/GamePerfCenter.Tests/GamePerfCenter.Tests.csproj -c Release -v:minimal
-          if ($LASTEXITCODE -ne 0) { throw '功能测试失败' }
+          # 失败时把输出写进 Step Summary：runner 日志需要仓库管理员权限才能下载，
+          # Summary 是公开可读的，没有它就只能看到"退出码 1"。
+          $log = Join-Path $env:RUNNER_TEMP 'tests.log'
+          dotnet run --project src/GamePerfCenter.Tests/GamePerfCenter.Tests.csproj -c Release -v:minimal 2>&1 |
+            Tee-Object -FilePath $log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            $body = Get-Content -LiteralPath $log -Raw
+            if ($body.Length -gt 60000) { $body = $body.Substring($body.Length - 60000) }
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "```"
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $body
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "```"
+            throw "功能测试失败：退出码 $code"
+          }
 
       - name: Build portable package
         shell: pwsh
