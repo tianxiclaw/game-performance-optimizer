@@ -699,6 +699,16 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!--
+      字号档位约定（改界面时只从这 6 档里选，不要再引入新档）：
+        32     首页核心指标：概览页待优化数这类唯一大数字
+        22     页面标题：PageTitleStyle
+        16     区块标题与强调：SectionTitleStyle，品牌名、设备名、页面名
+        13     正文：BodyTextStyle / SecondaryTextStyle
+        12     辅助说明：CaptionTextStyle / MonoTextStyle
+        11     路径与紧凑标签：PathTextStyle
+      图标尺寸走 FontIcon 自己的 FontSize，与文字档位无关，不参与上面的约束。
+    -->
     <Style x:Key="PageTitleStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
         <Setter Property="FontSize" Value="22" />

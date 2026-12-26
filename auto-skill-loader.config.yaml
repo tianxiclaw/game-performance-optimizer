@@ -1,0 +1,20 @@
+# auto-skill-loader 项目级配置 — GamePerfCenter
+#
+# 本机平台上有 130+ 个 Skill，其中绝大多数与这个仓库无关。
+# 这份配置把候选池收敛到「真正会被这个项目用到」的集合，
+# 避免每次开工都要在上百条描述里筛一遍。
+#
+# 注意：列表必须写成内联数组 `[a, b, c]`。
+# yaml-lite 不认识缩进破折号列表，会把它解析成空字符串，
+# 过滤静默失效（已实测）。
+
+# 项目专属手册，默认必读
+coreSkills: [game-perf-center-project]
+
+# 明确与 GamePerfCenter 无关的领域，剔除后不参与候选
+skipSkills: [gd-cli, aihot, amap-maps, lux3d, canva, sklii-3d-modeling, ia-pinescript, plc-skill, pecmd-pro-max, quant-architecture-review, shader-dev, hatch-pet, nodetool, galaxy, wand-skill, replit-deck, magazine-web-ppt, html-ppt, nudge, wireframe-sketch, extract-design, design-brief, image-poster, visual-creative-new, ppt-content-optimization, presentation-change-control, fireworks-tech-graph, locale-guard, react-modernization, rust-code-review, serde-code-review, golang-context, authentication, ia-csharp, jwt, verify, research-advisor, deep-research-tianxi, knowledge-forager, user-intent-clarification, grill-with-docs, grilling, requirement-comprehension-engine, adaptive-reasoning-plus, safe-long-run-mode-gpt54-claude, agent-harness-architect, agent-collaboration-protocol, agent-architecture-designer, ai-workflow-automation, self-govern, self-healing-agent, learning-loop, memory-archiver, soulcraft, molt-identity, openclaw-memory-canonical, shared-memory-os, capability-radar, constraint-engine, auto-evolver, self-evolve, workflow-packager, 技能诊所, 技术讨论管理和沉淀, 金字塔记忆架构, 开源项目快速上手, 可视化图形生成, 前端构建优化, dev-expert, dev-god, backend-architect, devops-automation-engineer, frontend-developer, eric-app-builder, cli-developer, tianxi-app-builder, tianxi-data-analysis, tianxi-journal-format, tianxi-pkb, tianxi-ppt, tianxi-writing, docx, xlsx, pdf, word-document-processing, npu-local, ai-architecture-harness-zh, agent-architect, review-go, gstack-review, decompose-plan, delegation, subagent-driven-development, python-support, china-mirrors, windows-shell-syntax, windows-desktop-automation, winguictl, edge-browser, babata-browser, dknowc-mcp, code-arch-optimizer-new, edg-browser, bilidesk-project, humanizer-zh-new, response-compression, token-saver-for-programmer, reverse-engineering-fusion, self-governor, setup-unit-test, huo15-openclaw-explore-mode, bloat-detector, design-engineering, domain-modeling]
+
+enableRouting: false
+matchMode: normal
+logLevel: info
+dryRun: false

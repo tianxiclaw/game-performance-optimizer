@@ -13,7 +13,6 @@ public sealed class AppServices
     public EngineCommands Commands { get; }
     /// <summary>快照的唯一 owner：缓存、失效与版本校验。</summary>
     public SnapshotStore Snapshots { get; }
-    public DriverService Drivers { get; } = new();
     public DriverInventoryService DriverInventory { get; } = new();
     public DriverOperationService DriverOperations { get; } = new();
     public OptimizationCatalogService OptimizationCatalog { get; }

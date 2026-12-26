@@ -39,7 +39,7 @@
                 </controls:TechPanel>
                 <StackPanel x:Name="BrandText" Spacing="0" VerticalAlignment="Center">
                     <TextBlock Text="游戏性能优化中心" FontFamily="{StaticResource DisplayFontFamily}"
-                               FontSize="14" FontWeight="SemiBold"
+                               FontSize="16" FontWeight="SemiBold"
                                Foreground="{ThemeResource TextBrush}" TextWrapping="NoWrap" />
                 </StackPanel>
                 <Border Width="1" Height="18" Background="{ThemeResource BorderBrush}" Opacity="0.8"
@@ -218,7 +218,7 @@
                             <!-- 本机身份 -->
                             <StackPanel Spacing="6">
                                 <TextBlock Text="本机" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock x:Name="PaneDeviceName" Text="正在识别本机" FontSize="14"
+                                <TextBlock x:Name="PaneDeviceName" Text="正在识别本机" FontSize="16"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -281,7 +281,7 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="DrawerPendingText" Text="—" FontSize="14"
+                                    <TextBlock x:Name="DrawerPendingText" Text="—" FontSize="16"
                                                FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}"
                                                VerticalAlignment="Center" />
                                     <Button x:Name="DrawerPendingButton" Grid.Column="1" Content="查看"
@@ -325,7 +325,7 @@
                             <!-- 当前页面 -->
                             <StackPanel Spacing="5">
                                 <TextBlock Text="当前页面" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock x:Name="DrawerPageTitle" Text="概览" FontSize="14"
+                                <TextBlock x:Name="DrawerPageTitle" Text="概览" FontSize="16"
                                            FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}" />
                                 <TextBlock x:Name="DrawerPageDesc" Text="—"
                                            Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
